@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interaktive Simulation zur elektromagnetischen Induktion mit Arbeitsaufträgen: Magnet und Spule, zwei Spulen, Generator.">
+<title>Induktions-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout wie Elektromotor- und Lorentzkraft-Labor: Simulationsfläche links, Steuerpult + Messgerät rechts; auf dem Handy untereinander. */
+:root {
+  --bg: #eceff3;
+  --surface: #ffffff;
+  --stage: #f8f9fb;
+  --ink: #18202d;
+  --muted: #5a6476;
+  --line: #d4d9e2;
+  --grid: #e3e7ee;
+  --grid-strong: #cfd5df;
+  --accent: #2b52c4;
+  --c-v: #2b52c4;
+  --c-b: #18865a;
+  --c-f: #e0561b;
+  --c-e: #b07f00;
+  --h1: #7a4fc4;
+  --h2: #b07f00;
+  --north: #c42f3c;
+  --south: #2c8653;
+  --skin: #f0c9a4;
+  --skin-edge: #b5865f;
+  --metal: #9aa3b1;
+  --good: #1d7f4e;
+  --bad: #c0392b;
+  --font-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131a; --surface: #171d26; --stage: #11161e; --ink: #e6eaf1; --muted: #98a2b4;
+    --line: #29313e; --grid: #1b222c; --grid-strong: #252e3b; --accent: #7f9cff;
+    --c-v: #7f9cff; --c-b: #42cf8f; --c-f: #ff8a4a; --c-e: #efc246; --h1: #b497ff; --h2: #efc246;
+    --north: #ff5c68; --south: #4cc484; --skin: #e2b48d; --skin-edge: #96694a; --metal: #6f7a8a;
+    --good: #4cc484; --bad: #ff6b5e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a; --surface: #171d26; --stage: #11161e; --ink: #e6eaf1; --muted: #98a2b4;
+  --line: #29313e; --grid: #1b222c; --grid-strong: #252e3b; --accent: #7f9cff;
+  --c-v: #7f9cff; --c-b: #42cf8f; --c-f: #ff8a4a; --c-e: #efc246; --h1: #b497ff; --h2: #efc246;
+  --north: #ff5c68; --south: #4cc484; --skin: #e2b48d; --skin-edge: #96694a; --metal: #6f7a8a;
+  --good: #4cc484; --bad: #ff6b5e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 .f { color: var(--c-f); }
+.sub { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
+.legend-chips { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tab {
+  font: 600 14.5px/1.2 var(--font-body); color: var(--ink); background: var(--surface); cursor: pointer; text-align: left;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0;
+}
+.tab:hover { border-color: var(--accent); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.tab .num { font-family: var(--font-mono); font-weight: 500; font-size: 12px; opacity: 0.75; margin-right: 6px; }
+.tab small { display: block; font-weight: 400; font-size: 12px; margin-top: 3px; color: var(--muted); }
+.tab[aria-selected="true"] small { color: var(--surface); opacity: 0.85; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
+@media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--stage); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+#sim { display: block; width: 100%; height: clamp(340px, 64vh, 640px); touch-action: pan-y; }
+@media (max-width: 600px) { #sim { height: 420px; } }
+.stage-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); }
+.stage-bar b { color: var(--ink); font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { font: 700 13px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+.ctl { display: flex; flex-direction: column; gap: 4px; }
+.ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.ctl-head output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { flex: 1; text-align: center; padding: 7px 6px; font-size: 13px; cursor: pointer; color: var(--muted); border-left: 1px solid var(--line); user-select: none; }
+.seg label:first-of-type { border-left: 0; }
+.seg input:checked + label { background: var(--accent); color: var(--surface); font-weight: 600; }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+button.btn {
+  font: 600 13px/1 var(--font-body); padding: 9px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+button.btn:hover { border-color: var(--muted); }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.btn.flip { background: var(--c-f); border-color: var(--c-f); color: var(--surface); font-size: 15px; padding: 13px 16px; flex: 1; }
+button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readouts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
+.readouts dt { color: var(--muted); }
+.readouts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.formula { font-family: var(--font-mono); font-size: 13.5px; background: var(--bg); border-radius: 6px; padding: 8px 10px; line-height: 1.7; overflow-x: auto; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+#hand { display: block; width: 100%; height: 250px; cursor: grab; touch-action: none; border-radius: 8px; background: var(--stage); }
+#hand:active { cursor: grabbing; }
+.hand-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hand-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.fingers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.fingers li { display: grid; grid-template-columns: 12px 92px 1fr; gap: 8px; align-items: baseline; }
+.fingers i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.fingers span:last-child { color: var(--muted); }
+.quiz-task { font-size: 15px; margin: 0; min-height: 4.5em; }
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.answers button { font: 600 14px/1.2 var(--font-body); padding: 10px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.answers button .sym { font-size: 22px; line-height: 1; }
+.answers button small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.answers button:hover:not(:disabled) { border-color: var(--c-f); }
+.answers button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.answers button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.answers button:disabled { cursor: default; }
+.feedback { font-size: 14px; margin: 0; min-height: 3em; }
+.feedback.ok strong { color: var(--good); }
+.feedback.no strong { color: var(--bad); }
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.explain .card p { margin: 0; font-size: 14px; max-width: 65ch; }
+.explain h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tasks h2 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tasks .lead { margin: 0; font-size: 14.5px; max-width: 70ch; }
+.tasklist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 16px; }
+.tasklist > li { padding-left: 4px; }
+.tasklist > li::marker { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+.tasklist p { margin: 0 0 6px; max-width: 70ch; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.tag.do { background: var(--grid-strong); color: var(--ink); }
+.tag.plus { background: var(--c-e); color: var(--surface); }
+.tasks textarea, .tasks input[type="text"], .tasks select {
+  width: 100%; font: 14px/1.4 var(--font-body); color: var(--ink); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px;
+}
+.tasks textarea { resize: vertical; min-height: 2.6em; }
+.tasks select { width: auto; display: inline-block; padding: 3px 6px; }
+.tasks textarea:focus, .tasks input:focus, .tasks select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.gap-text { line-height: 2.2; }
+.mtable-wrap { overflow-x: auto; }
+.mtable { border-collapse: collapse; font-size: 14px; }
+.mtable th, .mtable td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+.mtable th { background: var(--bg); font-weight: 600; white-space: nowrap; }
+.mtable td.l { text-align: left; }
+.mtable input[type="text"] { width: 6.5em; padding: 3px 6px; text-align: center; font-family: var(--font-mono); }
+.sol { display: none; margin-top: 6px; font-size: 13.5px; border-left: 3px solid var(--good); padding: 4px 10px; background: var(--bg); border-radius: 0 6px 6px 0; max-width: 70ch; }
+body.sol-on .sol { display: block; }
+.card.task-foot { flex-direction: row; }
+.task-foot { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.sol-gate, .sol-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.sol-code input { font: 14px var(--font-mono); color: var(--ink); background: var(--stage); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; max-width: 100%; }
+.sol-code input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--stage); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+#plot { display: block; width: 100%; height: 150px; border-radius: 8px; background: var(--stage); }
+.answers.three { grid-template-columns: repeat(3, 1fr); }
+</style>
+<style>html { color-scheme: light; } body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Induktions-Labor <span class="f">·</span> Spannung aus dem Magnetfeld</h1>
+      <p class="sub">Magnete, Spulen und ein Messgerät. Bewegen, schalten, drehen und herausfinden, wann eine Spannung entsteht.</p>
+    </div>
+    <div class="legend-chips" aria-label="Farbcode">
+      <span class="chip"><i style="background:var(--north)"></i>Nordpol</span>
+      <span class="chip"><i style="background:var(--south)"></i>Südpol</span>
+      <span class="chip"><i style="background:var(--c-f)"></i>Induzierte Spannung U</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Versuche">
+    <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span>Magnet und Spule<small>Wann zeigt das Messgerät etwas an?</small></button>
+    <button class="tab" role="tab" data-mode="spulen" type="button"><span class="num">2</span>Zwei Spulen<small>Induktion ohne Bewegung</small></button>
+    <button class="tab" role="tab" data-mode="generator" type="button"><span class="num">3</span>Generator<small>Zusatz: Strom aus Drehung</small></button>
+    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="num">4</span>Übung<small>Ausschlag vorhersagen</small></button>
+  </nav>
+
+  <div class="layout">
+    <div class="main-col">
+      <section class="stage" aria-label="Simulation">
+        <canvas id="sim" aria-label="Simulationsfläche"></canvas>
+        <div class="stage-bar" id="stage-bar"></div>
+      </section>
+
+      <!-- Arbeitsaufträge -->
+      <section class="card tasks mode-panel" data-mode="magnet">
+        <h2><span>Arbeitsauftrag · Station 1</span><span>Magnet und Spule</span></h2>
+        <p class="lead">Eine Spule ist an ein empfindliches Spannungsmessgerät angeschlossen. Eine Batterie gibt es nicht. Ziehe den Magneten mit der Maus oder dem Finger und beobachte den Zeiger.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Schiebe den Magneten langsam in die Spule hinein und ziehe ihn wieder heraus. Was beobachtest du am Messgerät?</p>
+            <textarea id="t1-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Der Zeiger schlägt aus: beim Hineinschieben zur einen Seite, beim Herausziehen zur anderen Seite. Obwohl keine Batterie angeschlossen ist, entsteht eine Spannung.</p></li>
+          <li><p><span class="tag do">Beobachten</span>Lass den Magneten ruhig in der Spule liegen. Was zeigt das Messgerät jetzt? Was folgt daraus?</p>
+            <textarea id="t1-2" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Der Zeiger steht auf 0. Ein ruhender Magnet erzeugt keine Spannung, auch wenn er mitten in der Spule liegt. Es kommt auf die Bewegung an.</p></li>
+          <li><p><span class="tag do">Verändern</span>Fülle die Tabelle aus. Schlägt der Zeiger nach links oder nach rechts aus? Mit „Magnet umdrehen“ zeigt der Südpol zur Spule.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Versuch</th><th>Ausschlag</th></tr>
+              <tr><td class="l">Nordpol voran hineinschieben</td><td><select id="t1-v1"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Nordpol herausziehen</td><td><select id="t1-v2"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Südpol voran hineinschieben</td><td><select id="t1-v3"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Südpol herausziehen</td><td><select id="t1-v4"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Magnet liegt still in der Spule</td><td><select id="t1-v5"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+            </table></div>
+            <p class="sol">rechts, links, links, rechts, kein. Dreht man den Pol oder die Bewegungsrichtung um, schlägt der Zeiger zur anderen Seite aus. Dreht man beides um, bleibt der Ausschlag gleich.</p></li>
+          <li><p><span class="tag do">Verändern</span>Stelle „Bewegt wird: Spule“ ein. Jetzt liegt der Magnet still und du schiebst die Spule über den Magneten. Was stellst du fest?</p>
+            <textarea id="t1-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Auch so entsteht eine Spannung, mit denselben Ausschlägen. Es ist egal, ob sich der Magnet oder die Spule bewegt. Wichtig ist nur, dass sich beide gegeneinander bewegen.</p></li>
+          <li><p><span class="tag do">Messen</span>Stelle 500 Windungen und 1 Magnet ein. Starte die Automatik. Sie schiebt den Magneten gleichmäßig hinein und wieder heraus. Lies den Höchstwert der Spannung für verschiedene Geschwindigkeiten ab (vorher „Höchstwert zurücksetzen“).</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>v in m/s</th><td>0,2</td><td>0,4</td><td>0,8</td></tr>
+              <tr><th>U<sub>max</sub> in mV</th><td><input type="text" id="t1-m1" aria-label="U bei 0,2 m/s"></td><td><input type="text" id="t1-m2" aria-label="U bei 0,4 m/s"></td><td><input type="text" id="t1-m3" aria-label="U bei 0,8 m/s"></td></tr>
+            </table></div>
+            <p class="gap-text">Je schneller der Magnet bewegt wird, desto
+              <select id="t1-g1" aria-label="Lücke 1"><option value="">…</option><option>größer</option><option>kleiner</option></select> ist die Spannung.
+              Mit doppelt so vielen Windungen wird die Spannung
+              <select id="t1-g2" aria-label="Lücke 2"><option value="">…</option><option>doppelt so groß</option><option>halb so groß</option><option>gleich groß</option></select>.
+              Mit zwei Magneten wird sie
+              <select id="t1-g3" aria-label="Lücke 3"><option value="">…</option><option>größer</option><option>kleiner</option><option>gleich groß</option></select>.</p>
+            <p class="sol" id="sol-t1-m">U<sub>max</sub> ≈ 35 mV / 70 mV / 139 mV. Doppelte Geschwindigkeit ergibt doppelte Spannung. Doppelt so viele Windungen ergeben doppelte Spannung. Zwei Magnete (stärkeres Magnetfeld) ergeben eine größere Spannung.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Schalte „Feldlinien“ ein und beobachte die Anzeige „Magnetfeld in der Spule“ oben im Bild. Formuliere in einem Satz: Wann entsteht in einer Spule eine Spannung?</p>
+            <textarea id="t1-6" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Immer dann, wenn sich das Magnetfeld in der Spule ändert. Ändert es sich schnell, ist die Spannung groß. Bleibt es gleich, ist die Spannung null. Diesen Vorgang nennt man elektromagnetische Induktion.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="spulen" hidden>
+        <h2><span>Arbeitsauftrag · Station 2</span><span>Zwei Spulen</span></h2>
+        <p class="lead">Jetzt gibt es keinen Dauermagneten mehr. Die linke Spule (Feldspule) hängt an einem Netzgerät mit Schalter. Die rechte Spule (Induktionsspule) hängt am Messgerät. Nichts bewegt sich.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Aufbau</span>Beschreibe den Aufbau. Gibt es eine leitende Verbindung zwischen den beiden Stromkreisen?</p>
+            <textarea id="t2-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Links: Netzgerät, Schalter und Feldspule. Rechts: Induktionsspule und Spannungsmessgerät. Die beiden Kreise sind nicht miteinander verbunden. Verbunden sind sie nur über das Magnetfeld.</p></li>
+          <li><p><span class="tag do">Beobachten</span>Schließe den Schalter (Knopf oder auf den Schalter im Bild tippen), warte kurz und öffne ihn wieder. Fülle die Tabelle aus.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Moment</th><th>Ausschlag</th></tr>
+              <tr><td class="l">Schalter wird geschlossen</td><td><select id="t2-v1"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Strom fließt gleichmäßig</td><td><select id="t2-v2"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+              <tr><td class="l">Schalter wird geöffnet</td><td><select id="t2-v3"><option value="">…</option><option>links</option><option>rechts</option><option>kein</option></select></td></tr>
+            </table></div>
+            <p class="sol">rechts, kein, links. Nur im Moment des Ein- und Ausschaltens gibt es einen kurzen Ausschlag, und zwar in entgegengesetzte Richtungen.</p></li>
+          <li><p><span class="tag do">Erklären</span>Nichts bewegt sich, trotzdem entsteht eine Spannung. Was passiert beim Ein- und Ausschalten in der rechten Spule? Achte auf die Feldlinien und die Anzeige „Magnetfeld in der Spule“.</p>
+            <textarea id="t2-3" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Beim Einschalten baut sich das Magnetfeld der Feldspule auf, beim Ausschalten bricht es zusammen. Dieses Feld geht auch durch die rechte Spule. Es ändert sich dort, und genau dann entsteht eine Spannung. Wie in Station 1: Induktion heißt, das Magnetfeld in der Spule ändert sich.</p></li>
+          <li><p><span class="tag do">Verändern</span>Lass den Schalter geschlossen und bewege den Regler „Stromstärke“ einmal langsam und einmal schnell. Was beobachtest du?</p>
+            <textarea id="t2-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Solange sich die Stromstärke ändert, gibt es einen Ausschlag. Bei schneller Änderung ist er größer. Mehr Strom: Ausschlag zur einen Seite, weniger Strom: zur anderen Seite.</p></li>
+          <li><p><span class="tag do">Verändern</span>Schiebe den Eisenkern ein und wiederhole das Ein- und Ausschalten. Was ändert sich? Was passiert beim Einschieben des Kerns selbst, wenn der Strom eingeschaltet ist?</p>
+            <textarea id="t2-5" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Mit Eisenkern ist der Ausschlag viel größer (Messbereich 2 V wählen). Das Eisen verstärkt das Magnetfeld und leitet es durch die rechte Spule. Auch beim Einschieben oder Herausziehen des Kerns entsteht eine Spannung, denn dabei ändert sich das Feld in der Spule.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Stelle die Stromquelle auf „Wechselstrom“ und schließe den Schalter. Was zeigt das Messgerät? Welches Gerät aus dem Alltag funktioniert nach diesem Prinzip?</p>
+            <textarea id="t2-6" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Der Zeiger pendelt ständig hin und her, denn das Feld ändert sich ständig. So arbeitet ein Transformator (zum Beispiel im Ladegerät). Auch Induktionsherd und Ladeschalen fürs Handy nutzen dieses Prinzip.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="generator" hidden>
+        <h2><span>Zusatzauftrag · Station 3</span><span>Generator</span></h2>
+        <p class="lead">Eine Spule dreht sich zwischen zwei Magnetpolen. Über zwei Schleifringe ist sie mit dem Messgerät und einer kleinen Lampe verbunden. Du kannst die Spule auch mit der Maus oder dem Finger drehen.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Stelle eine Drehzahl von 0,5 Umdrehungen pro Sekunde ein. Wie bewegt sich der Zeiger? Was zeigt das Diagramm im Messgerät?</p>
+            <textarea id="t3-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Der Zeiger pendelt gleichmäßig hin und her. Die Spannung wechselt ständig ihre Richtung, das Diagramm zeigt eine Wellenlinie. Das ist eine Wechselspannung.</p></li>
+          <li><p><span class="tag do">Beobachten</span>Schalte die Zeitlupe ein oder drehe die Spule von Hand. In welcher Stellung ist die Spannung am größten, in welcher ist sie null? Achte auf die Anzeige „Magnetfeld in der Spule“.</p>
+            <textarea id="t3-2" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Am größten, wenn die Spule längs zu den Feldlinien steht. Dann ändert sich das Feld in der Spule am schnellsten. Null, wenn die Spule quer zu den Feldlinien steht. Dann geht gerade am meisten Feld durch die Spule, es ändert sich aber kurz nicht.</p></li>
+          <li><p><span class="tag do">Messen</span>Stelle 50 Windungen ein. Lies den Höchstwert der Spannung für verschiedene Drehzahlen ab.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Drehzahl in 1/s</th><td>0,5</td><td>1,0</td><td>2,0</td></tr>
+              <tr><th>U<sub>max</sub> in mV</th><td><input type="text" id="t3-m1" aria-label="U bei 0,5"></td><td><input type="text" id="t3-m2" aria-label="U bei 1,0"></td><td><input type="text" id="t3-m3" aria-label="U bei 2,0"></td></tr>
+            </table></div>
+            <p class="gap-text">Dreht man doppelt so schnell, wird die Spannung
+              <select id="t3-g1" aria-label="Lücke 1"><option value="">…</option><option>doppelt so groß</option><option>halb so groß</option><option>gleich groß</option></select>
+              und der Zeiger pendelt
+              <select id="t3-g2" aria-label="Lücke 2"><option value="">…</option><option>schneller</option><option>langsamer</option><option>gleich schnell</option></select> hin und her.</p>
+            <p class="sol" id="sol-t3-m">U<sub>max</sub> ≈ 94 mV / 188 mV / 377 mV. Doppelte Drehzahl ergibt doppelte Spannung, und der Zeiger pendelt doppelt so schnell.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Wo wird so ein Generator genutzt? Vergleiche mit dem Elektromotor: Was ist gleich, was ist umgekehrt?</p>
+            <textarea id="t3-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Fahrraddynamo, Kraftwerk, Windrad, Notstromaggregat. Aufbau wie beim Motor: drehbare Spule im Magnetfeld. Beim Motor wird Strom hineingeschickt und es entsteht Bewegung. Beim Generator wird gedreht und es entsteht Spannung.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="uebung" hidden>
+        <h2><span>Arbeitsauftrag · Station 4</span><span>Übung</span></h2>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Üben</span>Löse mindestens 10 Aufgaben auf Stufe 1. Überlege zuerst, dann tippe. Trage dein Ergebnis ein.</p>
+            <input type="text" id="t4-1" placeholder="z. B. 8 von 10 richtig"></li>
+          <li><p><span class="tag do">Erklären</span>Wähle eine Aufgabe aus und erkläre deinem Partner, wie du den Ausschlag gefunden hast. Schreibe die Schritte auf.</p>
+            <textarea id="t4-2" rows="3" placeholder="1. … 2. … 3. …"></textarea>
+            <p class="sol">1. Bewegt sich etwas, ändert sich das Feld? Wenn nicht: kein Ausschlag. 2. Mit dem Eichversuch vergleichen (Nordpol von links hinein: rechts). 3. Jede Umkehrung (Südpol statt Nordpol, heraus statt hinein, Magnet auf der anderen Seite) dreht den Ausschlag um. Zwei Umkehrungen heben sich auf. 4. Ob Magnet oder Spule bewegt wird, ist egal.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2?</p>
+            <input type="text" id="t4-3" placeholder="Beste Serie"></li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <!-- Station 1 -->
+      <div class="card mode-panel" data-mode="magnet">
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <span class="ctl-head">Bewegt wird</span>
+          <div class="seg" role="radiogroup" aria-label="Bewegt wird">
+            <input type="radio" name="m-move" id="m-move-mag" value="magnet" checked><label for="m-move-mag">Magnet</label>
+            <input type="radio" name="m-move" id="m-move-coil" value="coil"><label for="m-move-coil">Spule</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Windungen der Spule</span>
+          <div class="seg" role="radiogroup" aria-label="Windungen">
+            <input type="radio" name="m-n" id="m-n-250" value="250"><label for="m-n-250">250</label>
+            <input type="radio" name="m-n" id="m-n-500" value="500" checked><label for="m-n-500">500</label>
+            <input type="radio" name="m-n" id="m-n-1000" value="1000"><label for="m-n-1000">1000</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Stabmagnete</span>
+          <div class="seg" role="radiogroup" aria-label="Anzahl der Magnete">
+            <input type="radio" name="m-mags" id="m-mags-1" value="1" checked><label for="m-mags-1">1 Magnet</label>
+            <input type="radio" name="m-mags" id="m-mags-2" value="2"><label for="m-mags-2">2 Magnete</label>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn" id="m-flip" type="button">Magnet umdrehen</button></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="m-v">Geschwindigkeit (Automatik)</label><output id="o-m-v"></output></div>
+          <input type="range" id="m-v" min="0.1" max="1" step="0.1" value="0.4">
+        </div>
+        <label class="check"><input type="checkbox" id="m-lines">Feldlinien zeigen</label>
+        <div class="btn-row"><button class="btn primary" id="m-auto" type="button">Automatik starten</button></div>
+        <dl class="readouts">
+          <dt>Zur Spule zeigt</dt><dd id="ro-m-pole"></dd>
+          <dt>Geschwindigkeit</dt><dd id="ro-m-v"></dd>
+        </dl>
+        <p class="hint">Ziehe den Magneten (oder die Spule) im Bild nach links und rechts. Die Automatik bewegt ihn gleichmäßig hinein und wieder heraus.</p>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">U = −N · ΔΦ / Δt<br>Φ = B · A (magnetischer Fluss)</div></details>
+      </div>
+
+      <!-- Station 2 -->
+      <div class="card mode-panel" data-mode="spulen" hidden>
+        <h2>Einstellungen</h2>
+        <div class="btn-row"><button class="btn primary" id="s-on" type="button">Schalter schließen</button></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s-i">Stromstärke (Feldspule)</label><output id="o-s-i"></output></div>
+          <input type="range" id="s-i" min="0" max="3" step="0.05" value="2">
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Stromquelle</span>
+          <div class="seg" role="radiogroup" aria-label="Stromquelle">
+            <input type="radio" name="s-src" id="s-src-dc" value="dc" checked><label for="s-src-dc">Gleichstrom</label>
+            <input type="radio" name="s-src" id="s-src-ac" value="ac"><label for="s-src-ac">Wechselstrom</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Windungen der Induktionsspule</span>
+          <div class="seg" role="radiogroup" aria-label="Windungen">
+            <input type="radio" name="s-n" id="s-n-250" value="250"><label for="s-n-250">250</label>
+            <input type="radio" name="s-n" id="s-n-500" value="500" checked><label for="s-n-500">500</label>
+            <input type="radio" name="s-n" id="s-n-1000" value="1000"><label for="s-n-1000">1000</label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="s-core">Eisenkern einschieben</label>
+        <label class="check"><input type="checkbox" id="s-lines" checked>Feldlinien zeigen</label>
+        <dl class="readouts">
+          <dt>Strom in der Feldspule</dt><dd id="ro-s-i"></dd>
+        </dl>
+        <p class="hint">Der Strom in der Feldspule erzeugt ein Magnetfeld. Es braucht einen Moment, bis es sich ganz aufgebaut hat.</p>
+      </div>
+
+      <!-- Station 3 -->
+      <div class="card mode-panel" data-mode="generator" hidden>
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <div class="ctl-head"><label for="g-f">Drehzahl</label><output id="o-g-f"></output></div>
+          <input type="range" id="g-f" min="0" max="3" step="0.1" value="0.5">
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Windungen der Spule</span>
+          <div class="seg" role="radiogroup" aria-label="Windungen">
+            <input type="radio" name="g-n" id="g-n-25" value="25"><label for="g-n-25">25</label>
+            <input type="radio" name="g-n" id="g-n-50" value="50" checked><label for="g-n-50">50</label>
+            <input type="radio" name="g-n" id="g-n-100" value="100"><label for="g-n-100">100</label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="g-slow">Zeitlupe</label>
+        <dl class="readouts">
+          <dt>Drehzahl</dt><dd id="ro-g-f"></dd>
+          <dt>Stellung der Spule</dt><dd id="ro-g-phi"></dd>
+        </dl>
+        <p class="hint">Bei einer Umdrehung schlägt der Zeiger einmal nach rechts und einmal nach links aus.</p>
+      </div>
+
+      <!-- Messgerät (Stationen 1 bis 3) -->
+      <div class="card" id="meter-panel">
+        <h2>Messgerät</h2>
+        <div class="ctl">
+          <span class="ctl-head">Messbereich</span>
+          <div class="seg" role="radiogroup" aria-label="Messbereich">
+            <input type="radio" name="range" id="range-02" value="0.2"><label for="range-02">± 200 mV</label>
+            <input type="radio" name="range" id="range-2" value="2"><label for="range-2">± 2 V</label>
+          </div>
+        </div>
+        <canvas id="plot" aria-label="Verlauf der induzierten Spannung in den letzten Sekunden"></canvas>
+        <dl class="readouts">
+          <dt>Spannung U</dt><dd id="ro-u"></dd>
+          <dt>Höchstwert U<sub>max</sub></dt><dd id="ro-umax"></dd>
+        </dl>
+        <div class="btn-row"><button class="btn" id="umax-reset" type="button">Höchstwert zurücksetzen</button></div>
+      </div>
+
+      <!-- Übung -->
+      <div class="card" id="quiz-panel" hidden>
+        <div class="ctl">
+          <span class="ctl-head">Schwierigkeit</span>
+          <div class="seg" role="radiogroup" aria-label="Schwierigkeit">
+            <input type="radio" name="q-level" id="q-level-1" value="1" checked><label for="q-level-1">Stufe 1</label>
+            <input type="radio" name="q-level" id="q-level-2" value="2"><label for="q-level-2">Stufe 2</label>
+          </div>
+          <span class="hint" id="q-level-hint"></span>
+        </div>
+        <h2>Aufgabe <span id="q-num"></span></h2>
+        <p class="quiz-task" id="q-task"></p>
+        <div class="answers three" id="q-answers">
+          <button data-ans="-1" type="button"><span class="sym">↶</span><small>Zeiger nach links</small></button>
+          <button data-ans="0" type="button"><span class="sym">0</span><small>kein Ausschlag</small></button>
+          <button data-ans="1" type="button"><span class="sym">↷</span><small>Zeiger nach rechts</small></button>
+        </div>
+        <p class="feedback" id="q-feedback" aria-live="polite"></p>
+        <div class="btn-row"><button class="btn primary" id="q-next" type="button">Nächste Aufgabe</button></div>
+        <dl class="readouts"><dt>Richtig</dt><dd id="ro-q-score">0 / 0</dd><dt>Serie</dt><dd id="ro-q-streak">0</dd></dl>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card task-foot">
+    <div class="sol-gate">
+      <button class="btn" id="sol-toggle" type="button">Lösungen einblenden (für Lehrkräfte)</button>
+      <span class="sol-code" id="sol-code" hidden>
+        <label for="sol-input">Code</label>
+        <input type="password" id="sol-input" autocomplete="off" autocapitalize="characters" spellcheck="false" size="12">
+        <button class="btn primary" id="sol-ok" type="button">Öffnen</button>
+      </span>
+      <span class="hint" id="sol-msg" aria-live="polite"></span>
+    </div>
+    <span class="hint">Antworten werden nur in diesem Browser gespeichert.</span>
+    <button class="btn" id="clear-answers" type="button">Alle Antworten löschen</button>
+  </div>
+  <div class="explain">
+    <div class="card">
+      <h3>Was ist Induktion?</h3>
+      <p>Ändert sich das Magnetfeld in einer Spule, entsteht zwischen ihren Enden eine Spannung. Dazu gibt es viele Wege: Magnet bewegen, Spule bewegen, Elektromagnet ein- oder ausschalten, Spule drehen. Bleibt das Feld gleich, entsteht keine Spannung.</p>
+    </div>
+    <div class="card">
+      <h3>Wovon hängt die Spannung ab?</h3>
+      <p>Die Spannung ist umso größer, je <b>schneller</b> sich das Magnetfeld ändert, je <b>mehr Windungen</b> die Spule hat und je <b>stärker</b> das Magnetfeld ist (zum Beispiel mit Eisenkern).</p>
+    </div>
+    <div class="card">
+      <h3>In welche Richtung?</h3>
+      <p>Pol umdrehen oder Bewegung umkehren: Der Zeiger schlägt zur anderen Seite aus. Beides zusammen umdrehen: gleicher Ausschlag wie vorher. Feld wird stärker und Feld wird schwächer geben entgegengesetzte Ausschläge.</p>
+    </div>
+    <div class="card">
+      <h3>Induktion im Alltag</h3>
+      <p>Generatoren im Kraftwerk und im Windrad, der Fahrraddynamo, Transformatoren in Ladegeräten, der Induktionsherd, kabellose Ladeschalen und die E-Gitarre mit ihren Tonabnehmern.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* Induktions-Labor. Alles Gezeigte wird gerechnet:
+   Station 1: Stabmagnet als Polpaar (Polstärke q als Fluss). Fluss durch eine Windung im Abstand d vom Pol:
+     Φ = q/2 · [g(x−xS) − g(x−xN)], g(d) = d / √(d² + a²)  (Raumwinkel einer Kreisscheibe, inkl. Fluss im Magnetinneren),
+     gemittelt über die Spulenlänge (geschlossen integriert). U = N · dΦ/dt als Differenzenquotient pro Bild.
+   Station 2: Feldspule als RL-Kreis (I folgt dem Sollwert mit Zeitkonstante τ), Fluss in der Induktionsspule Φ = k · I.
+   Station 3: Spulenfläche um φ gedreht, Φ = N · B · A · sin φ (φ = 0: Spule längs zum Feld), U = −dΦ/dt.
+   Vorzeichen: Das Messgerät ist so angeschlossen, dass „Nordpol von links hinein“ einen Ausschlag nach rechts gibt. */
+const TAU = Math.PI * 2, PI = Math.PI;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, d) => x.toFixed(d).replace(".", ",");
+const fmtU = (u) => Math.abs(u) < 0.9995 ? fmt(u * 1000, 0) + " mV" : fmt(u, 2) + " V";
+
+/* ---------- Farben aus den CSS-Tokens ---------- */
+let C = {};
+function refreshColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n) => cs.getPropertyValue(n).trim();
+  C = {
+    stage: g("--stage"), surface: g("--surface"), ink: g("--ink"), muted: g("--muted"), line: g("--line"), bg: g("--bg"),
+    grid: g("--grid"), gridStrong: g("--grid-strong"), accent: g("--accent"),
+    v: g("--c-v"), B: g("--c-b"), F: g("--c-f"), E: g("--c-e"), h1: g("--h1"), h2: g("--h2"),
+    north: g("--north"), south: g("--south"), metal: g("--metal"), good: g("--good"), bad: g("--bad"),
+    mono: g("--font-mono"), body: g("--font-body"), display: g("--font-display"),
+  };
+}
+refreshColors();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshColors); } catch (e) {}
+new MutationObserver(refreshColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshColors);
+
+/* ---------- Canvas-Helfer ---------- */
+function fit(cv) {
+  const r = cv.getBoundingClientRect();
+  const d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function withAlpha(col, a) {
+  if (col && col[0] === "#" && col.length === 7) {
+    const n = parseInt(col.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  return col;
+}
+function arrow(ctx, x1, y1, x2, y2, col, w = 3, head = 11) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 2) return;
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  head = Math.min(head, len * 0.6);
+  ctx.save();
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * head * 0.7, y2 - Math.sin(a) * head * 0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(a - 0.42) * head, y2 - Math.sin(a - 0.42) * head);
+  ctx.lineTo(x2 - Math.cos(a + 0.42) * head, y2 - Math.sin(a + 0.42) * head);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function text(ctx, s, x, y, col, size = 13, align = "left", weight = 500, font) {
+  ctx.save();
+  ctx.fillStyle = col; ctx.font = `${weight} ${size}px ${font || C.body}`; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+function wire(ctx, pts, col, w = 2) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke(); ctx.restore();
+}
+
+/* Stabmagnet: Mitte (x, y), Länge L, Höhe H in Pixeln; p = +1: Nordpol rechts. */
+function barMagnet(ctx, x, y, L, H, p, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  const left = p > 0 ? C.south : C.north, right = p > 0 ? C.north : C.south;
+  rrect(ctx, x - L / 2, y - H / 2, L / 2, H, [4, 0, 0, 4]); ctx.fillStyle = left; ctx.fill();
+  rrect(ctx, x, y - H / 2, L / 2, H, [0, 4, 4, 0]); ctx.fillStyle = right; ctx.fill();
+  const fs = Math.max(11, Math.min(18, H * 0.62));
+  text(ctx, p > 0 ? "S" : "N", x - L / 4, y + 1, "#fff", fs, "center", 700, C.display);
+  text(ctx, p > 0 ? "N" : "S", x + L / 4, y + 1, "#fff", fs, "center", 700, C.display);
+  ctx.restore();
+}
+/* Spule mit waagerechter Achse. part = "back" oder "front". Gibt die Anschlusspunkte zurück. */
+function coil(ctx, x, y, L, R, turns, part, col) {
+  const rx = R * 0.3, pitch = L / turns;
+  ctx.save();
+  ctx.lineWidth = Math.max(1.6, Math.min(3, pitch * 0.55));
+  if (part === "back") {
+    ctx.fillStyle = withAlpha(C.metal, 0.10);
+    ctx.fillRect(x - L / 2, y - R, L, 2 * R);
+    ctx.strokeStyle = withAlpha(col, 0.45);
+    for (let i = 0; i < turns; i++) {
+      const cx = x - L / 2 + (i + 0.5) * pitch;
+      ctx.beginPath(); ctx.ellipse(cx - pitch * 0.25, y, rx, R, 0, PI / 2, PI * 1.5); ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = col;
+    for (let i = 0; i < turns; i++) {
+      const cx = x - L / 2 + (i + 0.5) * pitch;
+      ctx.beginPath(); ctx.ellipse(cx + pitch * 0.25, y, rx, R, 0, -PI / 2, PI / 2); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  return [[x - L / 2 + pitch * 0.5, y + R], [x + L / 2 - pitch * 0.5, y + R]];
+}
+/* Spannungsmessgerät mit Nullpunkt in der Mitte. val in [−1, 1]. Gibt die Klemmen zurück. */
+function gauge(ctx, x, y, r, val, label, unknown = false) {
+  const W = r * 2.5, H = r * 1.55;
+  ctx.save();
+  rrect(ctx, x - W / 2, y - H * 0.72, W, H, 10);
+  ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.stroke();
+  const py = y + H * 0.18, rr = r * 1.05, A = 0.95;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(x, py, rr, -PI / 2 - A, -PI / 2 + A); ctx.stroke();
+  for (let i = -10; i <= 10; i++) {
+    const a = -PI / 2 + (i / 10) * A, big = i % 5 === 0;
+    const r0 = rr, r1 = rr - (big ? 10 : 5);
+    ctx.lineWidth = big ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, py + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, py + Math.sin(a) * r1); ctx.stroke();
+  }
+  const fs = Math.max(10, r * 0.2);
+  text(ctx, "0", x, py - rr - 9, C.ink, fs, "center", 600, C.mono);
+  text(ctx, "−", x + Math.cos(-PI / 2 - A) * (rr + 9), py + Math.sin(-PI / 2 - A) * (rr + 9) - 4, C.muted, fs + 2, "center", 600, C.mono);
+  text(ctx, "+", x + Math.cos(-PI / 2 + A) * (rr + 9), py + Math.sin(-PI / 2 + A) * (rr + 9) - 4, C.muted, fs + 2, "center", 600, C.mono);
+  text(ctx, label, x, py - rr * 0.42, C.muted, fs, "center", 500, C.mono);
+  if (unknown) text(ctx, "?", x, py - rr * 0.72, C.F, fs * 2, "center", 700, C.display);
+  const a = -PI / 2 + clamp(val, -1.08, 1.08) * A;
+  ctx.strokeStyle = C.F; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + Math.cos(a) * (rr - 4), py + Math.sin(a) * (rr - 4)); ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, py, 4.5, 0, TAU); ctx.fill();
+  const ty = y + H * 0.28 - 9, tx = W * 0.36;
+  for (const s of [-1, 1]) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x + s * tx, ty, 4, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  return [[x - tx, ty], [x + tx, ty]];
+}
+/* Anzeige „Magnetfeld in der Spule“: val in [−1, 1], Pfeil zeigt die Richtung. */
+function fieldBar(ctx, x, y, w, val, label) {
+  ctx.save();
+  text(ctx, label, x, y - 13, C.muted, 12, "center", 500);
+  rrect(ctx, x - w / 2, y - 7, w, 14, 7); ctx.fillStyle = C.grid; ctx.fill();
+  const v = clamp(val, -1, 1);
+  if (Math.abs(v) > 0.003) {
+    const x0 = x, x1 = x + v * w / 2;
+    ctx.fillStyle = withAlpha(C.B, 0.85);
+    rrect(ctx, Math.min(x0, x1), y - 7, Math.abs(x1 - x0), 14, 7); ctx.fill();
+  }
+  ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x, y + 10); ctx.stroke();
+  text(ctx, "←", x - w / 2 - 12, y, C.muted, 13, "center", 600);
+  text(ctx, "→", x + w / 2 + 12, y, C.muted, 13, "center", 600);
+  ctx.restore();
+}
+/* Feldlinien eines Polpaars (Polmodell, 1/r²-Feld) in Bildkoordinaten. poles: [{x, y, q}] */
+function fieldLines(ctx, poles, n, col, alpha, w, h, r0 = 6) {
+  if (alpha < 0.02) return;
+  const src = poles.filter((p) => p.q > 0);
+  ctx.save();
+  ctx.strokeStyle = withAlpha(col, alpha); ctx.lineWidth = 1.2;
+  for (const s of src) {
+    for (let k = 0; k < n; k++) {
+      const a0 = (k + 0.5) / n * TAU;
+      let x = s.x + Math.cos(a0) * r0, y = s.y + Math.sin(a0) * r0;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      let mid = null;
+      for (let i = 0; i < 700; i++) {
+        let bx = 0, by = 0, near = false;
+        for (const p of poles) {
+          const dx = x - p.x, dy = y - p.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2);
+          if (p.q < 0 && d < r0) near = true;
+          const f = p.q / (d2 * d + 1e-6);
+          bx += f * dx; by += f * dy;
+        }
+        if (near) break;
+        const bl = Math.hypot(bx, by) || 1, st = 4;
+        x += bx / bl * st; y += by / bl * st;
+        ctx.lineTo(x, y);
+        if (i === 60) mid = [x, y, bx / bl, by / bl];
+        if (x < -40 || x > w + 40 || y < -40 || y > h + 40) break;
+      }
+      ctx.stroke();
+      if (mid) { // kleiner Richtungspfeil
+        const [mx, my, ux, uy] = mid;
+        ctx.save(); ctx.fillStyle = withAlpha(col, alpha * 1.3);
+        ctx.beginPath(); ctx.moveTo(mx + ux * 5, my + uy * 5); ctx.lineTo(mx - ux * 4 - uy * 3.5, my - uy * 4 + ux * 3.5); ctx.lineTo(mx - ux * 4 + uy * 3.5, my - uy * 4 - ux * 3.5); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/* ================= Gemeinsames Messgerät ================= */
+const G = { range: 0.2, U: 0, needle: 0, Umax: 0, hist: [], t: 0 };
+function meter(dt, Uraw) {
+  // kleine Glättung (Trägheit der Messung), dann Zeiger mit eigener Trägheit
+  G.U += (Uraw - G.U) * (1 - Math.exp(-dt / 0.008));
+  G.needle += (G.U / G.range - G.needle) * (1 - Math.exp(-dt / 0.06));
+  G.Umax = Math.max(G.Umax, Math.abs(G.U));
+  G.t += dt;
+  G.hist.push([G.t, G.U]);
+  while (G.hist.length && G.hist[0][0] < G.t - 6.5) G.hist.shift();
+}
+function meterReset() { G.U = 0; G.needle = 0; G.Umax = 0; G.hist = []; }
+const rangeLabel = () => (G.range < 1 ? "mV" : "V");
+
+/* ================= Station 1: Magnet und Spule ================= */
+const A1 = 0.028, LC = 0.09, LM = 0.085, Q1 = 4.0e-5;   // Spulenradius, Spulenlänge, Magnetlänge (m), Polstärke (Wb)
+const S1 = { xMag: -0.17, xCoil: 0.05, move: "magnet", p: 1, mags: 1, N: 500, v: 0.4, auto: false, target: 0, wait: 0, lines: false, phi: null, vel: 0 };
+function gMean(x0) { // Mittelwert von g(x − x0) über die Spule (x von −LC/2 bis LC/2)
+  const h = LC / 2;
+  return (Math.hypot(h - x0, A1) - Math.hypot(-h - x0, A1)) / LC;
+}
+function flux1() { // Fluss pro Windung in +x-Richtung
+  const rel = S1.xMag - S1.xCoil;
+  const xN = rel + S1.p * LM / 2, xS = rel - S1.p * LM / 2;
+  return S1.mags * Q1 * (gMean(xS) - gMean(xN)) / 2;
+}
+const LIM = 0.25;
+function setRel(rel) {
+  if (S1.move === "magnet") S1.xMag = clamp(S1.xCoil + rel, -LIM, LIM);
+  else S1.xCoil = clamp(S1.xMag - rel, -LIM, LIM);
+}
+function step1(dt) {
+  if (S1.auto) {
+    const rel = S1.xMag - S1.xCoil;
+    if (S1.wait > 0) S1.wait -= dt;
+    else {
+      const d = S1.target - rel, st = S1.v * dt;
+      if (Math.abs(d) <= st) { setRel(S1.target); S1.wait = 0.6; S1.target = S1.target === 0 ? -0.17 : 0; }
+      else setRel(rel + Math.sign(d) * st);
+    }
+  }
+  const relNow = S1.xMag - S1.xCoil;
+  const ph = S1.N * flux1();
+  let U = 0;
+  if (S1.phi !== null && dt > 0) {
+    U = (ph - S1.phi) / dt;
+    S1.vel += ((relNow - S1.rel0) / dt - S1.vel) * (1 - Math.exp(-dt / 0.08));
+  }
+  S1.phi = ph; S1.rel0 = relNow;
+  meter(dt, U);
+}
+function resync1() { S1.phi = null; }
+let view1 = null;
+function draw1(ctx, w, h) {
+  const s = Math.min(w / 0.62, h / 0.42), cy = h * 0.36, cx0 = w / 2;
+  const X = (x) => cx0 + x * s;
+  view1 = { s, cx0, cy };
+  const xc = X(S1.xCoil), L = LC * s, R = A1 * s, turns = S1.N === 250 ? 9 : S1.N === 500 ? 13 : 19;
+  const xm = X(S1.xMag), Lm = LM * s, Hm = 0.022 * s;
+  // Feldlinien
+  if (S1.lines) {
+    const off = S1.mags > 1 ? Hm * 0.55 : 0;
+    const poles = [{ x: xm + S1.p * (Lm / 2 - 4), y: cy + off, q: S1.mags }, { x: xm - S1.p * (Lm / 2 - 4), y: cy + off, q: -S1.mags }];
+    fieldLines(ctx, poles, 14, C.B, 0.42, w, h, 7);
+  }
+  const term = coil(ctx, xc, cy, L, R, turns, "back", C.E);
+  if (S1.mags > 1) { barMagnet(ctx, xm, cy - Hm * 0.55, Lm, Hm, S1.p); barMagnet(ctx, xm, cy + Hm * 0.55, Lm, Hm, S1.p); }
+  else barMagnet(ctx, xm, cy, Lm, Hm, S1.p);
+  coil(ctx, xc, cy, L, R, turns, "front", C.E);
+  text(ctx, S1.N + " Windungen", xc, cy - R - 14, C.muted, 12, "center", 500);
+  // Messgerät unter der Spule
+  const gr = clamp(h * 0.13, 38, 70), gx = clamp(xc, gr * 1.4, w - gr * 1.4), gy = h * 0.78;
+  const kl = gauge(ctx, gx, gy, gr, G.needle, rangeLabel());
+  const yb = gy - gr * 1.3;
+  wire(ctx, [term[0], [term[0][0], yb - 8], [kl[0][0] - gr * 0.9, yb - 8], [kl[0][0] - gr * 0.9, kl[0][1] + 12], [kl[0][0], kl[0][1] + 12], kl[0]], C.ink, 1.8);
+  wire(ctx, [term[1], [term[1][0], yb + 2], [kl[1][0] + gr * 0.9, yb + 2], [kl[1][0] + gr * 0.9, kl[1][1] + 12], [kl[1][0], kl[1][1] + 12], kl[1]], C.ink, 1.8);
+  // Feld in der Spule
+  fieldBar(ctx, w - 110, 30, 150, S1.N * flux1() / (2 * Q1 * 1000), "Magnetfeld in der Spule");
+  text(ctx, S1.move === "magnet" ? "Magnet ziehen ↔" : "Spule ziehen ↔", 14, 22, C.muted, 13, "left", 500);
+  if (S1.auto) text(ctx, "Automatik läuft", 14, 42, C.accent, 13, "left", 600);
+}
+
+/* ================= Station 2: Zwei Spulen ================= */
+const S2 = { on: false, I: 0, I0: 2, ac: false, N2: 500, core: 0, coreT: 0, t: 0, lines: true, phi: null };
+const K0 = 1.5e-5, K1 = 1.2e-4; // Fluss pro Windung je Ampere ohne / mit Eisenkern
+function step2(dt) {
+  S2.core += clamp(S2.coreT - S2.core, -dt * 2.5, dt * 2.5);
+  if (S2.on && S2.ac) S2.t += dt;
+  const target = !S2.on ? 0 : S2.ac ? S2.I0 * Math.sin(TAU * 0.5 * S2.t) : S2.I0;
+  const tau = 0.08 + 0.12 * S2.core;
+  S2.I += (target - S2.I) * (1 - Math.exp(-dt / tau));
+  const ph = S2.N2 * (K0 + (K1 - K0) * S2.core) * S2.I;
+  const U = S2.phi !== null && dt > 0 ? (ph - S2.phi) / dt : 0;
+  S2.phi = ph;
+  meter(dt, U);
+}
+let sw2 = null;
+function draw2(ctx, w, h) {
+  const s = Math.min(w / 0.62, h / 0.42), cy = h * 0.33, cx0 = w / 2;
+  const X = (x) => cx0 + x * s;
+  const L = 0.11 * s, R = 0.03 * s;
+  const x1 = X(-0.105), x2 = X(0.105);
+  const turns2 = S2.N2 === 250 ? 9 : S2.N2 === 500 ? 13 : 19;
+  // Feldlinien der Feldspule; mit Kern wandern die „Pole“ an die Kernenden
+  const amp = Math.abs(S2.I) / 3, sg = Math.sign(S2.I) || 1;
+  const half = (0.055 + (0.19 - 0.055) * S2.core) * s;
+  const pc = x1 + (cx0 - x1) * S2.core;
+  if (S2.lines) {
+    fieldLines(ctx, [{ x: pc + sg * half, y: cy, q: 1 }, { x: pc - sg * half, y: cy, q: -1 }], 14, C.B, 0.55 * Math.min(1, amp * 1.6), w, h, 7);
+  }
+  coil(ctx, x1, cy, L, R, 13, "back", C.v);
+  coil(ctx, x2, cy, L, R, turns2, "back", C.E);
+  // Eisenkern (wird von rechts hineingeschoben)
+  const kL = 0.4 * s, kH = R * 0.9, kx = X(-0.2) + (1 - S2.core) * (w - X(-0.2) + 10);
+  if (S2.core > 0.001 || S2.coreT > 0) {
+    ctx.save(); rrect(ctx, kx, cy - kH / 2, kL, kH, 4);
+    ctx.fillStyle = C.metal; ctx.fill(); ctx.restore();
+  }
+  const t1 = coil(ctx, x1, cy, L, R, 13, "front", C.v);
+  const t2 = coil(ctx, x2, cy, L, R, turns2, "front", C.E);
+  text(ctx, "Feldspule", x1, cy - R - 14, C.muted, 12, "center", 500);
+  text(ctx, "Induktionsspule · " + S2.N2 + " Wdg.", x2, cy - R - 14, C.muted, 12, "center", 500);
+  // Pfeil für die Stromrichtung in der Feldspule
+  if (Math.abs(S2.I) > 0.05) arrow(ctx, x1 - sg * L * 0.3, cy + R + 16, x1 + sg * L * 0.3, cy + R + 16, C.v, 2.5, 9);
+  // Netzgerät mit Schalter
+  const gr = clamp(h * 0.13, 38, 70), gy = h * 0.78;
+  const bx = x1, bw = gr * 2.3, bh = gr * 1.3;
+  ctx.save(); rrect(ctx, bx - bw / 2, gy - bh / 2, bw, bh, 10); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  text(ctx, S2.ac ? "Netzgerät ~" : "Netzgerät =", bx, gy - bh * 0.24, C.muted, 12, "center", 500);
+  text(ctx, fmt(Math.abs(S2.I), 2) + " A", bx, gy + bh * 0.08, C.ink, Math.max(12, gr * 0.3), "center", 600, C.mono);
+  const tA = [bx - bw * 0.32, gy + bh / 2 - 8], tB = [bx + bw * 0.32, gy + bh / 2 - 8];
+  for (const t of [tA, tB]) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(t[0], t[1], 4, 0, TAU); ctx.fill(); }
+  // Schalter in der Zuleitung (antippbar)
+  const sy = (t1[0][1] + gy - bh / 2) / 2 + 4, sxa = t1[1][0] + 4, sxb = sxa + 34;
+  wire(ctx, [t1[0], [t1[0][0], sy + 18], [tA[0] - 18, sy + 18], [tA[0] - 18, tA[1] + 14], [tA[0], tA[1] + 14], tA], C.ink, 1.8);
+  wire(ctx, [t1[1], [t1[1][0], sy], [sxa, sy]], C.ink, 1.8);
+  wire(ctx, [[sxb, sy], [tB[0] + 18, sy], [tB[0] + 18, tB[1] + 14], [tB[0], tB[1] + 14], tB], C.ink, 1.8);
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(sxa, sy, 3.5, 0, TAU); ctx.arc(sxb, sy, 3.5, 0, TAU); ctx.fill();
+  ctx.strokeStyle = S2.on ? C.good : C.ink; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(sxa, sy); S2.on ? ctx.lineTo(sxb, sy) : ctx.lineTo(sxa + 30, sy - 16); ctx.stroke(); ctx.restore();
+  text(ctx, S2.on ? "Schalter zu" : "Schalter offen", (sxa + sxb) / 2, sy - 26, S2.on ? C.good : C.muted, 12, "center", 600);
+  sw2 = { x: (sxa + sxb) / 2, y: sy - 6, r: 30 };
+  // Messgerät
+  const gx = clamp(x2, gr * 1.4, w - gr * 1.4);
+  const kl = gauge(ctx, gx, gy, gr, G.needle, rangeLabel());
+  const yb = gy - gr * 1.35;
+  wire(ctx, [t2[0], [t2[0][0], yb - 8], [kl[0][0] - gr * 0.9, yb - 8], [kl[0][0] - gr * 0.9, kl[0][1] + 14], [kl[0][0], kl[0][1] + 14], kl[0]], C.ink, 1.8);
+  wire(ctx, [t2[1], [t2[1][0], yb + 2], [kl[1][0] + gr * 0.9, yb + 2], [kl[1][0] + gr * 0.9, kl[1][1] + 14], [kl[1][0], kl[1][1] + 14], kl[1]], C.ink, 1.8);
+  fieldBar(ctx, w - 110, 30, 150, (K0 + (K1 - K0) * S2.core) * S2.I / (K1 * 3), "Magnetfeld in der Induktionsspule");
+}
+
+/* ================= Station 3: Generator ================= */
+const BG = 0.1, AG = 0.006, WG = 0.04, HG = 0.075; // Flussdichte (T), Fläche (m²), halbe Breite, Höhe (m)
+const S3 = { phi: 0.0, f: 0.5, N: 50, slow: false, drag: null, last: null };
+function step3(dt) {
+  const sdt = S3.slow ? dt * 0.2 : dt;
+  const old = S3.phi;
+  if (!S3.drag) S3.phi += TAU * S3.f * sdt;
+  else { S3.phi += S3.drag.acc; S3.drag.acc = 0; }
+  const dphi = S3.phi - old;
+  const U = sdt > 0 ? -S3.N * BG * AG * Math.cos(S3.phi) * dphi / (S3.drag ? dt : sdt) : 0;
+  S3.fNow = (S3.fNow || 0) + ((dphi / (S3.drag ? dt : sdt)) / TAU - (S3.fNow || 0)) * (1 - Math.exp(-dt / 0.15));
+  meter(dt, U);
+}
+let view3 = null;
+function draw3(ctx, w, h) {
+  const s = Math.min(w / 0.5, h / 0.4) * 0.95, cx = w / 2, cy = h * 0.34;
+  view3 = { s };
+  const P = (x, y, z) => [cx + s * (x + 0.18 * z), cy - s * (y - 0.32 * z)];
+  // Polschuhe: N links, S rechts; Feld von N nach S
+  const pw = 0.06, ph = 0.12, gap = 0.075;
+  ctx.save();
+  rrect(ctx, cx - s * (gap + pw), cy - s * ph / 2, s * pw, s * ph, 6); ctx.fillStyle = C.north; ctx.fill();
+  rrect(ctx, cx + s * gap, cy - s * ph / 2, s * pw, s * ph, 6); ctx.fillStyle = C.south; ctx.fill();
+  ctx.restore();
+  text(ctx, "N", cx - s * (gap + pw / 2), cy, "#fff", 20, "center", 700, C.display);
+  text(ctx, "S", cx + s * (gap + pw / 2), cy, "#fff", 20, "center", 700, C.display);
+  for (let k = -2; k <= 2; k++) {
+    const y = cy + k * s * 0.022;
+    ctx.save(); ctx.strokeStyle = withAlpha(C.B, 0.35); ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(cx - s * gap, y); ctx.lineTo(cx + s * gap, y); ctx.stroke(); ctx.restore();
+    arrow(ctx, cx + s * gap - 16, y, cx + s * gap - 4, y, withAlpha(C.B, 0.6), 1.2, 6);
+  }
+  // Achse und Schleifringe
+  const axTop = P(0, HG / 2 + 0.02, 0), axBot = P(0, -HG / 2 - 0.075, 0);
+  wire(ctx, [axTop, axBot], C.metal, 4);
+  const r1 = P(0, -HG / 2 - 0.035, 0), r2 = P(0, -HG / 2 - 0.058, 0), rw = s * 0.014;
+  for (const [r, col] of [[r1, C.h1], [r2, C.h2]]) {
+    ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(r[0], r[1], rw, rw * 0.38, 0, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // Spule
+  const c = Math.cos(S3.phi), sn = Math.sin(S3.phi);
+  const corner = (u, v) => P(u * WG * c, v * HG / 2, u * WG * sn);
+  const strands = S3.N === 25 ? 1 : S3.N === 50 ? 2 : 3;
+  for (let k = 0; k < strands; k++) {
+    const e = (k - (strands - 1) / 2) * 0.0035;
+    const q = (u, v) => P(u * (WG + e) * c, v * (HG / 2 + e), u * (WG + e) * sn);
+    ctx.save(); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = C.h1; ctx.beginPath(); ctx.moveTo(...q(0, -1)); ctx.lineTo(...q(-1, -1)); ctx.lineTo(...q(-1, 1)); ctx.lineTo(...q(0, 1)); ctx.stroke();
+    ctx.strokeStyle = C.h2; ctx.beginPath(); ctx.moveTo(...q(0, 1)); ctx.lineTo(...q(1, 1)); ctx.lineTo(...q(1, -1)); ctx.lineTo(...q(0, -1)); ctx.stroke();
+    ctx.restore();
+  }
+  text(ctx, S3.N + " Windungen", P(0, HG / 2 + 0.035, 0)[0], P(0, HG / 2 + 0.035, 0)[1], C.muted, 12, "center", 500);
+  // Bürsten, Messgerät und Lampe (parallel geschaltet)
+  const gr = clamp(h * 0.12, 36, 64), gy = h * 0.8, gx = cx - gr * 1.5, lx = cx + gr * 1.9;
+  const kl = gauge(ctx, gx, gy, gr, G.needle, rangeLabel());
+  const b1 = [r1[0] + rw + 2, r1[1]], b2 = [r2[0] - rw - 2, r2[1]];
+  const gL = gx - gr * 1.45, xA = cx + gr * 0.45, yA = gy - gr * 1.3, yB = gy + gr * 1.05;
+  const ly = gy - gr * 0.15, lr = gr * 0.38;
+  wire(ctx, [b1, [xA, b1[1]], [xA, yA]], C.ink, 1.8);
+  wire(ctx, [[gL, kl[0][1] + 12], [gL, yA], [lx, yA], [lx, ly - lr]], C.ink, 1.8);
+  wire(ctx, [[gL, kl[0][1] + 12], [kl[0][0], kl[0][1] + 12], kl[0]], C.ink, 1.8);
+  wire(ctx, [b2, [gL - 16, b2[1]], [gL - 16, yB], [lx, yB], [lx, ly + lr]], C.ink, 1.8);
+  wire(ctx, [kl[1], [kl[1][0], yB]], C.ink, 1.8);
+  for (const j of [[xA, yA], [kl[1][0], yB]]) { ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(j[0], j[1], 3, 0, TAU); ctx.fill(); ctx.restore(); }
+  for (const b of [b1, b2]) { ctx.save(); ctx.fillStyle = C.ink; ctx.fillRect(b[0] - 3, b[1] - 3, 6, 6); ctx.restore(); }
+  const glow = clamp(Math.pow(Math.abs(G.U) / 0.4, 2), 0, 1);
+  ctx.save();
+  if (glow > 0.01) {
+    const gd = ctx.createRadialGradient(lx, ly, lr * 0.3, lx, ly, lr * 3.2);
+    gd.addColorStop(0, `rgba(255,205,70,${0.75 * glow})`); gd.addColorStop(1, "rgba(255,205,70,0)");
+    ctx.fillStyle = gd; ctx.beginPath(); ctx.arc(lx, ly, lr * 3.2, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = glow > 0.01 ? `rgba(255,214,90,${0.25 + 0.75 * glow})` : C.surface;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(lx, ly, lr, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx - lr * 0.7, ly - lr * 0.7); ctx.lineTo(lx + lr * 0.7, ly + lr * 0.7); ctx.moveTo(lx + lr * 0.7, ly - lr * 0.7); ctx.lineTo(lx - lr * 0.7, ly + lr * 0.7); ctx.stroke();
+  ctx.restore();
+  text(ctx, "Lampe", lx, ly + lr + 14, C.muted, 12, "center", 500);
+  fieldBar(ctx, w - 110, 30, 150, Math.sin(S3.phi), "Magnetfeld in der Spule");
+  text(ctx, "Spule ziehen ↔ (von Hand drehen)", 14, 22, C.muted, 13, "left", 500);
+}
+
+/* ================= Station 4: Übung ================= */
+const Q = { level: 1, s: null, n: 0, ok: 0, total: 0, streak: 0, best: 0, answered: false, t: 0 };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function qNew() {
+  let s, tries = 0;
+  do {
+    s = { side: -1, pole: pick([1, -1]), mot: pick([1, -1]), coilMoves: false, mags: 1 };
+    if (Q.level === 2) {
+      s.side = pick([-1, 1]);
+      s.coilMoves = Math.random() < 0.35;
+      s.mags = Math.random() < 0.25 ? 2 : 1;
+      if (Math.random() < 0.18) s.mot = 0;
+      s.inside = s.mot === 0 && Math.random() < 0.5;
+    }
+    tries++;
+  } while (Q.s && tries < 10 && JSON.stringify(s) === JSON.stringify(Q.s));
+  // Ausschlag: Vorzeichen von dΦ/dt. Feld in der Spule zeigt nach +x, wenn der zugewandte Pol N links bzw. S rechts ist.
+  s.ans = s.mot === 0 ? 0 : s.pole * (-s.side) * s.mot;
+  Q.s = s; Q.n++; Q.answered = false; Q.t = 0;
+  $("#q-num").textContent = String(Q.n);
+  const pol = s.pole > 0 ? "Nordpol" : "Südpol", seite = s.side < 0 ? "links" : "rechts";
+  const mag = s.mags > 1 ? "Zwei Stabmagnete liegen" : "Ein Stabmagnet liegt";
+  let t;
+  if (s.mot === 0) t = s.inside ? `${s.mags > 1 ? "Zwei Stabmagnete liegen" : "Ein Stabmagnet liegt"} ruhig mitten in der Spule.` : `${mag} ${seite} neben der Spule, der ${pol} zeigt zur Spule. Nichts bewegt sich.`;
+  else if (!s.coilMoves) t = `${mag} ${seite} neben der Spule, der ${pol} zeigt zur Spule. Der Magnet wird ${s.mot > 0 ? "in die Spule hineingeschoben" : "von der Spule weggezogen"}.`;
+  else t = `${mag} ${seite} neben der Spule, der ${pol} zeigt zur Spule. Der Magnet bleibt liegen, die Spule wird ${s.mot > 0 ? "über den Magneten geschoben" : "vom Magneten weggezogen"}.`;
+  $("#q-task").textContent = t + " Wohin schlägt der Zeiger aus?";
+  $("#q-feedback").textContent = ""; $("#q-feedback").className = "feedback";
+  $$("#q-answers button").forEach((b) => { b.disabled = false; b.classList.remove("right", "wrong"); });
+}
+function qAnswer(a) {
+  if (Q.answered) return;
+  Q.answered = true; Q.t = 0; Q.total++;
+  const s = Q.s, ok = a === s.ans;
+  if (ok) { Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else Q.streak = 0;
+  $$("#q-answers button").forEach((b) => {
+    const v = parseInt(b.dataset.ans, 10); b.disabled = true;
+    if (v === s.ans) b.classList.add("right"); else if (v === a) b.classList.add("wrong");
+  });
+  const why = [];
+  if (s.mot === 0) why.push("Nichts bewegt sich, das Magnetfeld in der Spule ändert sich nicht. Also keine Spannung.");
+  else {
+    const flips = [];
+    if (s.pole < 0) flips.push("Südpol statt Nordpol");
+    if (s.side > 0) flips.push("Magnet rechts statt links");
+    if (s.mot < 0) flips.push(s.coilMoves ? "auseinander statt aufeinander zu" : "heraus statt hinein");
+    why.push("Vergleich mit dem Eichversuch (Nordpol von links hinein: rechts).");
+    if (!flips.length) why.push("Alles wie im Eichversuch.");
+    else why.push("Umkehrungen: " + flips.join(", ") + "." + (flips.length === 2 ? " Zwei Umkehrungen heben sich auf." : flips.length === 3 ? " Drei Umkehrungen: insgesamt umgekehrt." : ""));
+    if (s.coilMoves) why.push("Ob Spule oder Magnet bewegt wird, ist egal.");
+    if (s.mags > 1) why.push("Zwei Magnete machen den Ausschlag nur größer, nicht anders herum.");
+  }
+  const fb = $("#q-feedback");
+  fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = `<strong>${ok ? "Richtig!" : "Leider falsch."}</strong> ` + why.join(" ");
+}
+function qDraw(ctx, w, h, dt) {
+  const s = Q.s; if (!s) return;
+  Q.t += dt;
+  const sc = Math.min(w / 0.62, h / 0.42), cy = h * 0.36, cx0 = w / 2;
+  // Bewegung nur nach der Antwort zeigen: 1,2 s Bewegung, 0,8 s Pause
+  const T = 2.0, ph = Q.answered ? (Q.t % T) / 1.2 : 0, u = clamp(ph, 0, 1);
+  const prog = (1 - Math.cos(PI * u)) / 2, speed = ph < 1 ? Math.sin(PI * u) : 0;
+  const far = 0.17, near = 0.05;
+  let rel; // Magnetmitte relativ zur Spule (Betrag), von außen nach innen
+  if (s.mot === 0) rel = s.inside ? 0 : far;
+  else if (s.mot > 0) rel = far - (far - near) * prog;
+  else rel = near + (far - near) * prog;
+  let xc = 0, xm = s.side * rel;
+  if (s.coilMoves && s.mot !== 0) { xm = s.side * far; xc = s.side * (far - rel); }
+  const X = (x) => cx0 + x * sc;
+  const L = LC * sc, R = A1 * sc, Lm = LM * sc, Hm = 0.022 * sc;
+  const p = s.pole * (-s.side); // Nordpol rechts?
+  coil(ctx, X(xc), cy, L, R, 13, "back", C.E);
+  if (s.mags > 1) { barMagnet(ctx, X(xm), cy - Hm * 0.55, Lm, Hm, p); barMagnet(ctx, X(xm), cy + Hm * 0.55, Lm, Hm, p); }
+  else barMagnet(ctx, X(xm), cy, Lm, Hm, p);
+  coil(ctx, X(xc), cy, L, R, 13, "front", C.E);
+  // Bewegungspfeil
+  if (s.mot !== 0) {
+    const obj = s.coilMoves ? X(xc) : X(xm), dir = s.coilMoves ? s.side * s.mot : -s.side * s.mot;
+    const ay = cy - R - 26;
+    arrow(ctx, obj - dir * 30, ay, obj + dir * 30, ay, C.accent, 3.5, 12);
+  } else text(ctx, "Ruhe", X(xm), cy - R - 26, C.muted, 13, "center", 600);
+  const gr = clamp(h * 0.13, 38, 70), gy = h * 0.78;
+  const kl = gauge(ctx, cx0, gy, gr, Q.answered ? s.ans * speed * 0.75 * (s.mags > 1 ? 1.25 : 1) : 0, "", !Q.answered);
+  const tl = [X(xc) - L / 2 + 4, cy + R], tr = [X(xc) + L / 2 - 4, cy + R], yb = gy - gr * 1.3;
+  wire(ctx, [tl, [tl[0], yb - 8], [kl[0][0] - gr * 0.9, yb - 8], [kl[0][0] - gr * 0.9, kl[0][1] + 12], [kl[0][0], kl[0][1] + 12], kl[0]], C.ink, 1.8);
+  wire(ctx, [tr, [tr[0], yb + 2], [kl[1][0] + gr * 0.9, yb + 2], [kl[1][0] + gr * 0.9, kl[1][1] + 12], [kl[1][0], kl[1][1] + 12], kl[1]], C.ink, 1.8);
+  // Eichversuch als Hinweis
+  ctx.save(); rrect(ctx, 12, 12, 250, 50, 8); ctx.fillStyle = withAlpha(C.surface, 0.92); ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ctx.restore();
+  text(ctx, "Eichversuch", 22, 28, C.muted, 12, "left", 600);
+  text(ctx, "Nordpol von links hinein → Zeiger rechts", 22, 47, C.ink, 12.5, "left", 500);
+}
+
+/* ================= Modus, Bedienung ================= */
+const MODES = ["magnet", "spulen", "generator", "uebung"];
+let mode = "magnet";
+const BAR = {
+  magnet: () => `Spannung <b>${fmtU(G.U)}</b> · Höchstwert <b>${fmtU(G.Umax)}</b> · Geschwindigkeit <b>${fmt(Math.abs(S1.vel), 2)} m/s</b>`,
+  spulen: () => `Spannung <b>${fmtU(G.U)}</b> · Höchstwert <b>${fmtU(G.Umax)}</b> · Strom in der Feldspule <b>${fmt(Math.abs(S2.I), 2)} A</b>`,
+  generator: () => `Spannung <b>${fmtU(G.U)}</b> · Höchstwert <b>${fmtU(G.Umax)}</b> · Drehzahl <b>${fmt(Math.abs(S3.fNow || 0), 1)} /s</b>`,
+  uebung: () => `Richtig <b>${Q.ok} / ${Q.total}</b> · Serie <b>${Q.streak}</b> · Beste Serie <b>${Q.best}</b>`,
+};
+function setRange(r) { G.range = r; $(r < 1 ? "#range-02" : "#range-2").checked = true; }
+function setMode(m) {
+  mode = m;
+  const quiz = m === "uebung";
+  $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.mode === m)));
+  $$(".mode-panel").forEach((p) => (p.hidden = p.dataset.mode !== m));
+  $("#meter-panel").hidden = quiz; $("#quiz-panel").hidden = !quiz;
+  meterReset(); resync1(); S2.phi = null;
+  setRange(m === "generator" ? 2 : 0.2);
+  if (quiz && !Q.s) qNew();
+  if (history.replaceState) history.replaceState(null, "", "#" + m);
+}
+$$(".tab").forEach((t) => t.addEventListener("click", (e) => { e.preventDefault(); setMode(t.dataset.mode); }));
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (MODES.includes(h) && h !== mode) setMode(h); });
+
+function bindRange(id, obj, key, f, cb) {
+  const el = $("#" + id);
+  const upd = () => { obj[key] = parseFloat(el.value); $("#o-" + id).textContent = f(obj[key]); cb && cb(); };
+  el.addEventListener("input", upd); upd();
+}
+function bindRadio(name, obj, key, num, cb) {
+  $$(`input[name="${name}"]`).forEach((r) => {
+    r.addEventListener("change", () => { if (r.checked) { obj[key] = num ? parseFloat(r.value) : r.value; cb && cb(); } });
+    if (r.checked) obj[key] = num ? parseFloat(r.value) : r.value;
+  });
+}
+// Station 1
+bindRadio("m-move", S1, "move", false, () => { S1.auto = false; updAuto(); });
+bindRadio("m-n", S1, "N", true, () => { resync1(); G.Umax = 0; });
+bindRadio("m-mags", S1, "mags", true, () => { resync1(); G.Umax = 0; });
+bindRange("m-v", S1, "v", (x) => fmt(x, 1) + " m/s", () => { G.Umax = 0; });
+$("#m-lines").addEventListener("change", (e) => { S1.lines = e.target.checked; });
+$("#m-flip").addEventListener("click", () => { S1.p = -S1.p; resync1(); });
+function updAuto() { $("#m-auto").textContent = S1.auto ? "Automatik stoppen" : "Automatik starten"; }
+$("#m-auto").addEventListener("click", () => {
+  S1.auto = !S1.auto;
+  if (S1.auto) { S1.target = 0; S1.wait = 0; if (Math.abs(S1.xMag - S1.xCoil) < 0.01) S1.target = -0.17; }
+  updAuto();
+});
+// Station 2
+function setOn(on) { S2.on = on; if (on) S2.t = 0; $("#s-on").textContent = on ? "Schalter öffnen" : "Schalter schließen"; }
+$("#s-on").addEventListener("click", () => setOn(!S2.on));
+bindRange("s-i", S2, "I0", (x) => fmt(x, 2) + " A");
+bindRadio("s-src", S2, "ac", false, () => { S2.ac = S2.ac === "ac"; S2.t = 0; });
+S2.ac = S2.ac === "ac";
+bindRadio("s-n", S2, "N2", true, () => { S2.phi = null; G.Umax = 0; });
+$("#s-core").addEventListener("change", (e) => { S2.coreT = e.target.checked ? 1 : 0; });
+$("#s-lines").addEventListener("change", (e) => { S2.lines = e.target.checked; });
+// Station 3
+bindRange("g-f", S3, "f", (x) => fmt(x, 1) + " /s", () => { G.Umax = 0; });
+bindRadio("g-n", S3, "N", true, () => { G.Umax = 0; });
+$("#g-slow").addEventListener("change", (e) => { S3.slow = e.target.checked; });
+// Messgerät
+bindRadio("range", G, "range", true);
+$("#umax-reset").addEventListener("click", () => { G.Umax = 0; });
+// Übung
+$$("#q-answers button").forEach((b) => b.addEventListener("click", () => qAnswer(parseInt(b.dataset.ans, 10))));
+$("#q-next").addEventListener("click", qNew);
+function levelHint() { $("#q-level-hint").textContent = Q.level === 1 ? "Der Magnet liegt links und wird bewegt." : "Magnet links oder rechts, manchmal bewegt sich die Spule, manchmal nichts."; }
+bindRadio("q-level", Q, "level", true, () => { levelHint(); qNew(); });
+levelHint();
+
+/* Ziehen im Bild */
+const sim = $("#sim");
+let drag = null;
+sim.addEventListener("pointerdown", (e) => {
+  if (mode === "magnet" && view1) {
+    drag = { x: e.clientX }; S1.auto = false; updAuto();
+  } else if (mode === "generator") {
+    drag = { x: e.clientX }; S3.drag = { acc: 0 };
+  } else if (mode === "spulen" && sw2) {
+    const r = sim.getBoundingClientRect();
+    if (Math.hypot(e.clientX - r.left - sw2.x, e.clientY - r.top - sw2.y) < sw2.r) setOn(!S2.on);
+    return;
+  } else return;
+  sim.setPointerCapture(e.pointerId);
+});
+sim.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x; drag.x = e.clientX;
+  if (mode === "magnet") {
+    const d = dx / view1.s;
+    if (S1.move === "magnet") S1.xMag = clamp(S1.xMag + d, -LIM, LIM); else S1.xCoil = clamp(S1.xCoil + d, -LIM, LIM);
+  } else if (mode === "generator" && S3.drag) {
+    S3.drag.acc += dx / (view3.s * WG * 1.2);
+  }
+});
+const release = () => { drag = null; S3.drag = null; };
+sim.addEventListener("pointerup", release); sim.addEventListener("pointercancel", release);
+
+/* ================= Arbeitsaufträge ================= */
+const fields = $$(".tasks textarea, .tasks input[type=text], .tasks select");
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+fields.forEach((f) => {
+  const v = store.get("ind-" + f.id); if (v !== null) f.value = v;
+  f.addEventListener("input", () => store.set("ind-" + f.id, f.value));
+  f.addEventListener("change", () => store.set("ind-" + f.id, f.value));
+});
+let clearArmed = false;
+$("#clear-answers").addEventListener("click", (e) => {
+  if (!clearArmed) { clearArmed = true; e.target.textContent = "Wirklich löschen?"; setTimeout(() => { clearArmed = false; e.target.textContent = "Alle Antworten löschen"; }, 3000); return; }
+  fields.forEach((f) => { f.value = ""; store.del("ind-" + f.id); });
+  clearArmed = false; e.target.textContent = "Gelöscht";
+  setTimeout(() => { e.target.textContent = "Alle Antworten löschen"; }, 1500);
+});
+// Lösungen nur mit Lehrer-Code (derselbe Code wie in den anderen Laboren). Hier steht nur sein Prüfwert.
+{
+  const hc = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  const tog = $("#sol-toggle"), box = $("#sol-code"), inp = $("#sol-input"), msg = $("#sol-msg");
+  const show = (on) => { document.body.classList.toggle("sol-on", on); tog.textContent = on ? "Lösungen ausblenden" : "Lösungen einblenden (für Lehrkräfte)"; };
+  tog.addEventListener("click", () => {
+    msg.textContent = "";
+    if (document.body.classList.contains("sol-on")) { show(false); return; }
+    box.hidden = !box.hidden; if (!box.hidden) inp.focus();
+  });
+  const check = () => {
+    const ok = hc(inp.value.replace(/\s+/g, "").toUpperCase()) === 2774384717;
+    inp.value = "";
+    if (ok) { box.hidden = true; show(true); msg.textContent = ""; } else { msg.textContent = "Der Code stimmt nicht."; inp.focus(); }
+  };
+  $("#sol-ok").addEventListener("click", check);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+}
+
+/* ================= Diagramm im Messgerät ================= */
+const plot = $("#plot");
+function drawPlot() {
+  if ($("#meter-panel").hidden) return;
+  const { ctx, w, h } = fit(plot);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = C.stage; ctx.fillRect(0, 0, w, h);
+  const pad = 8, y0 = h / 2, ys = (h / 2 - pad) / G.range, T = 6;
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let k = -2; k <= 2; k++) { const y = y0 - k * (h / 2 - pad) / 2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  for (let s = 1; s < T; s++) { const x = w - s / T * w; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  ctx.strokeStyle = C.gridStrong; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  ctx.strokeStyle = C.F; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+  let first = true;
+  for (const [t, u] of G.hist) {
+    const x = w - (G.t - t) / T * w, y = y0 - clamp(u, -G.range * 1.05, G.range * 1.05) * ys;
+    if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+  }
+  ctx.stroke(); ctx.restore();
+  const lab = G.range < 1 ? "200 mV" : "2 V";
+  text(ctx, "+" + lab, 6, 12, C.muted, 11, "left", 500, C.mono);
+  text(ctx, "−" + lab, 6, h - 12, C.muted, 11, "left", 500, C.mono);
+  text(ctx, "letzte 6 s", w - 6, h - 12, C.muted, 11, "right", 500);
+}
+
+/* ================= Hauptschleife ================= */
+let lastT = performance.now(), roT = 0;
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const { ctx, w, h } = fit(sim);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = C.stage; ctx.fillRect(0, 0, w, h);
+  if (mode === "magnet") { step1(dt); draw1(ctx, w, h); }
+  else if (mode === "spulen") { step2(dt); draw2(ctx, w, h); }
+  else if (mode === "generator") { step3(dt); draw3(ctx, w, h); }
+  else qDraw(ctx, w, h, dt);
+  drawPlot();
+  roT -= dt;
+  if (roT <= 0) {
+    roT = 0.12;
+    $("#stage-bar").innerHTML = BAR[mode]();
+    $("#ro-u").textContent = fmtU(G.U);
+    $("#ro-umax").textContent = fmtU(G.Umax);
+    $("#ro-m-pole").textContent = (S1.p > 0) === (S1.xMag < S1.xCoil) ? "Nordpol" : "Südpol";
+    $("#ro-m-v").textContent = fmt(Math.abs(S1.vel), 2) + " m/s";
+    $("#ro-s-i").textContent = fmt(S2.I, 2) + " A";
+    $("#ro-g-f").textContent = fmt(Math.abs(S3.fNow || 0), 1) + " Umdrehungen/s";
+    const cs = Math.abs(Math.sin(S3.phi));
+    $("#ro-g-phi").textContent = cs > 0.92 ? "quer zum Feld" : cs < 0.38 ? "längs zum Feld" : "schräg";
+  }
+  requestAnimationFrame(frame);
+}
+setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "magnet");
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

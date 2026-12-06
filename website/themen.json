@@ -25,5 +25,11 @@
       ]
     }
   ],
-  "labore": []
+  "labore": [
+    {
+      "titel": "Induktions-Labor",
+      "kurz": "Magnet und Spule, zwei Spulen, Generator: entdecken, wann eine Spannung induziert wird. Mit Arbeitsaufträgen und Übung.",
+      "link": "labore/induktion-labor/"
+    }
+  ]
 }
