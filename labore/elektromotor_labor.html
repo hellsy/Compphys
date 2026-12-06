@@ -1051,7 +1051,7 @@ $("#clear-answers").addEventListener("click", (e) => {
     box.hidden = !box.hidden; if (!box.hidden) inp.focus();
   });
   const check = () => {
-    const ok = hc(inp.value.replace(/\s+/g, "").toUpperCase()) === 2774384717;
+    const ok = hc(inp.value.replace(/\s+/g, "").toUpperCase()) === 160666072;
     inp.value = "";
     if (ok) { box.hidden = true; show(true); msg.textContent = ""; } else { msg.textContent = "Der Code stimmt nicht."; inp.focus(); }
   };
