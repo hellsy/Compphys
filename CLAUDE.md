@@ -35,5 +35,8 @@
   Die Seite läuft über GitHub Pages aus `main`.
 - Änderungen an einem fertigen Video (Musik, Szenen, Farben) erst als kurze Probe (Ausschnitt oder Hörprobe) zeigen
   und erst nach Freigabe ins Video übernehmen.
+- Neue Physik-Labore (interaktive Simulationen mit Arbeitsaufträgen) immer nach `labore/SCHEMA.md` bauen:
+  gleiches Aussehen und gleicher Ablauf wie Induktions-, Elektromotor- und Lorentzkraft-Labor, mit Arbeitsblatt,
+  Lösungsblatt, eigenem Repo `hellsy/<name>-labor` und allen Einträgen. Den Lehrer-Code nie im Klartext ins Repo schreiben.
 - Die Webseite zeigt nur das Aktuelle: pro Thema nur die neueste Fassung des Videos und die englische Lernsimulation,
   keine älteren Versionen. Ältere Videos bleiben im Repo, werden aber nicht in `website/themen.json` eingetragen.
