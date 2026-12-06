@@ -19,7 +19,7 @@ import tempfile
 ROOT = Path(__file__).parent
 # Labor: (Quelldatei, Titel, öffentliche Adresse für den QR-Code, Zielordner, Dateiname, Merksatz fürs Lösungsblatt)
 LABS = {
-    "induktion": ("induktion_labor.html", "Induktions-Labor", "https://hellsy.github.io/Compphys/labore/induktion-labor/",
+    "induktion": ("induktion_labor.html", "Induktions-Labor", "https://hellsy.github.io/induktion-labor/",
                   "induktion-labor", "induktion",
                   "Ändert sich das Magnetfeld in einer Spule, entsteht zwischen ihren Enden eine Spannung (Induktion). "
                   "Die Spannung ist umso größer, je schneller sich das Feld ändert, je mehr Windungen die Spule hat und je stärker das Feld ist."),
