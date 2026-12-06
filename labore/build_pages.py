@@ -25,6 +25,9 @@ docs = root / "docs"
 docs.mkdir(exist_ok=True)
 (docs / ".nojekyll").write_text("")
 links = []
+# Labore mit eigenem Repo, die nicht hier gebaut werden; sie stehen trotzdem auf der Übersichtsseite.
+EXTERN = [("Lorentzkraft-Labor", "https://hellsy.github.io/lorentzkraft-labor/"),
+          ("Induktions-Labor", "https://hellsy.github.io/induktion-labor/")]
 for slug, (src, title, url) in PAGES.items():
     out = docs / slug
     out.mkdir(exist_ok=True)
@@ -49,6 +52,7 @@ for slug, (src, title, url) in PAGES.items():
         d.text((W // 2, y), txt, fill="black", font=f, anchor="ma")
     sheet.save(out / "qr_druck.png")
 
+links += [f'<li><a href="{url}">{title}</a></li>' for title, url in EXTERN]
 (docs / "index.html").write_text(
     '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Physik-Labore</title>\n'
