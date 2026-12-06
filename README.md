@@ -20,8 +20,11 @@ Jedes Thema hat einen eigenen Ordner mit dem fertigen Video und dem Skript, das 
 |---|---|---|
 | Elektromotor-Labor | [`labore/`](labore/) (`elektromotor_labor.html`, Pages-Fassung unter `docs/` mit QR-Code, `build_pages.py`) | https://hellsy.github.io/elektromotor-labor/ (eigenes Repo) |
 | Lorentzkraft-Labor | [`labore/`](labore/) (`lorentzkraft_labor.html`, eigenständige Seite in `lorentzkraft-labor/index.html`) | eigenes Pages-Repo |
-| Induktions-Labor | [`labore/`](labore/) (`induktion_labor.html`, eigenständige Seite in `induktion-labor/index.html`, Arbeitsblatt und Lösungen als PDF daneben, erzeugt mit `arbeitsblatt_induktion.py`) | https://hellsy.github.io/Compphys/labore/induktion-labor/ (über die Webseite) |
+| Induktions-Labor | [`labore/`](labore/) (`induktion_labor.html`, eigenständige Seite in `induktion-labor/index.html`) | https://hellsy.github.io/Compphys/labore/induktion-labor/ (über die Webseite) |
 | Binärwerkstatt (Scratch, Klasse 9) | [`binaerwerkstatt/`](binaerwerkstatt/) | – |
+
+Arbeitsblätter und Lösungsblätter (PDF) liegen im Ordner der jeweiligen Labor-Seite (`induktion-labor/`, `lorentzkraft-labor/`, `docs/elektromotor-labor/`).
+Sie werden aus den Aufgaben der Seiten erzeugt: `python3 labore/arbeitsblatt.py`.
 
 Die öffentlichen Seiten laufen aus eigenen Repositories mit GitHub Pages. Die Dateien hier sind Arbeitskopien;
 Änderungen werden erst öffentlich, wenn sie dort veröffentlicht werden.

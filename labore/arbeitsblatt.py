@@ -1,12 +1,14 @@
-"""Druckbares Arbeitsblatt und Lösungsblatt zum Induktions-Labor (PDF, A4).
+"""Druckbare Arbeitsblätter und Lösungsblätter zu den Laboren (PDF, A4).
 
-Die Aufgaben werden direkt aus induktion_labor.html gelesen, damit Blatt und Seite immer übereinstimmen.
-Aufruf:  python3 arbeitsblatt_induktion.py
-Ergebnis: induktion-labor/arbeitsblatt_induktion.pdf und induktion-labor/loesungen_induktion.pdf
+Die Aufgaben werden direkt aus der HTML-Datei des Labors gelesen, damit Blatt und Seite immer übereinstimmen.
+Aufruf:  python3 arbeitsblatt.py            (alle Labore)
+         python3 arbeitsblatt.py induktion  (nur eins)
 Braucht: beautifulsoup4, qrcode und Node mit Playwright (Chromium) für den PDF-Druck.
 """
 import base64
 import io
+import json
+import sys
 from pathlib import Path
 
 import qrcode
@@ -15,10 +17,23 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).parent
-URL = "https://hellsy.github.io/Compphys/labore/induktion-labor/"
-OUT = ROOT / "induktion-labor"
-
-soup = BeautifulSoup((ROOT / "induktion_labor.html").read_text(encoding="utf8"), "html.parser")
+# Labor: (Quelldatei, Titel, öffentliche Adresse für den QR-Code, Zielordner, Dateiname, Merksatz fürs Lösungsblatt)
+LABS = {
+    "induktion": ("induktion_labor.html", "Induktions-Labor", "https://hellsy.github.io/Compphys/labore/induktion-labor/",
+                  "induktion-labor", "induktion",
+                  "Ändert sich das Magnetfeld in einer Spule, entsteht zwischen ihren Enden eine Spannung (Induktion). "
+                  "Die Spannung ist umso größer, je schneller sich das Feld ändert, je mehr Windungen die Spule hat und je stärker das Feld ist."),
+    "elektromotor": ("elektromotor_labor.html", "Elektromotor-Labor", "https://hellsy.github.io/elektromotor-labor/",
+                     "docs/elektromotor-labor", "elektromotor",
+                     "Auf die beiden Seiten einer stromdurchflossenen Leiterschleife im Magnetfeld wirken entgegengesetzte Kräfte, "
+                     "die die Schleife drehen. Im Totpunkt polt der Kommutator den Strom um, deshalb dreht sich der Motor weiter. "
+                     "Mehr Strom, ein stärkeres Feld und mehr Windungen machen den Motor kräftiger."),
+    "lorentzkraft": ("lorentzkraft_labor.html", "Lorentzkraft-Labor", "https://hellsy.github.io/lorentzkraft-labor/",
+                     "lorentzkraft-labor", "lorentzkraft",
+                     "Auf bewegte Ladungen und stromdurchflossene Leiter im Magnetfeld wirkt die Lorentzkraft. Ihre Richtung liefert "
+                     "die Drei-Finger-Regel: rechte Hand für positive Ladungen und die technische Stromrichtung, linke Hand für Elektronen. "
+                     "Die Kraft steht senkrecht zur Bewegung und zum Feld. Ohne Bewegung oder entlang der Feldlinien gibt es keine Kraft."),
+}
 
 
 def qr_data_uri(url):
@@ -82,7 +97,7 @@ def task(li, solutions):
     return "<li>" + "".join(parts) + "</li>"
 
 
-def build(solutions):
+def build(soup, name, url, merksatz, solutions):
     stations = []
     for sec in soup.select("section.tasks"):
         h = [s.get_text() for s in sec.find("h2").find_all("span")]
@@ -90,7 +105,7 @@ def build(solutions):
         items = "".join(task(li, solutions) for li in sec.select("ol.tasklist > li"))
         stations.append(f"""<section><h2><span>{h[0]}</span> {h[1]}</h2>
 {f'<p class="lead">{lead.get_text()}</p>' if lead else ''}<ol>{items}</ol></section>""")
-    title = "Induktions-Labor · " + ("Lösungen" if solutions else "Arbeitsblatt")
+    title = name + " · " + ("Lösungen" if solutions else "Arbeitsblatt")
     return f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><title>{title}</title>
 <style>
 @page {{ size: A4; margin: 14mm 15mm 16mm; }}
@@ -125,33 +140,36 @@ table.mt td:first-child:not(.blank) {{ text-align: left; }}
 footer {{ margin-top: 6mm; font-size: 8.5pt; color: #5a6476; border-top: 1px solid #d4d9e2; padding-top: 2mm; }}
 </style></head><body>
 <header><div>
-<h1>Induktions-Labor <span>·</span> {"Lösungen" if solutions else "Arbeitsblatt"}</h1>
-<p class="intro">Öffne das Induktions-Labor (QR-Code) und bearbeite die Stationen. Station 3 ist ein Zusatz für Schnelle.</p>
+<h1>{name} <span>·</span> {"Lösungen" if solutions else "Arbeitsblatt"}</h1>
+<p class="intro">Öffne das {name} (QR-Code) und bearbeite die Stationen. Zusatzaufträge sind für Schnelle.</p>
 {"" if solutions else '<div class="meta"><span>Name:</span><i></i><span>Klasse / Datum:</span><i></i></div>'}
 </div>
-<div class="qr"><img src="{qr_data_uri(URL)}" alt="QR-Code zum Labor">{URL.replace("https://", "")}</div>
+<div class="qr"><img src="{qr_data_uri(url)}" alt="QR-Code zum Labor">{url.replace("https://", "")}</div>
 </header>
 {"".join(stations)}
-{"<footer>Merksatz:" if solutions else "<!--"} Ändert sich das Magnetfeld in einer Spule, entsteht zwischen ihren Enden eine Spannung (Induktion).
-Die Spannung ist umso größer, je schneller sich das Feld ändert, je mehr Windungen die Spule hat und je stärker das Feld ist.{"</footer>" if solutions else "-->"}
+{f"<footer><b>Merksatz:</b> {merksatz}</footer>" if solutions else ""}
 </body></html>"""
 
 
-OUT.mkdir(exist_ok=True)
 JS = """const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage();
   for (const [src, dst] of JSON.parse(process.argv[2])) {
     await p.goto('file://' + src, { waitUntil: 'load' });
     await p.pdf({ path: dst, format: 'A4', printBackground: true, preferCSSPageSize: true });
   } await b.close(); })();"""
+wanted = sys.argv[1:] or list(LABS)
 with tempfile.TemporaryDirectory() as tmp:
     jobs = []
-    for sol, name in ((False, "arbeitsblatt_induktion"), (True, "loesungen_induktion")):
-        src = Path(tmp) / (name + ".html")
-        src.write_text(build(sol), encoding="utf8")
-        jobs.append([str(src), str(OUT / (name + ".pdf"))])
+    for key in wanted:
+        src_file, name, url, out_dir, stem, merksatz = LABS[key]
+        soup = BeautifulSoup((ROOT / src_file).read_text(encoding="utf8"), "html.parser")
+        out = ROOT / out_dir
+        out.mkdir(parents=True, exist_ok=True)
+        for sol, prefix in ((False, "arbeitsblatt_"), (True, "loesungen_")):
+            src = Path(tmp) / (prefix + stem + ".html")
+            src.write_text(build(soup, name, url, merksatz, sol), encoding="utf8")
+            jobs.append([str(src), str(out / (prefix + stem + ".pdf"))])
     (Path(tmp) / "druck.js").write_text(JS)
-    import json
     subprocess.run(["node", str(Path(tmp) / "druck.js"), json.dumps(jobs)], check=True)
     for _, dst in jobs:
         print("geschrieben:", dst)
