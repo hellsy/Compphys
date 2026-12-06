@@ -137,6 +137,13 @@ button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); out
 .explain .card p { margin: 0; font-size: 14px; max-width: 65ch; }
 .explain h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
 .main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* Tablet hochkant und Handy: Simulation, dann Einstellungen, dann Aufgaben (sonst stehen die Regler erst unter allen Aufgaben) */
+@media (max-width: 920px) {
+  .main-col { display: contents; }
+  .layout > .main-col > * { order: 3; }
+  .layout > .main-col > .stage { order: 1; }
+  .layout > .panel { order: 2; }
+}
 .tasks h2 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .tasks .lead { margin: 0; font-size: 14.5px; max-width: 70ch; }
 .tasklist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 16px; }
