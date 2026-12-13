@@ -911,7 +911,7 @@ function setMode(m) {
   $$(".mode-panel").forEach((p) => (p.hidden = p.dataset.mode !== m));
   $("#quiz-panel").hidden = !quiz;
   if (quiz && !Q.s) qNew();
-  if (history.replaceState) history.replaceState(null, "", "#" + m);
+  try { history.replaceState(null, "", "#" + m); } catch (e) {} // in eingebetteten Vorschauen nicht erlaubt
 }
 $$(".tab").forEach((t) => t.addEventListener("click", (e) => { e.preventDefault(); setMode(t.dataset.mode); }));
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (MODES.includes(h) && h !== mode) setMode(h); });
