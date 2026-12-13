@@ -171,6 +171,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   #sim { height: clamp(380px, 46vh, 520px); }
 }
 .answers.three { grid-template-columns: repeat(3, 1fr); }
+.answers.four { grid-template-columns: repeat(2, 1fr); }
+.answers.four button { font-family: var(--font-mono); font-size: 16px; }
 /* iPad und Handy: Ziehen im Bild ohne Textauswahl und Lupe, kein Zoom bei schnellem Doppeltippen */
 #sim { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulation; }
@@ -222,9 +224,9 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
       <!-- Arbeitsaufträge -->
       <section class="card tasks mode-panel" data-mode="gleichgewicht">
         <h2><span>Arbeitsauftrag · Station 1</span><span>Wippe im Gleichgewicht</span></h2>
-        <p class="lead">Die Wippe ist in der Mitte drehbar gelagert. Links und rechts gibt es alle 5 cm eine Markierung. Tippe auf eine Markierung, um dort ein Wägestück anzuhängen (50 g, Gewichtskraft 0,5 N). Einen Stapel kannst du nach links oder rechts an eine andere Stelle ziehen. Den Abstand vom Drehpunkt nennt man <b>Hebelarm l</b>.</p>
+        <p class="lead">Die Wippe ist in der Mitte drehbar gelagert. Links und rechts gibt es alle 5 cm eine Markierung. Ziehe Wägestücke (50 g, Gewichtskraft 0,5 N) aus dem Vorrat unten im Bild an eine Markierung oder tippe auf eine Markierung. Einen Stapel kannst du an eine andere Stelle ziehen. Solange die Stützen stehen, kann die Wippe nicht kippen. Den Abstand vom Drehpunkt nennt man <b>Hebelarm l</b>.</p>
         <ol class="tasklist">
-          <li><p><span class="tag do">Beobachten</span>Hänge links bei 20 cm ein Wägestück an. Was passiert? Hänge dann rechts ein Wägestück an. Wo muss es hängen, damit die Wippe waagerecht bleibt?</p>
+          <li><p><span class="tag do">Beobachten</span>Hänge links bei 20 cm ein Wägestück an und nimm die Stützen weg. Was passiert? Stelle die Stützen wieder auf und hänge rechts ein Wägestück an. Wo muss es hängen, damit die Wippe ohne Stützen waagerecht bleibt?</p>
             <textarea id="t1-1" rows="2" placeholder="Deine Antwort"></textarea>
             <p class="sol">Mit einem Wägestück links kippt die Wippe nach links. Rechts muss das Wägestück auch bei 20 cm hängen, also gleich weit vom Drehpunkt entfernt. Dann bleibt die Wippe waagerecht.</p></li>
           <li><p><span class="tag do">Verändern</span>Lass das linke Wägestück bei 20 cm hängen. Ziehe das rechte Wägestück weiter nach außen und dann weiter nach innen. Was beobachtest du?</p>
@@ -250,12 +252,19 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <li><p><span class="tag do">Überprüfen</span>Schalte „Drehwirkung anzeigen“ ein. Baue zwei eigene Beispiele, bei denen die Wippe im Gleichgewicht ist, und schreibe sie auf.</p>
             <textarea id="t1-5" rows="2" placeholder="Links: … Rechts: …"></textarea>
             <p class="sol">Zum Beispiel: links 3 Wägestücke bei 10 cm (1,5 N · 10 cm = 15 N·cm), rechts 1 Wägestück bei 30 cm (0,5 N · 30 cm = 15 N·cm). Die beiden Balken sind gleich lang, die Wippe bleibt waagerecht.</p></li>
-          <li><p><span class="tag do">Kräfte</span>Achte auf die Kraftpfeile (Schalter „Kraftpfeile zeigen“). Die blauen Pfeile sind die Gewichtskräfte, die grünen zeigen, wie die Achse und der Anschlag die Wippe halten. Vergleiche unten im Bild die Kräfte nach unten mit den Kräften nach oben, einmal im Gleichgewicht und einmal, wenn die Wippe am Anschlag liegt. Was fällt dir auf?</p>
+          <li><p><span class="tag do">Kräfte</span>Achte auf die Kraftpfeile (Schalter „Kraftpfeile zeigen“). Die blauen Pfeile sind die Gewichtskräfte, die grünen zeigen, wie Achse, Stützen und Anschlag die Wippe halten. Vergleiche unten im Bild die Kräfte nach unten mit den Kräften nach oben: mit Stützen, im Gleichgewicht ohne Stützen und wenn die Wippe am Anschlag liegt. Was fällt dir auf?</p>
             <textarea id="t1-k" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Die Kräfte nach oben sind zusammen immer genauso groß wie die Kräfte nach unten. Sie heben sich auf, deshalb fällt die Wippe nicht herunter. Im Gleichgewicht trägt die Achse alles. Liegt die Wippe am Anschlag, trägt der Anschlag einen Teil. Ob sich die Wippe dreht, entscheiden nicht die Kräfte allein, sondern Kraft mal Hebelarm.</p></li>
+            <p class="sol">Die Kräfte nach oben sind zusammen immer genauso groß wie die Kräfte nach unten. Sie heben sich auf, deshalb fällt die Wippe nicht herunter. Im Gleichgewicht ohne Stützen trägt die Achse alles. Stehen die Stützen oder liegt die Wippe am Anschlag, tragen sie einen Teil. Ob sich die Wippe dreht, entscheiden nicht die Kräfte allein, sondern Kraft mal Hebelarm.</p></li>
           <li><p><span class="tag plus">Knobeln</span>Links hängen 1 Wägestück bei 10 cm und 2 Wägestücke bei 30 cm. Rechts darfst du nur einen einzigen Stapel aufhängen. Finde zwei Möglichkeiten für das Gleichgewicht.</p>
             <textarea id="t1-6" rows="2" placeholder="Deine Antwort"></textarea>
             <p class="sol">Links werden die Drehwirkungen addiert: 0,5 N · 10 cm + 1,0 N · 30 cm = 35 N·cm. Rechts: 2 Wägestücke bei 35 cm (1,0 N · 35 cm) oder 7 Wägestücke bei 10 cm (3,5 N · 10 cm).</p></li>
+          <li><p><span class="tag plus">Rätsel</span>Im Vorrat liegen drei Rätselgewichte A, B und C. Ihre Masse ist unbekannt. Bestimme sie mit dem Hebelgesetz: Hänge ein Rätselgewicht auf und bringe die Wippe mit Wägestücken ins Gleichgewicht. Schreibe deine Rechnung auf.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Rätselgewicht</th><td>A</td><td>B</td><td>C</td></tr>
+              <tr><th>Masse in g</th><td><input type="text" id="t1-r1" aria-label="Masse von A"></td><td><input type="text" id="t1-r2" aria-label="Masse von B"></td><td><input type="text" id="t1-r3" aria-label="Masse von C"></td></tr>
+            </table></div>
+            <textarea id="t1-r4" rows="2" placeholder="Rechnung"></textarea>
+            <p class="sol">A: 150 g, B: 250 g, C: 400 g. Beispiel B: B bei 10 cm, rechts 1 Wägestück bei 50 cm. 0,5 N · 50 cm = 25 N·cm, also F<sub>B</sub> · 10 cm = 25 N·cm und F<sub>B</sub> = 2,5 N. Das sind 250 g.</p></li>
         </ol>
       </section>
 
@@ -296,7 +305,7 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
 
       <section class="card tasks mode-panel" data-mode="spielplatz" hidden>
         <h2><span>Zusatzauftrag · Station 3</span><span>Spielplatz</span></h2>
-        <p class="lead">Eine Wippe vom Spielplatz: Das Brett ist 4,4 m lang und wiegt 25 kg. Links und rechts sitzt je eine Person. Stelle die Masse am Regler ein und ziehe die Personen auf dem Brett hin und her. Rechne mit 10 N pro kg.</p>
+        <p class="lead">Eine Wippe vom Spielplatz: Das Brett ist 4,4 m lang und wiegt 25 kg. Links und rechts sitzt je eine Person. Stelle die Masse am Regler ein und ziehe die Personen auf dem Brett hin und her. Nimm die Stützen weg, um zu sehen, ob die Wippe kippt. Rechne mit 10 N pro kg.</p>
         <ol class="tasklist">
           <li><p><span class="tag do">Messen</span>Links sitzt ein Kind mit 40 kg, 1,5 m vom Drehpunkt entfernt. Rechts sitzt ein Kind mit 30 kg. Wo muss es sitzen? Rechne zuerst, probiere dann aus.</p>
             <input type="text" id="t3-1" placeholder="Rechnung und Ergebnis">
@@ -321,7 +330,10 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <li><p><span class="tag do">Erklären</span>Wähle eine Aufgabe aus und erkläre deinem Partner, wie du die Antwort gefunden hast. Schreibe die Schritte auf.</p>
             <textarea id="t4-2" rows="3" placeholder="1. … 2. … 3. …"></textarea>
             <p class="sol">1. Für jeden Stapel Kraft mal Abstand ausrechnen (ein Wägestück: 0,5 N). 2. Auf jeder Seite alles zusammenzählen. 3. Vergleichen: Die Seite mit der größeren Drehwirkung geht nach unten. Sind beide gleich, bleibt die Wippe im Gleichgewicht.</p></li>
-          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2?</p>
+          <li><p><span class="tag do">Üben</span>Stufe 3 (Wohin?) und Stufe 4 (Wie schwer?): Löse je mindestens 5 Aufgaben. Schreibe zu einer Aufgabe der Stufe 4 deine Rechnung auf.</p>
+            <textarea id="t4-4" rows="2" placeholder="Rechnung"></textarea>
+            <p class="sol">Beispiel: Rechts 2 Wägestücke bei 30 cm: 1,0 N · 30 cm = 30 N·cm. Das Rätselgewicht hängt bei 20 cm: F · 20 cm = 30 N·cm, also F = 1,5 N. Das sind 150 g.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2 oder 4?</p>
             <input type="text" id="t4-3" placeholder="Beste Serie"></li>
         </ol>
       </section>
@@ -339,7 +351,7 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn" id="w-hold" type="button">Wippe festhalten</button>
+          <button class="btn primary" id="w-hold" type="button">Stützen entfernen</button>
           <button class="btn" id="w-clear" type="button">Alle abnehmen</button>
         </div>
         <label class="check"><input type="checkbox" id="w-bars">Drehwirkung anzeigen</label>
@@ -349,7 +361,7 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <dt>Wägestücke rechts</dt><dd id="ro-w-r"></dd>
           <dt>Neigung</dt><dd id="ro-w-th"></dd>
         </dl>
-        <p class="hint">Ein Wägestück hat die Masse 50 g und die Gewichtskraft 0,5 N. An eine Stelle passen bis zu 8 Stück. Ziehst du einen Stapel über das Ende der Wippe hinaus, wird er abgenommen.</p>
+        <p class="hint">Ein Wägestück hat die Masse 50 g und die Gewichtskraft 0,5 N. An eine Stelle passen bis zu 8 Stück. Die Rätselgewichte A, B und C haben eine unbekannte Masse. Ziehst du einen Stapel über das Ende der Wippe hinaus, wird er abgenommen.</p>
         <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">Drehmoment M = F · l<br>l: Hebelarm (Abstand der Wirkungslinie vom Drehpunkt)<br>Gleichgewicht: M<sub>links</sub> = M<sub>rechts</sub><br>F₁ · l₁ = F₂ · l₂ (Hebelgesetz)</div></details>
       </div>
 
@@ -415,7 +427,7 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <div class="ctl-head"><label for="p-d">Drehpunkt nach rechts verschieben</label><output id="o-p-d"></output></div>
           <input type="range" id="p-d" min="0" max="0.6" step="0.1" value="0">
         </div>
-        <div class="btn-row"><button class="btn" id="p-hold" type="button">Wippe festhalten</button></div>
+        <div class="btn-row"><button class="btn primary" id="p-hold" type="button">Stützen entfernen</button></div>
         <label class="check"><input type="checkbox" id="p-bars">Drehwirkung anzeigen</label>
         <label class="check"><input type="checkbox" class="fa-toggle" id="p-arrows" checked>Kraftpfeile zeigen</label>
         <dl class="readouts">
@@ -432,6 +444,8 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <div class="seg" role="radiogroup" aria-label="Schwierigkeit">
             <input type="radio" name="q-level" id="q-level-1" value="1" checked><label for="q-level-1">Stufe 1</label>
             <input type="radio" name="q-level" id="q-level-2" value="2"><label for="q-level-2">Stufe 2</label>
+            <input type="radio" name="q-level" id="q-level-3" value="3"><label for="q-level-3">Stufe 3</label>
+            <input type="radio" name="q-level" id="q-level-4" value="4"><label for="q-level-4">Stufe 4</label>
           </div>
           <span class="hint" id="q-level-hint"></span>
         </div>
@@ -442,6 +456,10 @@ button, .tab, .seg label, .check, input[type="range"] { touch-action: manipulati
           <button data-ans="0" type="button"><span class="sym">=</span><small>Gleichgewicht</small></button>
           <button data-ans="1" type="button"><span class="sym">↷</span><small>kippt nach rechts</small></button>
         </div>
+        <div class="answers four" id="q-mass" hidden>
+          <button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button>
+        </div>
+        <p class="hint" id="q-tapnote" hidden>Tippe im Bild auf die Markierung, an die die Wägestücke gehören.</p>
         <p class="feedback" id="q-feedback" aria-live="polite"></p>
         <label class="check"><input type="checkbox" class="fa-toggle" id="q-arrows" checked>Kraftpfeile zeigen</label>
         <div class="btn-row"><button class="btn primary" id="q-next" type="button">Nächste Aufgabe</button></div>
@@ -589,15 +607,15 @@ function rotate(st, dt, tq, I, c, lo, hi) {
   }
 }
 /* Balken der Drehwirkung oben im Bild */
-function torqueBars(ctx, w, ML, MR, unit, dec) {
+function torqueBars(ctx, w, ML, MR, unit, dec, sec) {
   const cx = w / 2, y = 42, hw = Math.min(210, w * 0.34), mx = Math.max(ML, MR, 1e-9) * 1.15;
   text(ctx, "Drehwirkung (Kraft · Abstand)", cx, 16, C.muted, 12, "center", 500);
   rrect(ctx, cx - hw, y - 8, 2 * hw, 16, 8); ctx.fillStyle = C.grid; ctx.fill();
   if (ML > 0) { rrect(ctx, cx - hw * ML / mx, y - 8, hw * ML / mx, 16, [8, 0, 0, 8]); ctx.fillStyle = C.h1; ctx.fill(); }
   if (MR > 0) { rrect(ctx, cx, y - 8, hw * MR / mx, 16, [0, 8, 8, 0]); ctx.fillStyle = C.h2; ctx.fill(); }
   ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, y - 12); ctx.lineTo(cx, y + 12); ctx.stroke(); ctx.restore();
-  text(ctx, fmt(ML, dec) + " " + unit, cx - hw - 8, y, C.h1, 13, "right", 600, C.mono);
-  text(ctx, fmt(MR, dec) + " " + unit, cx + hw + 8, y, C.h2, 13, "left", 600, C.mono);
+  text(ctx, (sec ? "?" : fmt(ML, dec)) + " " + unit, cx - hw - 8, y, C.h1, 13, "right", 600, C.mono);
+  text(ctx, (sec ? "?" : fmt(MR, dec)) + " " + unit, cx + hw + 8, y, C.h2, 13, "left", 600, C.mono);
   const eq = Math.abs(ML - MR) < 1e-6 * Math.max(1, ML);
   text(ctx, eq ? "gleich groß" : ML > MR ? "links größer" : "rechts größer", cx, y + 22, eq ? C.good : C.ink, 12, "center", 600);
 }
@@ -616,29 +634,48 @@ function fArrow(ctx, p, dx, dy, len, col, label, fromPt) {
 }
 function sumLine(ctx, x, y, f, unitFmt = fN) {
   if (!f) return;
-  text(ctx, `Kräfte nach unten: ${unitFmt(f.down)} · nach oben: ${unitFmt(f.up)}`, x, y, C.muted, 12.5, "left", 600, C.mono);
+  text(ctx, f.sec ? "Kräfte nach unten und nach oben: gleich groß" : `Kräfte nach unten: ${unitFmt(f.down)} · nach oben: ${unitFmt(f.up)}`, x, y, C.muted, 12.5, "left", 600, C.mono);
 }
-/* Kräfte am Hebel: Gewichtskräfte der Stapel, Kraft der Achse, am Anschlag die Kraft des Anschlags.
-   Am Anschlag: Drehmomente um die Achse ergeben S = Σ F·x / x_Anschlag, dann Achse R = Σ F − S. */
-function leverForces(ctx, V, arr, st) {
-  if (!FA.on) return null;
-  let W = 0, Wx = 0, mx = 0;
-  arr.forEach((n, i) => { if (!n) return; const F = n * PIECE * GR; W += F; Wx += F * xOf(i); mx = Math.max(mx, F); });
-  if (!W) return null;
+/* Lasten am Hebel: [{x (m), F (N), sec (Wert verdeckt)}] aus Wägestücken (Anzahl je Stelle) und Rätselgewichten */
+function loadsOf(arr, mys) {
+  const out = [];
+  arr.forEach((n, i) => { const m = mys && mys[i]; const F = (n * PIECE + (m ? m.m : 0)) * GR; if (F > 0) out.push({ x: xOf(i), F, sec: !!(m && m.sec) }); });
+  return out;
+}
+/* Kräfte am Hebel: Gewichtskräfte, Kraft der Achse, dazu die Kraft der Stütze oder des Anschlags auf der schweren Seite.
+   Drehmomente um die Achse: S = Σ F·x / x_Stütze, dann Achse R = Σ F − S. */
+function leverForces(ctx, V, L, st) {
+  if (!FA.on || !L.length) return null;
+  let W = 0, Wx = 0, mx = 0, sec = false;
+  for (const q of L) { W += q.F; Wx += q.F * q.x; mx = Math.max(mx, q.F); sec = sec || q.sec; }
   let S = 0, xs = 0;
-  if (!st.hold && Math.abs(Math.abs(st.th) - TMAX) < 0.004) { xs = Math.sign(st.th) * STOPX; S = Math.max(0, Wx / xs); }
-  const Rr = W - S;
+  if (st.hold) { if (Math.abs(Wx) > 1e-9) { xs = Math.sign(Wx) * SUPX; S = Wx / xs; } }
+  else if (Math.abs(Math.abs(st.th) - TMAX) < 0.004) { xs = Math.sign(st.th) * STOPX; S = Math.max(0, Wx / xs); }
+  const Rr = W - S, lab = (F) => (sec ? "? N" : fN(F));
   const per = Math.min(0.12 * V.s, (V.py - 52) / Math.max(mx, Rr, S, 0.5));
-  arr.forEach((n, i) => { if (n) fArrow(ctx, toScreen(V, xOf(i), -THK / 2), 0, 1, n * PIECE * GR * per, C.v, fN(n * PIECE * GR), false); });
-  fArrow(ctx, [V.px, V.py], 0, -1, Rr * per, C.B, fN(Rr), true);
-  if (S > 1e-6) fArrow(ctx, toScreen(V, xs, -THK / 2), 0, -1, S * per, C.B, fN(S), true);
-  return { down: W, up: Rr + S };
+  for (const q of L) fArrow(ctx, toScreen(V, q.x, -THK / 2), 0, 1, q.F * per, C.v, q.sec ? "? N" : fN(q.F), false);
+  fArrow(ctx, [V.px, V.py], 0, -1, Rr * per, C.B, lab(Rr), true);
+  if (S > 1e-6) fArrow(ctx, toScreen(V, xs, -THK / 2), 0, -1, S * per, C.B, lab(S), true);
+  return { down: W, up: Rr + S, sec };
+}
+/* Wasserwaage: Die Blase wandert zur höheren Seite. */
+function level(ctx, x, y, th) {
+  const ok = Math.abs(th) < 0.5 * PI / 180, off = -clamp(th / 0.05, -1, 1) * 34;
+  ctx.save();
+  rrect(ctx, x, y, 96, 22, 11); ctx.fillStyle = withAlpha(C.surface, 0.95); ctx.fill(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.stroke();
+  rrect(ctx, x + 6, y + 5, 84, 12, 6); ctx.fillStyle = withAlpha(ok ? C.good : C.F, 0.16); ctx.fill();
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 40, y + 4); ctx.lineTo(x + 40, y + 18); ctx.moveTo(x + 56, y + 4); ctx.lineTo(x + 56, y + 18); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x + 48 + off, y + 11, 8, 5, 0, 0, TAU); ctx.fillStyle = ok ? C.good : withAlpha(C.ink, 0.45); ctx.fill();
+  ctx.restore();
+  text(ctx, ok ? "waagerecht" : "schief", x + 48, y + 33, ok ? C.good : C.muted, 11.5, "center", 600);
 }
 
 /* ================= Hebel (Station 1, 2 und Übung) ================= */
 const HALF = 0.58, THK = 0.028, TMAX = 0.18, PIECE = 0.05; // halbe Balkenlänge, Dicke (m), Anschlag (rad), Masse eines Stücks (kg)
-const STOPX = 0.565;
-function leverView(w, h, th, low) {
+const STOPX = 0.565, SUPX = 0.53; // Anschläge, Stützen (m von der Achse)
+const MYS = { A: 0.15, B: 0.25, C: 0.4 }; // Rätselgewichte (kg)
+function leverView(w, h, th, low, reserve = 0) {
+  h -= reserve;
   // Bild senkrecht füllen: oben Platz für Pfeile und Anzeigen (0,3 s), unten Ständer und Boden (0,4 s)
   const s = Math.min(w / 1.36, (h - 70) / 0.72);
   const py = 70 + Math.max(0, (h - 70 - 0.72 * s) / 2) + 0.3 * s;
@@ -659,6 +696,13 @@ function drawLever(ctx, V, stacks, opts = {}) {
     ctx.fillStyle = withAlpha(C.metal, 0.45); ctx.fillRect(x - 0.006 * s, stopTop + 0.012 * s, 0.012 * s, floorY - stopTop - 0.012 * s);
     rrect(ctx, x - 0.016 * s, stopTop, 0.032 * s, 0.012 * s, 3); ctx.fillStyle = C.muted; ctx.fill();
   }
+  // Stützen
+  if (opts.supports) for (const sg of [-1, 1]) {
+    const tp = toScreen(V, sg * SUPX, THK / 2), x = tp[0];
+    ctx.fillStyle = withAlpha(C.E, 0.55); ctx.strokeStyle = C.E; ctx.lineWidth = 1.4;
+    ctx.fillRect(x - 0.009 * s, tp[1], 0.018 * s, floorY - tp[1]); ctx.strokeRect(x - 0.009 * s, tp[1], 0.018 * s, floorY - tp[1]);
+    rrect(ctx, x - 0.03 * s, floorY - 0.012 * s, 0.06 * s, 0.012 * s, 3); ctx.fillStyle = C.E; ctx.fill();
+  }
   // Balken
   ctx.save(); ctx.translate(V.px, V.py); ctx.rotate(V.th);
   rrect(ctx, -HALF * s, -THK / 2 * s, 2 * HALF * s, THK * s, 4);
@@ -671,7 +715,7 @@ function drawLever(ctx, V, stacks, opts = {}) {
   ctx.restore();
   // Beschriftung (alle 10 cm) über dem Balken
   if (opts.labels !== false) {
-    const skip = opts.skip || (FA.on ? stacks.filter((q) => q.n > 0).map((q) => Math.round(q.x * 100)) : []);
+    const skip = opts.skip || (FA.on ? stacks.filter((q) => q.n > 0 || q.m).map((q) => Math.round(q.x * 100)) : []);
     const fs = clamp(s * 0.018, 9.5, 12);
     for (let i = -10; i <= 10; i += 2) {
       if (!i || skip.includes(i * 5)) continue;
@@ -682,7 +726,11 @@ function drawLever(ctx, V, stacks, opts = {}) {
     text(ctx, "cm", p[0], p[1], C.muted, fs, "center", 500, C.mono);
   }
   // Wägestücke
-  for (const st of stacks) if (st.n > 0) drawStack(ctx, V, st.x, st.n, opts.ghost === st ? 0.35 : 1);
+  for (const st of stacks) {
+    const a = opts.ghostI === st.i && st.i !== undefined ? 0.35 : 1;
+    if (st.n > 0) drawStack(ctx, V, st.x, st.n, a);
+    if (st.m) drawMys(ctx, V, st.x, st.m, a);
+  }
   // Achse
   ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(4, 0.011 * s), 0, TAU); ctx.fill();
   ctx.fillStyle = C.surface; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(1.5, 0.004 * s), 0, TAU); ctx.fill();
@@ -706,36 +754,87 @@ function drawStack(ctx, V, x, n, alpha = 1, at) {
   ctx.restore();
 }
 
-/* ================= Station 1: Wippe im Gleichgewicht ================= */
-const S1 = { w: new Array(21).fill(0), th: 0, om: 0, hold: false, bars: false, tap: "add" };
-const xOf = (i) => (i - 10) * 0.05;
-function sums(arr) { // Drehwirkung in N·cm links/rechts, Anzahl Stücke
-  let ML = 0, MR = 0, nl = 0, nr = 0;
-  arr.forEach((n, i) => { const x = xOf(i), M = n * PIECE * GR * Math.abs(x) * 100; if (x < 0) { ML += M; nl += n; } else if (x > 0) { MR += M; nr += n; } });
-  return { ML, MR, nl, nr };
+function mysGeom(V, x) {
+  const hk = toScreen(V, x, THK / 2), s = V.s;
+  return { hk, bw: 0.052 * s, bh: 0.046 * s, top: hk[1] + 0.03 * s, bottom: hk[1] + 0.076 * s };
 }
-function leverStep(st, arr, dt) {
+function mysBox(ctx, X, top, bw, bh, lbl, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  rrect(ctx, X - bw / 2, top, bw, bh, 5); ctx.fillStyle = C.accent; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = alpha; text(ctx, lbl, X, top + bh / 2 + 1, "#ffffff", lbl.length > 2 ? clamp(bh * 0.4, 10, 14) : clamp(bh * 0.62, 11, 20), "center", 700); ctx.restore();
+}
+function drawMys(ctx, V, x, m, alpha = 1, at) {
+  const g = mysGeom(V, x);
+  const X = at ? at[0] : g.hk[0], hk = at ? [at[0], at[1] - 0.03 * V.s] : g.hk, top = at ? at[1] : g.top;
+  ctx.save(); ctx.globalAlpha = alpha; wire(ctx, [hk, [X, top]], C.ink, 1.3); ctx.restore();
+  mysBox(ctx, X, top, m.lbl.length > 2 ? Math.max(g.bw * 1.8, 50) : g.bw, g.bh, m.lbl, alpha);
+}
+
+/* ================= Station 1: Wippe im Gleichgewicht ================= */
+const S1 = { w: new Array(21).fill(0), mys: new Array(21).fill(null), th: 0, om: 0, hold: true, bars: false, tap: "add" };
+const xOf = (i) => (i - 10) * 0.05;
+const loads1 = () => loadsOf(S1.w, S1.mys);
+function sums1() { // Drehwirkung in N·cm links/rechts, Anzahl Stücke
+  let ML = 0, MR = 0, nl = 0, nr = 0;
+  S1.w.forEach((n, i) => { if (xOf(i) < 0) nl += n; else nr += n; });
+  for (const q of loads1()) { const M = q.F * Math.abs(q.x) * 100; if (q.x < 0) ML += M; else MR += M; }
+  return { ML, MR, nl, nr, sec: S1.mys.some((m) => m) };
+}
+function leverStep(st, L, dt) {
   let I = 0.03, m1 = 0;
-  arr.forEach((n, i) => { const x = xOf(i); I += n * PIECE * x * x; m1 += n * PIECE * x; });
+  for (const q of L) { I += q.F / GR * q.x * q.x; m1 += q.F / GR * q.x; }
   rotate(st, dt, (th) => GR * m1 * Math.cos(th) - 0.08 * Math.sin(th), I, 0.07, -TMAX, TMAX);
+}
+/* Vorrat unten im Bild: Wägestücke und die Rätselgewichte A, B, C */
+const TRAY = ["p", "A", "B", "C"], RES1 = 100;
+function trayRects(w, h) {
+  const sz = 54, gap = 12, tot = 4 * sz + 3 * gap, x0 = w / 2 - tot / 2 + 20, y = h - 30 - sz;
+  return TRAY.map((k, j) => ({ k, x: x0 + j * (sz + gap), y, w: sz, h: sz }));
+}
+const mysUsed = (k) => S1.mys.some((m) => m && m.lbl === k) || (drag1 && drag1.src === "tray" && drag1.k === k && drag1.moved);
+function drawTray(ctx, w, h) {
+  const rs = trayRects(w, h);
+  text(ctx, "Vorrat", rs[0].x - 10, rs[0].y + rs[0].h / 2, C.muted, 12.5, "right", 600);
+  for (const r of rs) {
+    const free = r.k === "p" || !mysUsed(r.k);
+    ctx.save(); rrect(ctx, r.x, r.y, r.w, r.h, 8); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    const cx = r.x + r.w / 2;
+    if (r.k === "p") {
+      for (let k = 0; k < 3; k++) { ctx.save(); rrect(ctx, cx - 13, r.y + 8 + k * 9, 26, 8, 2); ctx.fillStyle = C.metal; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+      text(ctx, "50 g", cx, r.y + r.h - 9, C.ink, 11.5, "center", 600, C.mono);
+    } else if (free) {
+      mysBox(ctx, cx, r.y + 7, 28, 25, r.k);
+      text(ctx, "? g", cx, r.y + r.h - 9, C.ink, 11.5, "center", 600, C.mono);
+    } else text(ctx, r.k + " hängt", cx, r.y + r.h / 2, C.muted, 11, "center", 500);
+  }
+}
+function trayAt(w, h, X, Y) {
+  for (const r of trayRects(w, h)) if (X > r.x - 4 && X < r.x + r.w + 4 && Y > r.y - 4 && Y < r.y + r.h + 4) return r.k === "p" || !mysUsed(r.k) ? r.k : null;
+  return null;
 }
 let view1 = null, drag1 = null;
 function draw1(ctx, w, h, dt) {
-  leverStep(S1, S1.w, dt);
-  const V = view1 = leverView(w, h, S1.th);
-  const stacks = S1.w.map((n, i) => ({ x: xOf(i), n, i }));
-  const ghost = drag1 && drag1.moved ? stacks[drag1.i] : null;
-  drawLever(ctx, V, stacks, { ghost });
-  if (ghost) {
-    const tgt = drag1.target;
+  leverStep(S1, loads1(), dt);
+  const V = view1 = leverView(w, h, S1.th, false, RES1);
+  view1.w = w; view1.h = h;
+  const stacks = S1.w.map((n, i) => ({ x: xOf(i), n, m: S1.mys[i], i }));
+  const d = drag1 && drag1.src && drag1.moved ? drag1 : null;
+  drawLever(ctx, V, stacks, { ghostI: d && d.src === "stack" ? d.i : undefined, supports: S1.hold });
+  drawTray(ctx, w, h);
+  if (d) {
+    const tgt = d.target;
     if (tgt !== null) { const p = toScreen(V, xOf(tgt), THK / 2); ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, TAU); ctx.stroke(); ctx.restore(); }
-    drawStack(ctx, V, xOf(drag1.i), S1.w[drag1.i], tgt === null ? 0.4 : 0.9, [drag1.X, drag1.Y]);
-    if (tgt === null) text(ctx, "abnehmen", drag1.X, drag1.Y - 0.05 * V.s, C.bad, 12, "center", 600);
+    const al = tgt === null ? 0.45 : 0.9, at = [d.X, d.Y];
+    if (d.src === "tray") { if (d.k === "p") drawStack(ctx, V, 0, 1, al, at); else drawMys(ctx, V, 0, { lbl: d.k }, al, at); }
+    else if (S1.mys[d.i]) drawMys(ctx, V, 0, S1.mys[d.i], al, at); else drawStack(ctx, V, 0, S1.w[d.i], al, at);
+    if (tgt === null && d.src === "stack") text(ctx, "abnehmen", d.X, d.Y - 0.05 * V.s, C.bad, 12, "center", 600);
   }
-  sumLine(ctx, 14, h - 14, leverForces(ctx, V, S1.w, S1));
-  if (S1.bars) { const m = sums(S1.w); torqueBars(ctx, w, m.ML, m.MR, "N·cm", 0); }
-  else text(ctx, S1.tap === "add" ? "Tippen: Wägestück anhängen · Stapel ziehen: verschieben" : "Tippen: Wägestück abnehmen", 14, 22, C.muted, 13, "left", 500);
-  if (S1.hold) text(ctx, "Wippe wird festgehalten", V.px, V.py + 0.4 * V.s, C.accent, 13, "center", 600);
+  sumLine(ctx, 14, h - 12, leverForces(ctx, V, loads1(), S1));
+  const m = sums1();
+  if (S1.bars) torqueBars(ctx, w, m.ML, m.MR, "N·cm", 0, m.sec);
+  else text(ctx, S1.tap === "add" ? "Aus dem Vorrat ziehen oder Markierung antippen" : "Tippen: Wägestück abnehmen", 14, 22, C.muted, 13, "left", 500);
+  level(ctx, w - 110, S1.bars ? 78 : (w < 560 ? 38 : 12), S1.th);
 }
 function snapIndex(V, X, Y, wide) {
   const [lx, ly] = toLocal(V, X, Y);
@@ -746,7 +845,9 @@ function snapIndex(V, X, Y, wide) {
 }
 function stackAt(V, X, Y) {
   for (let i = 0; i <= 20; i++) {
-    const n = S1.w[i]; if (!n) continue;
+    const n = S1.w[i];
+    if (S1.mys[i]) { const g = mysGeom(V, xOf(i)); if (Math.abs(X - g.hk[0]) < Math.max(16, g.bw * 0.7) && Y > g.hk[1] - 4 && Y < g.bottom + 6) return i; continue; }
+    if (!n) continue;
     const g = stackGeom(V, xOf(i), n);
     if (Math.abs(X - g.hk[0]) < Math.max(14, g.pw * 0.8) && Y > g.hk[1] - 4 && Y < g.bottom + 6) return i;
   }
@@ -829,7 +930,7 @@ function draw2(ctx, w, h) {
 
 /* ================= Station 3: Spielplatz ================= */
 const BL = 4.4, BM = 25, PH = 0.55; // Brettlänge (m), Brettmasse (kg), Höhe der Achse (m)
-const S3 = { ml: 40, al: 1.5, mr: 30, ar: 1.0, d: 0, th: 0, om: 0, hold: false, bars: false };
+const S3 = { ml: 40, al: 1.5, mr: 30, ar: 1.0, d: 0, th: 0, om: 0, hold: true, bars: false };
 const limL = () => BL / 2 + S3.d - 0.1, limR = () => BL / 2 - S3.d - 0.1;
 function moments3() { return { ML: GR * (S3.ml * S3.al + BM * S3.d), MR: GR * S3.mr * S3.ar }; }
 function step3(dt) {
@@ -862,6 +963,12 @@ function draw3(ctx, w, h, dt) {
   // Gestell
   ctx.save(); ctx.fillStyle = C.metal; ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(V.px, V.py); ctx.lineTo(V.px + 0.32 * s, gy); ctx.lineTo(V.px - 0.32 * s, gy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // Stützen an den Enden des Bretts
+  if (S3.hold) for (const x of [-limL(), limR()]) {
+    const tp = toScreen(V, x, 0.025);
+    ctx.save(); ctx.fillStyle = withAlpha(C.metal, 0.8); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+    ctx.fillRect(tp[0] - 0.035 * s, tp[1], 0.07 * s, gy - tp[1]); ctx.strokeRect(tp[0] - 0.035 * s, tp[1], 0.07 * s, gy - tp[1]); ctx.restore();
+  }
   // Brett
   const c0 = -S3.d;
   ctx.save(); ctx.translate(V.px, V.py); ctx.rotate(V.th);
@@ -895,7 +1002,7 @@ function draw3(ctx, w, h, dt) {
   sumLine(ctx, 14, S3.bars ? 84 : 44, forces3(ctx, V), (x) => fmt(x, 0) + " N");
   if (S3.bars) { const m = moments3(); torqueBars(ctx, w, m.ML, m.MR, "N·m", 0); }
   else text(ctx, "Personen ziehen ↔", 14, 22, C.muted, 13, "left", 500);
-  if (S3.hold) text(ctx, "Wippe wird festgehalten", V.px, gy + 14, C.accent, 13, "center", 600);
+  level(ctx, w - 110, S3.bars ? 78 : (w < 560 ? 38 : 12), S3.th);
 }
 
 /* Kräfte an der Spielplatzwippe: Gewichtskräfte (Personen, Brett), Achse, am Boden die Kraft des Bodens. */
@@ -906,7 +1013,8 @@ function forces3(ctx, V) {
   for (const q of L) { W += q.F; Wx += q.F * q.x; mx = Math.max(mx, q.F); }
   const hi = Math.asin(PH / (BL / 2 - S3.d)), lo = -Math.asin(PH / (BL / 2 + S3.d));
   let S = 0, xe = 0;
-  if (!S3.hold && S3.th > hi - 0.004) xe = BL / 2 - S3.d; else if (!S3.hold && S3.th < lo + 0.004) xe = -(BL / 2 + S3.d);
+  if (S3.hold) { if (Math.abs(Wx) > 1e-9) xe = Wx > 0 ? limR() : -limL(); }
+  else if (S3.th > hi - 0.004) xe = BL / 2 - S3.d; else if (S3.th < lo + 0.004) xe = -(BL / 2 + S3.d);
   if (xe) S = Math.max(0, Wx / xe);
   const Rr = W - S, s = V.s, hgt = V.gy + 22;
   // Gewichtskräfte beginnen im Schwerpunkt (Person: Körpermitte, Brett: Brettmitte) und zeigen nach unten
@@ -931,76 +1039,141 @@ function randSide(k) {
   while (out.length < k) { const a = rnd(1, 10) * 5; if (used.has(a)) continue; used.add(a); out.push({ a, n: rnd(1, 4) }); }
   return out;
 }
+function genTip() {
+  const bal = Math.random() < 0.34;
+  let L, R;
+  if (Q.level === 1) {
+    L = randSide(1);
+    if (bal) { // Gegenstück mit anderer Anzahl suchen
+      const opts = [];
+      for (let n = 1; n <= 6; n++) for (let a = 5; a <= 50; a += 5) if (n !== L[0].n && n * a === L[0].n * L[0].a) opts.push({ a, n });
+      R = opts.length ? [pick(opts)] : randSide(1);
+    } else {
+      R = randSide(1);
+      if (Math.random() < 0.5) { R[0].n = clamp(L[0].n + pick([1, 2]), 1, 6); R[0].a = clamp(L[0].a - pick([5, 10, 15]), 5, 50); } // mehr Stücke, aber weiter innen
+    }
+  } else {
+    L = randSide(pick([1, 2])); R = randSide(L.length === 1 ? 2 : pick([1, 2]));
+    if (bal) { const target = Msum(L); for (let t = 0; t < 400 && Msum(R) !== target; t++) R = randSide(R.length); }
+  }
+  if (Math.random() < 0.5) [L, R] = [R, L];
+  const ML = Msum(L), MR = Msum(R);
+  return { type: "tip", L, R, ML, MR, ans: MR > ML ? 1 : MR < ML ? -1 : 0 };
+}
+/* Stufe 3: Wohin müssen n Wägestücke auf der anderen Seite? */
+function genWhere() {
+  for (;;) {
+    const K = randSide(pick([1, 1, 2])), M = Msum(K), opts = [];
+    for (let n = 1; n <= 6; n++) for (let a = 5; a <= 50; a += 5) if (Math.abs(n * 0.5 * a - M) < 1e-9 && !(K.length === 1 && K[0].n === n)) opts.push({ n, a });
+    if (!opts.length) continue;
+    const o = pick(opts), side = pick([-1, 1]);
+    return { type: "where", K, side, n: o.n, a: o.a, M, L: side > 0 ? K : [], R: side > 0 ? [] : K };
+  }
+}
+/* Stufe 4: Wie schwer ist das Rätselgewicht? */
+function genMass() {
+  for (;;) {
+    const mg = rnd(2, 8) * 50, aM = rnd(1, 10) * 5, M = mg / 100 * aM, opts = [];
+    for (let n = 1; n <= 6; n++) for (let a = 5; a <= 50; a += 5) if (Math.abs(n * 0.5 * a - M) < 1e-9 && a !== aM) opts.push({ n, a });
+    if (!opts.length) continue;
+    const o = pick(opts), side = pick([-1, 1]), K = [{ n: o.n, a: o.a }];
+    const cand = [o.n * 50, Math.round(o.n * 50 * aM / o.a / 50) * 50, mg + 50, mg - 50, mg * 2, Math.round(mg / 100) * 50]
+      .filter((v, j, arr) => v > 0 && v <= 800 && v !== mg && arr.indexOf(v) === j);
+    while (cand.length < 3) { const v = rnd(1, 10) * 50; if (v !== mg && !cand.includes(v)) cand.push(v); }
+    const choices = [mg, ...cand.slice(0, 2), pick(cand.slice(2).length ? cand.slice(2) : cand)].filter((v, j, arr) => arr.indexOf(v) === j);
+    while (choices.length < 4) { const v = rnd(1, 10) * 50; if (!choices.includes(v)) choices.push(v); }
+    choices.sort((x, y) => x - y);
+    return { type: "mass", mg, aM, side, K, M, choices, L: side > 0 ? K : [], R: side > 0 ? [] : K };
+  }
+}
+const pieces = (n) => `${n} ${n > 1 ? "Wägestücke" : "Wägestück"}`;
+const sideName = (sg) => (sg < 0 ? "links" : "rechts");
 function qNew() {
   let s, tries = 0;
-  do {
-    const bal = Math.random() < 0.34;
-    let L, R;
-    if (Q.level === 1) {
-      L = randSide(1);
-      if (bal) { // Gegenstück mit anderer Anzahl suchen
-        const opts = [];
-        for (let n = 1; n <= 6; n++) for (let a = 5; a <= 50; a += 5) if (n !== L[0].n && n * a === L[0].n * L[0].a) opts.push({ a, n });
-        R = opts.length ? [pick(opts)] : randSide(1);
-      } else {
-        R = randSide(1);
-        if (Math.random() < 0.5) { R[0].n = clamp(L[0].n + pick([1, 2]), 1, 6); R[0].a = clamp(L[0].a - pick([5, 10, 15]), 5, 50); } // mehr Stücke, aber weiter innen
-      }
-    } else {
-      L = randSide(pick([1, 2])); R = randSide(L.length === 1 ? 2 : pick([1, 2]));
-      if (bal) {
-        const target = Msum(L);
-        for (let t = 0; t < 400 && Msum(R) !== target; t++) R = randSide(R.length);
-      }
-    }
-    if (Math.random() < 0.5) [L, R] = [R, L];
-    s = { L, R };
-    tries++;
-  } while (Q.s && tries < 10 && JSON.stringify(s) === JSON.stringify(Q.s));
-  const ML = Msum(s.L), MR = Msum(s.R);
-  s.ML = ML; s.MR = MR; s.ans = MR > ML ? 1 : MR < ML ? -1 : 0;
-  s.arr = new Array(21).fill(0);
+  const key = (x) => JSON.stringify([x.type, x.L, x.R, x.n, x.mg, x.aM, x.side]);
+  do { s = Q.level <= 2 ? genTip() : Q.level === 3 ? genWhere() : genMass(); tries++; }
+  while (Q.s && tries < 10 && key(s) === key(Q.s));
+  s.arr = new Array(21).fill(0); s.mys = new Array(21).fill(null);
   for (const p of s.L) s.arr[10 - p.a / 5] += p.n;
   for (const p of s.R) s.arr[10 + p.a / 5] += p.n;
+  if (s.type === "mass") s.mys[10 + s.side * s.aM / 5] = { lbl: "?", m: s.mg / 1000, sec: true };
   Q.s = s; Q.n++; Q.answered = false; Q.st = { th: 0, om: 0, hold: true };
   $("#q-num").textContent = String(Q.n);
-  const desc = (side) => side.map((p) => `${p.n} ${p.n > 1 ? "Wägestücke" : "Wägestück"} bei ${p.a} cm`).join(" und ");
-  $("#q-task").textContent = `Links: ${desc(s.L)}. Rechts: ${desc(s.R)}. Was passiert, wenn man die Wippe loslässt?`;
+  const desc = (side) => side.map((p) => `${pieces(p.n)} bei ${p.a} cm`).join(" und ");
+  const other = (sg) => (sg > 0 ? "Links" : "Rechts");
+  if (s.type === "tip") $("#q-task").textContent = `Links: ${desc(s.L)}. Rechts: ${desc(s.R)}. Was passiert, wenn man die Stützen wegnimmt?`;
+  else if (s.type === "where") $("#q-task").textContent = `${other(s.side)}: ${desc(s.K)}. Wohin musst du ${sideName(s.side)} ${pieces(s.n)} hängen, damit die Wippe ohne Stützen waagerecht bleibt?`;
+  else $("#q-task").textContent = `Das Rätselgewicht hängt ${sideName(s.side)} bei ${s.aM} cm. ${other(s.side)}: ${desc(s.K)}. Die Wippe ist im Gleichgewicht. Wie schwer ist das Rätselgewicht?`;
+  $("#q-answers").hidden = s.type !== "tip"; $("#q-mass").hidden = s.type !== "mass"; $("#q-tapnote").hidden = s.type !== "where";
+  if (s.type === "where") $("#q-tapnote").textContent = `Tippe im Bild ${sideName(s.side)} auf die Markierung, an die die ${pieces(s.n)} gehören.`;
+  $$("#q-mass button").forEach((b, j) => { if (s.choices) { b.textContent = s.choices[j] + " g"; b.dataset.v = s.choices[j]; } });
   $("#q-feedback").textContent = ""; $("#q-feedback").className = "feedback";
-  $$("#q-answers button").forEach((b) => { b.disabled = false; b.classList.remove("right", "wrong"); });
+  $$("#q-answers button, #q-mass button").forEach((b) => { b.disabled = false; b.classList.remove("right", "wrong"); });
+}
+function qMark(ok) {
+  Q.answered = true; Q.total++; Q.st.hold = false;
+  if (ok) { Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else Q.streak = 0;
+  return ok;
+}
+const fM = (x) => fmt(x, Math.abs(x - Math.round(x)) < 1e-9 ? 0 : 1);
+const calc = (side) => side.map((p) => `${fmt(p.n * 0.5, 1)} N · ${p.a} cm`).join(" + ");
+function qFeedback(ok, html) {
+  const fb = $("#q-feedback");
+  fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = `<strong>${ok ? "Richtig!" : "Leider falsch."}</strong> ` + html;
 }
 function qAnswer(a) {
-  if (Q.answered) return;
-  Q.answered = true; Q.total++; Q.st.hold = false;
-  const s = Q.s, ok = a === s.ans;
-  if (ok) { Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else Q.streak = 0;
+  if (Q.answered || Q.s.type !== "tip") return;
+  const s = Q.s, ok = qMark(a === s.ans);
   $$("#q-answers button").forEach((b) => {
     const v = parseInt(b.dataset.ans, 10); b.disabled = true;
     if (v === s.ans) b.classList.add("right"); else if (v === a) b.classList.add("wrong");
   });
-  const calc = (side) => side.map((p) => `${fmt(p.n * 0.5, 1)} N · ${p.a} cm`).join(" + ");
   const res = s.ans === 0 ? "Beide gleich groß: Die Wippe bleibt im Gleichgewicht." : s.ans > 0 ? "Rechts ist die Drehwirkung größer: Die Wippe kippt nach rechts." : "Links ist die Drehwirkung größer: Die Wippe kippt nach links.";
-  const fb = $("#q-feedback");
-  fb.className = "feedback " + (ok ? "ok" : "no");
-  fb.innerHTML = `<strong>${ok ? "Richtig!" : "Leider falsch."}</strong> Links: ${calc(s.L)} = ${fmt(s.ML, 1)} N·cm. Rechts: ${calc(s.R)} = ${fmt(s.MR, 1)} N·cm. ` + res;
+  qFeedback(ok, `Links: ${calc(s.L)} = ${fM(s.ML)} N·cm. Rechts: ${calc(s.R)} = ${fM(s.MR)} N·cm. ` + res);
 }
+function qAnswerWhere(i) {
+  if (Q.answered) return;
+  const s = Q.s, want = 10 + s.side * s.a / 5, ok = qMark(i === want);
+  s.arr[i] += s.n; s.pick = i; s.want = want;
+  const F = fmt(s.n * 0.5, 1);
+  qFeedback(ok, `Andere Seite: ${calc(s.K)} = ${fM(s.M)} N·cm. Du brauchst ${F} N · l = ${fM(s.M)} N·cm, also l = ${s.a} cm.` + (ok ? "" : ` Du hast ${Math.abs(i - 10) * 5} cm gewählt.`));
+}
+function qAnswerMass(v) {
+  if (Q.answered || Q.s.type !== "mass") return;
+  const s = Q.s, ok = qMark(v === s.mg);
+  s.mys.forEach((m) => { if (m) { m.sec = false; m.lbl = s.mg + " g"; } });
+  $$("#q-mass button").forEach((b) => {
+    const x = parseInt(b.dataset.v, 10); b.disabled = true;
+    if (x === s.mg) b.classList.add("right"); else if (x === v) b.classList.add("wrong");
+  });
+  qFeedback(ok, `Andere Seite: ${calc(s.K)} = ${fM(s.M)} N·cm. Rätselgewicht: F · ${s.aM} cm = ${fM(s.M)} N·cm, also F = ${fmt(s.mg / 100, 1)} N. Das sind ${s.mg} g.`);
+}
+let viewQ = null;
 function qDraw(ctx, w, h, dt) {
   const s = Q.s; if (!s) return;
-  leverStep(Q.st, s.arr, dt);
-  const V = leverView(w, h, Q.st.th);
-  drawLever(ctx, V, s.arr.map((n, i) => ({ x: xOf(i), n })));
-  sumLine(ctx, 14, h - 14, leverForces(ctx, V, s.arr, Q.st));
+  const L = loadsOf(s.arr, s.mys);
+  leverStep(Q.st, L, dt);
+  const V = viewQ = leverView(w, h, Q.st.th);
+  drawLever(ctx, V, s.arr.map((n, i) => ({ x: xOf(i), n, m: s.mys[i], i })), { supports: Q.st.hold });
+  if (s.type === "where") {
+    const ring = (i, col) => { const p = toScreen(V, xOf(i), 0); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, TAU); ctx.stroke(); ctx.restore(); };
+    if (!Q.answered) { for (let k = 1; k <= 10; k++) ring(10 + s.side * k, withAlpha(C.accent, 0.45)); }
+    else if (s.pick !== s.want) ring(s.want, C.good);
+  }
+  sumLine(ctx, 14, h - 14, leverForces(ctx, V, L, Q.st));
+  const narrow = w < 420;
   ctx.save(); rrect(ctx, 12, 12, 262, 50, 8); ctx.fillStyle = withAlpha(C.surface, 0.92); ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ctx.restore();
   text(ctx, "Zur Erinnerung", 22, 28, C.muted, 12, "left", 600);
   text(ctx, "1 Wägestück = 0,5 N · Abstand in cm", 22, 47, C.ink, 12.5, "left", 500);
-  if (!Q.answered) text(ctx, "Wippe wird festgehalten", V.px, V.py + 0.4 * V.s, C.accent, 13, "center", 600);
+  level(ctx, w - 110, narrow ? 72 : 12, Q.st.th);
 }
 
 /* ================= Modus, Bedienung ================= */
 const MODES = ["gleichgewicht", "kraftmesser", "spielplatz", "uebung"];
 let mode = "gleichgewicht";
 const BAR = {
-  gleichgewicht: () => { const m = sums(S1.w); return `Links <b>${m.nl} Stück</b> · Rechts <b>${m.nr} Stück</b> · Neigung <b>${deg(S1.th)}</b>` + (S1.bars ? ` · Drehwirkung <b>${fmt(m.ML, 0)} N·cm</b> zu <b>${fmt(m.MR, 0)} N·cm</b>` : ""); },
+  gleichgewicht: () => { const m = sums1(); return `Links <b>${m.nl} Stück</b> · Rechts <b>${m.nr} Stück</b> · Neigung <b>${deg(S1.th)}</b>` + (S1.hold ? " · <b>Stützen stehen</b>" : "") + (S1.bars && !m.sec ? ` · Drehwirkung <b>${fmt(m.ML, 0)} N·cm</b> zu <b>${fmt(m.MR, 0)} N·cm</b>` : ""); },
   kraftmesser: () => `Last <b>${fmt(S2.n * 0.5, 1)} N</b> bei <b>${S2.aL} cm</b> · Kraftmesser <b>${force2() > 5.0001 ? "> 5 N" : fmt(force2(), 2) + " N"}</b> bei <b>${S2.aK} cm</b>` + (S2.b ? ` · schräg <b>${S2.b}°</b>` : ""),
   spielplatz: () => { const m = moments3(); return `Links <b>${S3.ml} kg</b> bei <b>${fmt(S3.al, 2)} m</b> · Rechts <b>${S3.mr} kg</b> bei <b>${fmt(S3.ar, 2)} m</b> · Neigung <b>${deg(S3.th)}</b>` + (S3.bars ? ` · <b>${fmt(m.ML, 0)} N·m</b> zu <b>${fmt(m.MR, 0)} N·m</b>` : ""); },
   uebung: () => `Richtig <b>${Q.ok} / ${Q.total}</b> · Serie <b>${Q.streak}</b> · Beste Serie <b>${Q.best}</b>`,
@@ -1031,9 +1204,9 @@ function bindRadio(name, obj, key, num, cb) {
 }
 // Station 1
 bindRadio("w-tap", S1, "tap", false);
-function updHold1() { $("#w-hold").textContent = S1.hold ? "Wippe loslassen" : "Wippe festhalten"; }
+function updHold1() { $("#w-hold").textContent = S1.hold ? "Stützen entfernen" : "Stützen aufstellen"; }
 $("#w-hold").addEventListener("click", () => { S1.hold = !S1.hold; updHold1(); });
-$("#w-clear").addEventListener("click", () => { S1.w.fill(0); });
+$("#w-clear").addEventListener("click", () => { S1.w.fill(0); S1.mys.fill(null); });
 $("#w-bars").addEventListener("change", (e) => { S1.bars = e.target.checked; });
 // Station 2
 bindRadio("k-n", S2, "n", true);
@@ -1049,13 +1222,15 @@ bindRange("p-mr", S3, "mr", (x) => x ? x + " kg" : "leer");
 const setPAL = bindRange("p-al", S3, "al", (x) => fmt(x, 2) + " m", fixPos);
 const setPAR = bindRange("p-ar", S3, "ar", (x) => fmt(x, 2) + " m", fixPos);
 bindRange("p-d", S3, "d", (x) => fmt(x, 1) + " m", () => { fixPos(); if (setPAL) { setPAL(S3.al); setPAR(S3.ar); } });
-function updHold3() { $("#p-hold").textContent = S3.hold ? "Wippe loslassen" : "Wippe festhalten"; }
+function updHold3() { $("#p-hold").textContent = S3.hold ? "Stützen entfernen" : "Stützen aufstellen"; }
 $("#p-hold").addEventListener("click", () => { S3.hold = !S3.hold; updHold3(); });
 $("#p-bars").addEventListener("change", (e) => { S3.bars = e.target.checked; });
 // Übung
 $$("#q-answers button").forEach((b) => b.addEventListener("click", () => qAnswer(parseInt(b.dataset.ans, 10))));
+$$("#q-mass button").forEach((b) => b.addEventListener("click", () => qAnswerMass(parseInt(b.dataset.v, 10))));
 $("#q-next").addEventListener("click", qNew);
-function levelHint() { $("#q-level-hint").textContent = Q.level === 1 ? "Auf jeder Seite hängt ein Stapel." : "Mehrere Stapel: Auf jeder Seite die Drehwirkungen zusammenzählen."; }
+const HINTS = { 1: "Kippt sie? Auf jeder Seite hängt ein Stapel.", 2: "Kippt sie? Mehrere Stapel: Drehwirkungen zusammenzählen.", 3: "Wohin? Finde den Hebelarm für das Gleichgewicht.", 4: "Wie schwer? Bestimme die Masse des Rätselgewichts." };
+function levelHint() { $("#q-level-hint").textContent = HINTS[Q.level]; }
 bindRadio("q-level", Q, "level", true, () => { levelHint(); qNew(); });
 levelHint();
 
@@ -1065,8 +1240,13 @@ const pt = (e) => { const r = sim.getBoundingClientRect(); return [e.clientX - r
 sim.addEventListener("pointerdown", (e) => {
   const [X, Y] = pt(e);
   if (mode === "gleichgewicht" && view1) {
-    const i = stackAt(view1, X, Y);
-    drag1 = { i, X, Y, x0: X, y0: Y, moved: false, target: i };
+    const k = trayAt(view1.w, view1.h, X, Y), i = k ? null : stackAt(view1, X, Y);
+    drag1 = { src: k ? "tray" : i !== null ? "stack" : null, k, i, X, Y, x0: X, y0: Y, moved: false, target: null };
+  } else if (mode === "uebung" && viewQ && Q.s && Q.s.type === "where" && !Q.answered) {
+    const [lx, ly] = toLocal(viewQ, X, Y);
+    const i = Math.round(lx / 0.05) + 10;
+    if (Math.abs(lx) <= HALF + 0.02 && ly > -0.12 && ly < 0.3 && i !== 10 && Math.sign(i - 10) === Q.s.side) qAnswerWhere(clamp(i, 0, 20));
+    return;
   } else if (mode === "kraftmesser" && view2) {
     // was liegt näher: Kraftmesser oder Last?
     const [lx] = toLocal(view2, X, Y);
@@ -1094,12 +1274,12 @@ function moveDrag2(X, Y) {
 sim.addEventListener("pointermove", (e) => {
   const [X, Y] = pt(e);
   if (mode === "gleichgewicht" && drag1) {
-    if (drag1.i !== null && Math.hypot(X - drag1.x0, Y - drag1.y0) > 8) drag1.moved = true;
+    if (drag1.src && Math.hypot(X - drag1.x0, Y - drag1.y0) > 8) drag1.moved = true;
     drag1.X = X; drag1.Y = Y;
     if (drag1.moved) {
-      const [lx] = toLocal(view1, X, Y);
+      const [lx, ly] = toLocal(view1, X, Y);
       const i = Math.round(lx / 0.05) + 10;
-      drag1.target = Math.abs(lx) > HALF + 0.02 || i === 10 ? null : clamp(i, 0, 20);
+      drag1.target = Math.abs(lx) > HALF + 0.02 || i === 10 || ly > 0.42 || ly < -0.25 ? null : clamp(i, 0, 20);
     }
   } else if (mode === "kraftmesser" && drag2) moveDrag2(X, Y);
   else if (mode === "spielplatz" && drag3) {
@@ -1112,18 +1292,30 @@ sim.addEventListener("pointermove", (e) => {
 });
 const release = (e) => {
   if (mode === "gleichgewicht" && drag1) {
-    const d = drag1;
-    if (d.moved && d.i !== null) {
-      const n = S1.w[d.i]; S1.w[d.i] = 0;
-      if (d.target !== null) S1.w[d.target] = Math.min(8, S1.w[d.target] + n);
-    } else if (e.type === "pointerup") {
+    const d = drag1, t = d.target;
+    // an Stelle t anhängen: Wägestücke stapeln, ein Rätselgewicht braucht eine freie Stelle
+    const place = (n, m) => { if (m) { if (S1.w[t] || S1.mys[t]) return false; S1.mys[t] = m; return true; } if (S1.mys[t]) return false; S1.w[t] = Math.min(8, S1.w[t] + n); return true; };
+    if (d.moved && d.src === "tray") { if (t !== null) place(1, d.k === "p" ? null : { lbl: d.k, m: MYS[d.k], sec: true }); }
+    else if (d.moved && d.src === "stack") {
+      const n = S1.w[d.i], m = S1.mys[d.i]; S1.w[d.i] = 0; S1.mys[d.i] = null;
+      if (t !== null && !place(n, m)) { S1.w[d.i] = n; S1.mys[d.i] = m; }
+    } else if (e.type === "pointerup" && d.src !== "tray") {
       const i = d.i !== null ? d.i : snapIndex(view1, d.x0, d.y0, false);
-      if (i !== null) S1.w[i] = S1.tap === "add" ? Math.min(8, S1.w[i] + 1) : Math.max(0, S1.w[i] - 1);
+      if (i !== null) {
+        if (S1.tap === "add") { if (!S1.mys[i]) S1.w[i] = Math.min(8, S1.w[i] + 1); }
+        else if (S1.w[i]) S1.w[i]--; else S1.mys[i] = null;
+      }
     }
   }
   drag1 = null; drag2 = null; drag3 = null;
 };
 sim.addEventListener("pointerup", release); sim.addEventListener("pointercancel", release);
+// Auf dem iPad: Ziehen aus dem Vorrat und von Stapeln darf die Seite nicht verschieben
+sim.addEventListener("touchstart", (e) => {
+  if (mode !== "gleichgewicht" || !view1 || e.touches.length !== 1) return;
+  const r = sim.getBoundingClientRect(), X = e.touches[0].clientX - r.left, Y = e.touches[0].clientY - r.top;
+  if (trayAt(view1.w, view1.h, X, Y) || stackAt(view1, X, Y) !== null) e.preventDefault();
+}, { passive: false });
 
 /* ================= Arbeitsaufträge ================= */
 const fields = $$(".tasks textarea, .tasks input[type=text], .tasks select");
@@ -1170,13 +1362,13 @@ function frame(t) {
   else if (mode === "kraftmesser") draw2(ctx, w, h);
   else if (mode === "spielplatz") draw3(ctx, w, h, dt);
   else qDraw(ctx, w, h, dt);
-  if (mode !== "gleichgewicht") leverStep(S1, S1.w, dt);
+  if (mode !== "gleichgewicht") leverStep(S1, loads1(), dt);
   if (mode !== "spielplatz") step3(dt);
   roT -= dt;
   if (roT <= 0) {
     roT = 0.12;
     $("#stage-bar").innerHTML = BAR[mode]();
-    const m = sums(S1.w);
+    const m = sums1();
     $("#ro-w-l").textContent = m.nl + " Stück";
     $("#ro-w-r").textContent = m.nr + " Stück";
     $("#ro-w-th").textContent = deg(S1.th);
