@@ -33,6 +33,11 @@ LABS = {
                      "Auf bewegte Ladungen und stromdurchflossene Leiter im Magnetfeld wirkt die Lorentzkraft. Ihre Richtung liefert "
                      "die Drei-Finger-Regel: rechte Hand für positive Ladungen und die technische Stromrichtung, linke Hand für Elektronen. "
                      "Die Kraft steht senkrecht zur Bewegung und zum Feld. Ohne Bewegung oder entlang der Feldlinien gibt es keine Kraft."),
+    "wippe": ("wippe_labor.html", "Wippe-Labor", "https://hellsy.github.io/wippe-labor/",
+              "wippe-labor", "wippe",
+              "Eine Kraft dreht eine Wippe umso stärker, je größer die Kraft ist und je weiter sie vom Drehpunkt entfernt angreift. "
+              "Das Produkt Kraft mal Hebelarm heißt Drehmoment. Eine Wippe ist im Gleichgewicht, wenn das Drehmoment links "
+              "genauso groß ist wie rechts: F₁ · a₁ = F₂ · a₂ (Hebelgesetz)."),
 }
 
 

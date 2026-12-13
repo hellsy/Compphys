@@ -30,6 +30,11 @@
       "titel": "Induktions-Labor",
       "kurz": "Magnet und Spule, zwei Spulen, Generator: entdecken, wann eine Spannung induziert wird. Mit Arbeitsaufträgen und Übung.",
       "link": "https://hellsy.github.io/induktion-labor/"
+    },
+    {
+      "titel": "Wippe-Labor",
+      "kurz": "Wägestücke, Kraftmesser und Spielplatzwippe: entdecken, wann eine Wippe im Gleichgewicht ist (Drehmoment, Hebelgesetz). Mit Arbeitsaufträgen und Übung.",
+      "link": "https://hellsy.github.io/wippe-labor/"
     }
   ]
 }

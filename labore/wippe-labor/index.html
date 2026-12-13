@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interaktive Simulation zu Drehmoment und Hebelgesetz mit Arbeitsaufträgen: Wippe mit Wägestücken, Kraftmesser, Spielplatzwippe.">
+<title>Wippe-Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout wie Induktions-, Elektromotor- und Lorentzkraft-Labor: Simulationsfläche links, Steuerpult rechts; auf dem Handy untereinander. */
+:root {
+  --bg: #eceff3;
+  --surface: #ffffff;
+  --stage: #f8f9fb;
+  --ink: #18202d;
+  --muted: #5a6476;
+  --line: #d4d9e2;
+  --grid: #e3e7ee;
+  --grid-strong: #cfd5df;
+  --accent: #2b52c4;
+  --c-v: #2b52c4;
+  --c-b: #18865a;
+  --c-f: #e0561b;
+  --c-e: #b07f00;
+  --h1: #7a4fc4;
+  --h2: #b07f00;
+  --north: #c42f3c;
+  --south: #2c8653;
+  --skin: #f0c9a4;
+  --skin-edge: #b5865f;
+  --metal: #9aa3b1;
+  --good: #1d7f4e;
+  --bad: #c0392b;
+  --font-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131a; --surface: #171d26; --stage: #11161e; --ink: #e6eaf1; --muted: #98a2b4;
+    --line: #29313e; --grid: #1b222c; --grid-strong: #252e3b; --accent: #7f9cff;
+    --c-v: #7f9cff; --c-b: #42cf8f; --c-f: #ff8a4a; --c-e: #efc246; --h1: #b497ff; --h2: #efc246;
+    --north: #ff5c68; --south: #4cc484; --skin: #e2b48d; --skin-edge: #96694a; --metal: #6f7a8a;
+    --good: #4cc484; --bad: #ff6b5e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a; --surface: #171d26; --stage: #11161e; --ink: #e6eaf1; --muted: #98a2b4;
+  --line: #29313e; --grid: #1b222c; --grid-strong: #252e3b; --accent: #7f9cff;
+  --c-v: #7f9cff; --c-b: #42cf8f; --c-f: #ff8a4a; --c-e: #efc246; --h1: #b497ff; --h2: #efc246;
+  --north: #ff5c68; --south: #4cc484; --skin: #e2b48d; --skin-edge: #96694a; --metal: #6f7a8a;
+  --good: #4cc484; --bad: #ff6b5e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 .f { color: var(--c-f); }
+.sub { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
+.legend-chips { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tab {
+  font: 600 14.5px/1.2 var(--font-body); color: var(--ink); background: var(--surface); cursor: pointer; text-align: left;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0;
+}
+.tab:hover { border-color: var(--accent); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.tab .num { font-family: var(--font-mono); font-weight: 500; font-size: 12px; opacity: 0.75; margin-right: 6px; }
+.tab small { display: block; font-weight: 400; font-size: 12px; margin-top: 3px; color: var(--muted); }
+.tab[aria-selected="true"] small { color: var(--surface); opacity: 0.85; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
+@media (max-width: 920px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--stage); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; }
+#sim { display: block; width: 100%; height: clamp(340px, 64vh, 640px); touch-action: pan-y; }
+@media (max-width: 600px) { #sim { height: 420px; } }
+.stage-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); }
+.stage-bar b { color: var(--ink); font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { font: 700 13px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+.ctl { display: flex; flex-direction: column; gap: 4px; }
+.ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.ctl-head output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { flex: 1; text-align: center; padding: 7px 6px; font-size: 13px; cursor: pointer; color: var(--muted); border-left: 1px solid var(--line); user-select: none; }
+.seg label:first-of-type { border-left: 0; }
+.seg input:checked + label { background: var(--accent); color: var(--surface); font-weight: 600; }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+button.btn {
+  font: 600 13px/1 var(--font-body); padding: 9px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+button.btn:hover { border-color: var(--muted); }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.btn.flip { background: var(--c-f); border-color: var(--c-f); color: var(--surface); font-size: 15px; padding: 13px 16px; flex: 1; }
+button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readouts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
+.readouts dt { color: var(--muted); }
+.readouts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.formula { font-family: var(--font-mono); font-size: 13.5px; background: var(--bg); border-radius: 6px; padding: 8px 10px; line-height: 1.7; overflow-x: auto; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.quiz-task { font-size: 15px; margin: 0; min-height: 4.5em; }
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.answers button { font: 600 14px/1.2 var(--font-body); padding: 10px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.answers button .sym { font-size: 22px; line-height: 1; }
+.answers button small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.answers button:hover:not(:disabled) { border-color: var(--c-f); }
+.answers button.right { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.answers button.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.answers button:disabled { cursor: default; }
+.feedback { font-size: 14px; margin: 0; min-height: 3em; }
+.feedback.ok strong { color: var(--good); }
+.feedback.no strong { color: var(--bad); }
+.explain-head { margin-top: 8px; }
+.explain-head h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 2.4vw, 1.5rem); margin: 0; }
+.explain-head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.explain .card p { margin: 0; font-size: 14px; max-width: 65ch; }
+.explain h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tasks h2 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tasks .lead { margin: 0; font-size: 14.5px; max-width: 70ch; }
+.tasklist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 16px; }
+.tasklist > li { padding-left: 4px; }
+.tasklist > li::marker { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+.tasklist p { margin: 0 0 6px; max-width: 70ch; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.tag.do { background: var(--grid-strong); color: var(--ink); }
+.tag.plus { background: var(--c-e); color: var(--surface); }
+.tasks textarea, .tasks input[type="text"], .tasks select {
+  width: 100%; font: 14px/1.4 var(--font-body); color: var(--ink); background: var(--stage);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px;
+}
+.tasks textarea { resize: vertical; min-height: 2.6em; }
+.tasks select { width: auto; display: inline-block; padding: 3px 6px; }
+.tasks textarea:focus, .tasks input:focus, .tasks select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.gap-text { line-height: 2.2; }
+.mtable-wrap { overflow-x: auto; }
+.mtable { border-collapse: collapse; font-size: 14px; }
+.mtable th, .mtable td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+.mtable th { background: var(--bg); font-weight: 600; white-space: nowrap; }
+.mtable td.l { text-align: left; }
+.mtable input[type="text"] { width: 6.5em; padding: 3px 6px; text-align: center; font-family: var(--font-mono); }
+.sol { display: none; margin-top: 6px; font-size: 13.5px; border-left: 3px solid var(--good); padding: 4px 10px; background: var(--bg); border-radius: 0 6px 6px 0; max-width: 70ch; }
+body.sol-on .sol { display: block; }
+.card.task-foot { flex-direction: row; }
+.task-foot { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.sol-gate, .sol-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.sol-code input { font: 14px var(--font-mono); color: var(--ink); background: var(--stage); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; max-width: 100%; }
+.sol-code input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--stage); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* Tablet hochkant und Handy: Simulation, dann Einstellungen, dann Aufgaben (sonst stehen die Regler erst unter allen Aufgaben) */
+@media (max-width: 920px) {
+  .main-col { display: contents; }
+  .layout > .main-col > .stage { order: 1; }
+  .layout > .panel { order: 2; }
+  .layout > .main-col > .tasks { order: 3; }
+  #sim { height: clamp(380px, 52vh, 560px); }
+}
+.answers.three { grid-template-columns: repeat(3, 1fr); }
+</style>
+<style>html { color-scheme: light; } body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Wippe-Labor <span class="f">·</span> Drehmoment und Hebelgesetz</h1>
+      <p class="sub">Wägestücke, ein Kraftmesser und eine Wippe vom Spielplatz. Anhängen, verschieben, messen und herausfinden, wann eine Wippe im Gleichgewicht ist.</p>
+    </div>
+    <div class="legend-chips" aria-label="Farbcode">
+      <span class="chip"><i style="background:var(--h1)"></i>Drehwirkung links</span>
+      <span class="chip"><i style="background:var(--h2)"></i>Drehwirkung rechts</span>
+      <span class="chip"><i style="background:var(--c-f)"></i>Kraftmesser</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Versuche">
+    <button class="tab" role="tab" data-mode="gleichgewicht" type="button"><span class="num">1</span>Wippe im Gleichgewicht<small>Wann bleibt sie waagerecht?</small></button>
+    <button class="tab" role="tab" data-mode="kraftmesser" type="button"><span class="num">2</span>Kraftmesser<small>Wie viel Kraft braucht man?</small></button>
+    <button class="tab" role="tab" data-mode="spielplatz" type="button"><span class="num">3</span>Spielplatz<small>Zusatz: Menschen auf der Wippe</small></button>
+    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="num">4</span>Übung<small>Kippen vorhersagen</small></button>
+  </nav>
+
+  <div class="layout">
+    <div class="main-col">
+      <section class="stage" aria-label="Simulation">
+        <canvas id="sim" aria-label="Simulationsfläche"></canvas>
+        <div class="stage-bar" id="stage-bar"></div>
+      </section>
+
+      <!-- Arbeitsaufträge -->
+      <section class="card tasks mode-panel" data-mode="gleichgewicht">
+        <h2><span>Arbeitsauftrag · Station 1</span><span>Wippe im Gleichgewicht</span></h2>
+        <p class="lead">Die Wippe ist in der Mitte drehbar gelagert. Links und rechts gibt es alle 5 cm eine Markierung. Tippe auf eine Markierung, um dort ein Wägestück anzuhängen (50 g, Gewichtskraft 0,5 N). Einen Stapel kannst du nach links oder rechts an eine andere Stelle ziehen.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Hänge links bei 20 cm ein Wägestück an. Was passiert? Hänge dann rechts ein Wägestück an. Wo muss es hängen, damit die Wippe waagerecht bleibt?</p>
+            <textarea id="t1-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Mit einem Wägestück links kippt die Wippe nach links. Rechts muss das Wägestück auch bei 20 cm hängen, also gleich weit vom Drehpunkt entfernt. Dann bleibt die Wippe waagerecht.</p></li>
+          <li><p><span class="tag do">Verändern</span>Lass das linke Wägestück bei 20 cm hängen. Ziehe das rechte Wägestück weiter nach außen und dann weiter nach innen. Was beobachtest du?</p>
+            <textarea id="t1-2" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Weiter außen: Die Wippe kippt nach rechts. Weiter innen: Sie kippt nach links. Ein gleich schweres Wägestück dreht die Wippe umso stärker, je weiter es vom Drehpunkt entfernt hängt.</p></li>
+          <li><p><span class="tag do">Messen</span>Hänge links 2 Wägestücke bei 20 cm an. Suche rechts die Stelle, an der die Wippe im Gleichgewicht ist. Fülle die Tabelle aus.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Wägestücke rechts</th><td>1</td><td>2</td><td>4</td></tr>
+              <tr><th>Kraft F in N</th><td>0,5</td><td>1,0</td><td>2,0</td></tr>
+              <tr><th>Abstand a in cm</th><td><input type="text" id="t1-m1" aria-label="Abstand bei 1 Wägestück"></td><td><input type="text" id="t1-m2" aria-label="Abstand bei 2 Wägestücken"></td><td><input type="text" id="t1-m3" aria-label="Abstand bei 4 Wägestücken"></td></tr>
+              <tr><th>F · a in N·cm</th><td><input type="text" id="t1-p1" aria-label="Produkt bei 1 Wägestück"></td><td><input type="text" id="t1-p2" aria-label="Produkt bei 2 Wägestücken"></td><td><input type="text" id="t1-p3" aria-label="Produkt bei 4 Wägestücken"></td></tr>
+            </table></div>
+            <p class="sol">40 cm, 20 cm, 10 cm. Kraft mal Abstand ergibt jedes Mal 20 N·cm. Links ist es genauso viel: 1,0 N · 20 cm = 20 N·cm.</p></li>
+          <li><p><span class="tag do">Regel</span>Ergänze die Sätze.</p>
+            <p class="gap-text">Die Wippe ist im Gleichgewicht, wenn Kraft mal Abstand links
+              <select id="t1-g1" aria-label="Lücke 1"><option value="">…</option><option>größer ist als</option><option>genauso groß ist wie</option><option>kleiner ist als</option></select> Kraft mal Abstand rechts.
+              Hängt doppelt so viel Gewicht an einer Stelle, braucht man
+              <select id="t1-g2" aria-label="Lücke 2"><option value="">…</option><option>den doppelten</option><option>den halben</option><option>den gleichen</option></select> Abstand.</p>
+            <p class="sol">genauso groß ist wie; den halben. Das ist das Hebelgesetz: F₁ · a₁ = F₂ · a₂. Das Produkt aus Kraft und Abstand zum Drehpunkt (Hebelarm) heißt Drehmoment.</p></li>
+          <li><p><span class="tag do">Überprüfen</span>Schalte „Drehwirkung anzeigen“ ein. Baue zwei eigene Beispiele, bei denen die Wippe im Gleichgewicht ist, und schreibe sie auf.</p>
+            <textarea id="t1-5" rows="2" placeholder="Links: … Rechts: …"></textarea>
+            <p class="sol">Zum Beispiel: links 3 Wägestücke bei 10 cm (1,5 N · 10 cm = 15 N·cm), rechts 1 Wägestück bei 30 cm (0,5 N · 30 cm = 15 N·cm). Die beiden Balken sind gleich lang, die Wippe bleibt waagerecht.</p></li>
+          <li><p><span class="tag plus">Knobeln</span>Links hängen 1 Wägestück bei 10 cm und 2 Wägestücke bei 30 cm. Rechts darfst du nur einen einzigen Stapel aufhängen. Finde zwei Möglichkeiten für das Gleichgewicht.</p>
+            <textarea id="t1-6" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Links werden die Drehwirkungen addiert: 0,5 N · 10 cm + 1,0 N · 30 cm = 35 N·cm. Rechts: 2 Wägestücke bei 35 cm (1,0 N · 35 cm) oder 7 Wägestücke bei 10 cm (3,5 N · 10 cm).</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="kraftmesser" hidden>
+        <h2><span>Arbeitsauftrag · Station 2</span><span>Kraftmesser</span></h2>
+        <p class="lead">Links hängt eine Last. Ein Kraftmesser hält die Wippe waagerecht und zeigt, wie viel Kraft man dafür braucht. Ziehe den Kraftmesser im Bild an eine andere Stelle oder nutze die Regler.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Stelle 2 Wägestücke bei 20 cm ein. Schiebe den Kraftmesser langsam von innen nach außen. Was beobachtest du?</p>
+            <textarea id="t2-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Je weiter außen der Kraftmesser zieht, desto kleiner ist die Kraft. Nah am Drehpunkt braucht man viel Kraft.</p></li>
+          <li><p><span class="tag do">Messen</span>Last: 2 Wägestücke bei 20 cm. Miss die Kraft für verschiedene Abstände des Kraftmessers.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Abstand a in cm</th><td>10</td><td>20</td><td>40</td><td>50</td></tr>
+              <tr><th>Kraft F in N</th><td><input type="text" id="t2-m1" aria-label="Kraft bei 10 cm"></td><td><input type="text" id="t2-m2" aria-label="Kraft bei 20 cm"></td><td><input type="text" id="t2-m3" aria-label="Kraft bei 40 cm"></td><td><input type="text" id="t2-m4" aria-label="Kraft bei 50 cm"></td></tr>
+              <tr><th>F · a in N·cm</th><td><input type="text" id="t2-p1" aria-label="Produkt bei 10 cm"></td><td><input type="text" id="t2-p2" aria-label="Produkt bei 20 cm"></td><td><input type="text" id="t2-p3" aria-label="Produkt bei 40 cm"></td><td><input type="text" id="t2-p4" aria-label="Produkt bei 50 cm"></td></tr>
+            </table></div>
+            <p class="sol">2,0 N / 1,0 N / 0,5 N / 0,4 N. Kraft mal Abstand ist immer 20 N·cm, genauso viel wie bei der Last: 1,0 N · 20 cm = 20 N·cm.</p></li>
+          <li><p><span class="tag do">Regel</span>Ergänze die Sätze.</p>
+            <p class="gap-text">Zieht der Kraftmesser im doppelten Abstand, braucht man
+              <select id="t2-g1" aria-label="Lücke 1"><option value="">…</option><option>die doppelte</option><option>die halbe</option><option>die gleiche</option></select> Kraft.
+              Mit einem langen Hebel braucht man
+              <select id="t2-g2" aria-label="Lücke 2"><option value="">…</option><option>mehr</option><option>weniger</option><option>genauso viel</option></select> Kraft.</p>
+            <p class="sol">die halbe; weniger. Das Drehmoment (Kraft mal Abstand) des Kraftmessers ist immer genauso groß wie das Drehmoment der Last.</p></li>
+          <li><p><span class="tag do">Verändern</span>Stelle „Kraftmesser zieht: nach oben“ ein. Jetzt sind Last und Kraftmesser auf derselben Seite. Miss die Kraft bei 40 cm. Gilt die Regel auch hier?</p>
+            <textarea id="t2-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Ja. Bei 40 cm zeigt der Kraftmesser wieder 0,5 N. Es kommt nur auf die Kraft und den Abstand zum Drehpunkt an. So einen Hebel nennt man einseitigen Hebel, zum Beispiel Schubkarre oder Nussknacker.</p></li>
+          <li><p><span class="tag do">Erklären</span>Warum sitzt der Griff einer Tür möglichst weit weg von den Scharnieren? Warum hat ein Schraubenschlüssel einen langen Griff?</p>
+            <textarea id="t2-5" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Die Scharniere sind die Drehachse. Je weiter weg man drückt oder zieht, desto weniger Kraft braucht man für dieselbe Drehwirkung. Mit einem langen Schraubenschlüssel lässt sich eine feste Schraube leichter lösen.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Stelle den Kraftmesser auf 40 cm und ziehe schräg (Regler „Zugrichtung“). Miss die Kraft für verschiedene Winkel. Was fällt dir auf?</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Winkel zur Senkrechten</th><td>0°</td><td>30°</td><td>60°</td></tr>
+              <tr><th>Kraft F in N</th><td><input type="text" id="t2-w1" aria-label="Kraft bei 0 Grad"></td><td><input type="text" id="t2-w2" aria-label="Kraft bei 30 Grad"></td><td><input type="text" id="t2-w3" aria-label="Kraft bei 60 Grad"></td></tr>
+            </table></div>
+            <p class="sol">0,50 N / 0,58 N / 1,00 N. Schräg ziehen braucht mehr Kraft. Am wenigsten Kraft braucht man, wenn man senkrecht zur Wippe zieht.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="spielplatz" hidden>
+        <h2><span>Zusatzauftrag · Station 3</span><span>Spielplatz</span></h2>
+        <p class="lead">Eine Wippe vom Spielplatz: Das Brett ist 4,4 m lang und wiegt 25 kg. Links und rechts sitzt je eine Person. Stelle die Masse am Regler ein und ziehe die Personen auf dem Brett hin und her. Rechne mit 10 N pro kg.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Messen</span>Links sitzt ein Kind mit 40 kg, 1,5 m vom Drehpunkt entfernt. Rechts sitzt ein Kind mit 30 kg. Wo muss es sitzen? Rechne zuerst, probiere dann aus.</p>
+            <input type="text" id="t3-1" placeholder="Rechnung und Ergebnis">
+            <p class="sol">Links: 400 N · 1,5 m = 600 N·m. Rechts: 300 N · a = 600 N·m, also a = 2,0 m.</p></li>
+          <li><p><span class="tag do">Messen</span>Ein Kind (20 kg) sitzt links ganz außen bei 2,0 m. Rechts sitzt ein Erwachsener (80 kg). Wo muss der Erwachsene sitzen?</p>
+            <input type="text" id="t3-2" placeholder="Rechnung und Ergebnis">
+            <p class="sol">Links: 200 N · 2,0 m = 400 N·m. Rechts: 800 N · a = 400 N·m, also a = 0,5 m. Der Erwachsene ist viermal so schwer und muss deshalb viermal so nah am Drehpunkt sitzen.</p></li>
+          <li><p><span class="tag do">Beobachten</span>Stelle beide Massen auf 0 kg (leere Wippe) und verschiebe den Drehpunkt um 0,4 m nach rechts. Was passiert? Erkläre.</p>
+            <textarea id="t3-3" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Die leere Wippe kippt zur längeren, linken Seite. Das Brett selbst hat ein Gewicht. Sein Schwerpunkt (die Mitte des Bretts) liegt jetzt 0,4 m links vom Drehpunkt. Deshalb hat das Brett selbst eine Drehwirkung: 250 N · 0,4 m = 100 N·m.</p></li>
+          <li><p><span class="tag plus">Knobeln</span>Der Drehpunkt bleibt um 0,4 m verschoben. Das Kind (20 kg) sitzt links ganz außen bei 2,5 m. Wo muss der Erwachsene (80 kg) rechts sitzen?</p>
+            <input type="text" id="t3-4" placeholder="Rechnung und Ergebnis">
+            <p class="sol">Links: 200 N · 2,5 m + 250 N · 0,4 m = 600 N·m. Rechts: 800 N · a = 600 N·m, also a = 0,75 m.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="uebung" hidden>
+        <h2><span>Arbeitsauftrag · Station 4</span><span>Übung</span></h2>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Üben</span>Löse mindestens 10 Aufgaben auf Stufe 1. Überlege zuerst, dann tippe. Trage dein Ergebnis ein.</p>
+            <input type="text" id="t4-1" placeholder="z. B. 8 von 10 richtig"></li>
+          <li><p><span class="tag do">Erklären</span>Wähle eine Aufgabe aus und erkläre deinem Partner, wie du die Antwort gefunden hast. Schreibe die Schritte auf.</p>
+            <textarea id="t4-2" rows="3" placeholder="1. … 2. … 3. …"></textarea>
+            <p class="sol">1. Für jeden Stapel Kraft mal Abstand ausrechnen (ein Wägestück: 0,5 N). 2. Auf jeder Seite alles zusammenzählen. 3. Vergleichen: Die Seite mit der größeren Drehwirkung geht nach unten. Sind beide gleich, bleibt die Wippe im Gleichgewicht.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2?</p>
+            <input type="text" id="t4-3" placeholder="Beste Serie"></li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <!-- Station 1 -->
+      <div class="card mode-panel" data-mode="gleichgewicht">
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <span class="ctl-head">Beim Tippen auf eine Markierung</span>
+          <div class="seg" role="radiogroup" aria-label="Beim Tippen">
+            <input type="radio" name="w-tap" id="w-tap-add" value="add" checked><label for="w-tap-add">Stück anhängen</label>
+            <input type="radio" name="w-tap" id="w-tap-del" value="del"><label for="w-tap-del">Stück abnehmen</label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="w-hold" type="button">Wippe festhalten</button>
+          <button class="btn" id="w-clear" type="button">Alle abnehmen</button>
+        </div>
+        <label class="check"><input type="checkbox" id="w-bars">Drehwirkung anzeigen</label>
+        <dl class="readouts">
+          <dt>Wägestücke links</dt><dd id="ro-w-l"></dd>
+          <dt>Wägestücke rechts</dt><dd id="ro-w-r"></dd>
+          <dt>Neigung</dt><dd id="ro-w-th"></dd>
+        </dl>
+        <p class="hint">Ein Wägestück hat die Masse 50 g und die Gewichtskraft 0,5 N. An eine Stelle passen bis zu 8 Stück. Ziehst du einen Stapel über das Ende der Wippe hinaus, wird er abgenommen.</p>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">Drehmoment M = F · a<br>a: Hebelarm (Abstand der Wirkungslinie vom Drehpunkt)<br>Gleichgewicht: M<sub>links</sub> = M<sub>rechts</sub><br>F₁ · a₁ = F₂ · a₂ (Hebelgesetz)</div></details>
+      </div>
+
+      <!-- Station 2 -->
+      <div class="card mode-panel" data-mode="kraftmesser" hidden>
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <span class="ctl-head">Last</span>
+          <div class="seg" role="radiogroup" aria-label="Last">
+            <input type="radio" name="k-n" id="k-n-1" value="1"><label for="k-n-1">1 Stück</label>
+            <input type="radio" name="k-n" id="k-n-2" value="2" checked><label for="k-n-2">2 Stück</label>
+            <input type="radio" name="k-n" id="k-n-4" value="4"><label for="k-n-4">4 Stück</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="k-al">Abstand der Last</label><output id="o-k-al"></output></div>
+          <input type="range" id="k-al" min="5" max="50" step="5" value="20">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="k-ak">Abstand des Kraftmessers</label><output id="o-k-ak"></output></div>
+          <input type="range" id="k-ak" min="5" max="50" step="5" value="40">
+        </div>
+        <div class="ctl">
+          <span class="ctl-head">Kraftmesser zieht</span>
+          <div class="seg" role="radiogroup" aria-label="Kraftmesser zieht">
+            <input type="radio" name="k-dir" id="k-dir-down" value="down" checked><label for="k-dir-down">nach unten</label>
+            <input type="radio" name="k-dir" id="k-dir-up" value="up"><label for="k-dir-up">nach oben</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="k-b">Zugrichtung (Winkel zur Senkrechten)</label><output id="o-k-b"></output></div>
+          <input type="range" id="k-b" min="0" max="60" step="5" value="0">
+        </div>
+        <dl class="readouts">
+          <dt>Gewichtskraft der Last</dt><dd id="ro-k-fl"></dd>
+          <dt>Kraftmesser zeigt</dt><dd id="ro-k-f"></dd>
+        </dl>
+        <p class="hint">„Nach unten“: Der Kraftmesser zieht auf der anderen Seite. „Nach oben“: Er zieht auf derselben Seite wie die Last. Der Kraftmesser misst bis 5 N.</p>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M<sub>Last</sub> = F<sub>L</sub> · a<sub>L</sub><br>Schräger Zug unter dem Winkel β:<br>wirksamer Hebelarm a · cos β<br>F = F<sub>L</sub> · a<sub>L</sub> / (a · cos β)</div></details>
+      </div>
+
+      <!-- Station 3 -->
+      <div class="card mode-panel" data-mode="spielplatz" hidden>
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-ml">Masse links</label><output id="o-p-ml"></output></div>
+          <input type="range" id="p-ml" min="0" max="90" step="5" value="40">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-al">Abstand links</label><output id="o-p-al"></output></div>
+          <input type="range" id="p-al" min="0.2" max="2.5" step="0.05" value="1.5">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-mr">Masse rechts</label><output id="o-p-mr"></output></div>
+          <input type="range" id="p-mr" min="0" max="90" step="5" value="30">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-ar">Abstand rechts</label><output id="o-p-ar"></output></div>
+          <input type="range" id="p-ar" min="0.2" max="2.5" step="0.05" value="1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-d">Drehpunkt nach rechts verschieben</label><output id="o-p-d"></output></div>
+          <input type="range" id="p-d" min="0" max="0.6" step="0.1" value="0">
+        </div>
+        <div class="btn-row"><button class="btn" id="p-hold" type="button">Wippe festhalten</button></div>
+        <label class="check"><input type="checkbox" id="p-bars">Drehwirkung anzeigen</label>
+        <dl class="readouts">
+          <dt>Neigung</dt><dd id="ro-p-th"></dd>
+        </dl>
+        <p class="hint">Der Abstand wird von der Mitte der Person bis zum Drehpunkt gemessen. Rechne mit 10 N pro kg.</p>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M = m · g · a, g ≈ 10 N/kg<br>Brett (Schwerpunkt um d neben der Achse):<br>M<sub>Brett</sub> = m<sub>B</sub> · g · d</div></details>
+      </div>
+
+      <!-- Übung -->
+      <div class="card" id="quiz-panel" hidden>
+        <div class="ctl">
+          <span class="ctl-head">Schwierigkeit</span>
+          <div class="seg" role="radiogroup" aria-label="Schwierigkeit">
+            <input type="radio" name="q-level" id="q-level-1" value="1" checked><label for="q-level-1">Stufe 1</label>
+            <input type="radio" name="q-level" id="q-level-2" value="2"><label for="q-level-2">Stufe 2</label>
+          </div>
+          <span class="hint" id="q-level-hint"></span>
+        </div>
+        <h2>Aufgabe <span id="q-num"></span></h2>
+        <p class="quiz-task" id="q-task"></p>
+        <div class="answers three" id="q-answers">
+          <button data-ans="-1" type="button"><span class="sym">↶</span><small>kippt nach links</small></button>
+          <button data-ans="0" type="button"><span class="sym">=</span><small>Gleichgewicht</small></button>
+          <button data-ans="1" type="button"><span class="sym">↷</span><small>kippt nach rechts</small></button>
+        </div>
+        <p class="feedback" id="q-feedback" aria-live="polite"></p>
+        <div class="btn-row"><button class="btn primary" id="q-next" type="button">Nächste Aufgabe</button></div>
+        <dl class="readouts"><dt>Richtig</dt><dd id="ro-q-score">0 / 0</dd><dt>Serie</dt><dd id="ro-q-streak">0</dd></dl>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card task-foot">
+    <div class="sol-gate">
+      <button class="btn" id="sol-toggle" type="button">Lösungen einblenden (für Lehrkräfte)</button>
+      <span class="sol-code" id="sol-code" hidden>
+        <label for="sol-input">Code</label>
+        <input type="password" id="sol-input" autocomplete="off" autocapitalize="characters" spellcheck="false" size="12">
+        <button class="btn primary" id="sol-ok" type="button">Öffnen</button>
+      </span>
+      <span class="hint" id="sol-msg" aria-live="polite"></span>
+    </div>
+    <span class="hint">Antworten werden nur in diesem Browser gespeichert.</span>
+    <button class="btn" id="clear-answers" type="button">Alle Antworten löschen</button>
+  </div>
+  <div class="explain-head">
+    <h2>Das Wichtigste in Kürze</h2>
+    <p>Zum Nachlesen und Wiederholen, wenn du mit den Aufgaben fertig bist.</p>
+  </div>
+  <div class="explain">
+    <div class="card">
+      <h3>Drehwirkung und Drehmoment</h3>
+      <p>Eine Kraft dreht eine Wippe umso stärker, je <b>größer die Kraft</b> ist und je <b>weiter weg vom Drehpunkt</b> sie angreift. Der Abstand zum Drehpunkt heißt Hebelarm. Das Produkt Kraft mal Hebelarm heißt <b>Drehmoment</b> (Einheit N·m oder N·cm).</p>
+    </div>
+    <div class="card">
+      <h3>Das Hebelgesetz</h3>
+      <p>Eine Wippe ist im Gleichgewicht, wenn das Drehmoment links genauso groß ist wie rechts: <b>F₁ · a₁ = F₂ · a₂</b>. Hängen auf einer Seite mehrere Lasten, werden ihre Drehmomente zusammengezählt. Die Seite mit dem größeren Drehmoment geht nach unten.</p>
+    </div>
+    <div class="card">
+      <h3>Kraft sparen mit dem Hebel</h3>
+      <p>Doppelter Hebelarm, halbe Kraft. Mit einem langen Hebel kann man mit wenig Kraft viel bewegen. Dafür muss man das lange Ende aber auch ein längeres Stück bewegen. Wer schräg zieht, braucht mehr Kraft als beim Ziehen senkrecht zum Hebel.</p>
+    </div>
+    <div class="card">
+      <h3>Hebel im Alltag</h3>
+      <p>Wippe und Balkenwaage, Türgriff, Schraubenschlüssel, Brechstange, Schere, Zange, Flaschenöffner, Nussknacker und Schubkarre. Auch unser Unterarm ist ein Hebel: Der Bizeps zieht nah am Ellenbogen und braucht deshalb viel Kraft.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* Wippe-Labor. Alles Gezeigte wird gerechnet (g = 10 N/kg, ein Wägestück 50 g = 0,5 N):
+   Station 1 und Übung: starrer Balken, drehbar in der Mitte. Bewegungsgleichung I · θ'' = Σ m·g·x·cos θ − k·sin θ − c·θ'
+     (Wägestücke hängen senkrecht, Hebelarm x·cos θ; der Schwerpunkt des Balkens liegt knapp unter der Achse: k·sin θ),
+     I = I_Balken + Σ m·x², halbimplizites Euler-Verfahren mit Unterschritten, Anschläge bei ±θmax (Stoßzahl 0,25).
+   Station 2: Der Kraftmesser hält den Balken waagerecht (statisches Gleichgewicht):
+     F · a · cos β = F_Last · a_Last (β: Winkel der Zugrichtung zur Senkrechten).
+   Station 3: Spielplatzwippe (Brett 4,4 m, 25 kg, Brettmitte um d neben der Achse), gleiche Bewegungsgleichung mit
+     Drehmoment g · (Σ m·x − m_B·d) · cos θ, I = m_B·(L²/12 + d²) + Σ m·x², Anschlag, wenn ein Brettende den Boden berührt. */
+const TAU = Math.PI * 2, PI = Math.PI, GR = 10;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, d) => x.toFixed(d).replace(".", ",");
+const deg = (th) => Math.abs(th) * 180 / PI < 0.5 ? "waagerecht" : fmt(Math.abs(th) * 180 / PI, 0) + "° " + (th > 0 ? "rechts unten" : "links unten");
+
+/* ---------- Farben aus den CSS-Tokens ---------- */
+let C = {};
+function refreshColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n) => cs.getPropertyValue(n).trim();
+  C = {
+    stage: g("--stage"), surface: g("--surface"), ink: g("--ink"), muted: g("--muted"), line: g("--line"), bg: g("--bg"),
+    grid: g("--grid"), gridStrong: g("--grid-strong"), accent: g("--accent"),
+    v: g("--c-v"), B: g("--c-b"), F: g("--c-f"), E: g("--c-e"), h1: g("--h1"), h2: g("--h2"),
+    metal: g("--metal"), skin: g("--skin"), skinEdge: g("--skin-edge"), good: g("--good"), bad: g("--bad"),
+    mono: g("--font-mono"), body: g("--font-body"), display: g("--font-display"),
+  };
+}
+refreshColors();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshColors); } catch (e) {}
+new MutationObserver(refreshColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshColors);
+
+/* ---------- Canvas-Helfer ---------- */
+function fit(cv) {
+  const r = cv.getBoundingClientRect();
+  const d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function withAlpha(col, a) {
+  if (col && col[0] === "#" && col.length === 7) {
+    const n = parseInt(col.slice(1), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  return col;
+}
+function arrow(ctx, x1, y1, x2, y2, col, w = 3, head = 11) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 2) return;
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  head = Math.min(head, len * 0.6);
+  ctx.save();
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * head * 0.7, y2 - Math.sin(a) * head * 0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(a - 0.42) * head, y2 - Math.sin(a - 0.42) * head);
+  ctx.lineTo(x2 - Math.cos(a + 0.42) * head, y2 - Math.sin(a + 0.42) * head);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function text(ctx, s, x, y, col, size = 13, align = "left", weight = 500, font) {
+  ctx.save();
+  ctx.fillStyle = col; ctx.font = `${weight} ${size}px ${font || C.body}`; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+function wire(ctx, pts, col, w = 2) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke(); ctx.restore();
+}
+/* Punkt im Balkensystem (x längs, y quer nach unten, in m) → Bildpunkt */
+const toScreen = (V, x, y) => [V.px + V.s * (x * Math.cos(V.th) - y * Math.sin(V.th)), V.py + V.s * (x * Math.sin(V.th) + y * Math.cos(V.th))];
+/* Bildpunkt → Balkensystem */
+function toLocal(V, X, Y) {
+  const dx = (X - V.px) / V.s, dy = (Y - V.py) / V.s, c = Math.cos(V.th), s = Math.sin(V.th);
+  return [dx * c + dy * s, -dx * s + dy * c];
+}
+/* Drehbewegung eines starren Balkens; tq(θ) liefert das Drehmoment ohne Reibung */
+function rotate(st, dt, tq, I, c, lo, hi) {
+  if (st.hold) { st.th += (0 - st.th) * (1 - Math.exp(-dt / 0.06)); st.om = 0; return; }
+  const n = 6, h = dt / n;
+  for (let k = 0; k < n; k++) {
+    st.om += (tq(st.th) - c * st.om) / I * h;
+    st.th += st.om * h;
+    if (st.th > hi) { st.th = hi; if (st.om > 0) st.om = -st.om * 0.25; }
+    if (st.th < lo) { st.th = lo; if (st.om < 0) st.om = -st.om * 0.25; }
+  }
+}
+/* Balken der Drehwirkung oben im Bild */
+function torqueBars(ctx, w, ML, MR, unit, dec) {
+  const cx = w / 2, y = 42, hw = Math.min(210, w * 0.34), mx = Math.max(ML, MR, 1e-9) * 1.15;
+  text(ctx, "Drehwirkung (Kraft · Abstand)", cx, 16, C.muted, 12, "center", 500);
+  rrect(ctx, cx - hw, y - 8, 2 * hw, 16, 8); ctx.fillStyle = C.grid; ctx.fill();
+  if (ML > 0) { rrect(ctx, cx - hw * ML / mx, y - 8, hw * ML / mx, 16, [8, 0, 0, 8]); ctx.fillStyle = C.h1; ctx.fill(); }
+  if (MR > 0) { rrect(ctx, cx, y - 8, hw * MR / mx, 16, [0, 8, 8, 0]); ctx.fillStyle = C.h2; ctx.fill(); }
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, y - 12); ctx.lineTo(cx, y + 12); ctx.stroke(); ctx.restore();
+  text(ctx, fmt(ML, dec) + " " + unit, cx - hw - 8, y, C.h1, 13, "right", 600, C.mono);
+  text(ctx, fmt(MR, dec) + " " + unit, cx + hw + 8, y, C.h2, 13, "left", 600, C.mono);
+  const eq = Math.abs(ML - MR) < 1e-6 * Math.max(1, ML);
+  text(ctx, eq ? "gleich groß" : ML > MR ? "links größer" : "rechts größer", cx, y + 22, eq ? C.good : C.ink, 12, "center", 600);
+}
+
+/* ================= Hebel (Station 1, 2 und Übung) ================= */
+const HALF = 0.58, THK = 0.028, TMAX = 0.18, PIECE = 0.05; // halbe Balkenlänge, Dicke (m), Anschlag (rad), Masse eines Stücks (kg)
+const STOPX = 0.565;
+function leverView(w, h, th, low) {
+  const s = Math.min(w / 1.36, (h - 70) / 0.5);
+  return { px: w / 2, py: 70 + (h - 70) * (low ? 0.45 : 0.3), s, th };
+}
+/* stacks: [{x (m, links negativ), n}] */
+function drawLever(ctx, V, stacks, opts = {}) {
+  const s = V.s, floorY = V.py + 0.36 * s;
+  ctx.save();
+  // Boden und Ständer
+  ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(V.px - 0.68 * s, floorY); ctx.lineTo(V.px + 0.68 * s, floorY); ctx.stroke();
+  ctx.fillStyle = withAlpha(C.metal, 0.55); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(V.px - 0.018 * s, V.py); ctx.lineTo(V.px + 0.018 * s, V.py); ctx.lineTo(V.px + 0.07 * s, floorY); ctx.lineTo(V.px - 0.07 * s, floorY); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Anschläge an den Enden
+  const stopTop = V.py + s * (STOPX * Math.sin(TMAX) + THK / 2 * Math.cos(TMAX));
+  for (const sg of [-1, 1]) {
+    const x = V.px + sg * STOPX * Math.cos(TMAX) * s;
+    ctx.fillStyle = withAlpha(C.metal, 0.45); ctx.fillRect(x - 0.006 * s, stopTop + 0.012 * s, 0.012 * s, floorY - stopTop - 0.012 * s);
+    rrect(ctx, x - 0.016 * s, stopTop, 0.032 * s, 0.012 * s, 3); ctx.fillStyle = C.muted; ctx.fill();
+  }
+  // Balken
+  ctx.save(); ctx.translate(V.px, V.py); ctx.rotate(V.th);
+  rrect(ctx, -HALF * s, -THK / 2 * s, 2 * HALF * s, THK * s, 4);
+  ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.4; ctx.stroke();
+  for (let i = -10; i <= 10; i++) {
+    if (!i) continue;
+    ctx.beginPath(); ctx.arc(i * 0.05 * s, 0, Math.max(1.8, 0.0045 * s), 0, TAU);
+    ctx.fillStyle = i % 2 === 0 ? C.ink : C.muted; ctx.fill();
+  }
+  ctx.restore();
+  // Beschriftung (alle 10 cm) über dem Balken
+  if (opts.labels !== false) {
+    const fs = clamp(s * 0.018, 9.5, 12);
+    for (let i = -10; i <= 10; i += 2) {
+      if (!i) continue;
+      const p = toScreen(V, i * 0.05, -THK / 2 - 0.022);
+      text(ctx, String(Math.abs(i) * 5), p[0], p[1], C.muted, fs, "center", 500, C.mono);
+    }
+    const p = toScreen(V, HALF + 0.035, 0);
+    text(ctx, "cm", p[0], p[1], C.muted, fs, "center", 500, C.mono);
+  }
+  // Wägestücke
+  for (const st of stacks) if (st.n > 0) drawStack(ctx, V, st.x, st.n, opts.ghost === st ? 0.35 : 1);
+  // Achse
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(4, 0.011 * s), 0, TAU); ctx.fill();
+  ctx.fillStyle = C.surface; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(1.5, 0.004 * s), 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function stackGeom(V, x, n) {
+  const hk = toScreen(V, x, THK / 2), s = V.s;
+  const pw = 0.03 * s, ph = 0.02 * s, top = hk[1] + 0.03 * s;
+  return { hk, pw, ph, top, bottom: top + n * (ph + 1) };
+}
+function drawStack(ctx, V, x, n, alpha = 1, at) {
+  const g = stackGeom(V, x, n);
+  const X = at ? at[0] : g.hk[0], hk = at ? [at[0], at[1] - 0.03 * V.s] : g.hk, top = at ? at[1] : g.top;
+  ctx.save(); ctx.globalAlpha = alpha;
+  wire(ctx, [hk, [X, top]], C.ink, 1.3);
+  for (let k = 0; k < n; k++) {
+    const y = top + k * (g.ph + 1);
+    rrect(ctx, X - g.pw / 2, y, g.pw, g.ph, 2.5);
+    ctx.fillStyle = C.metal; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ================= Station 1: Wippe im Gleichgewicht ================= */
+const S1 = { w: new Array(21).fill(0), th: 0, om: 0, hold: false, bars: false, tap: "add" };
+const xOf = (i) => (i - 10) * 0.05;
+function sums(arr) { // Drehwirkung in N·cm links/rechts, Anzahl Stücke
+  let ML = 0, MR = 0, nl = 0, nr = 0;
+  arr.forEach((n, i) => { const x = xOf(i), M = n * PIECE * GR * Math.abs(x) * 100; if (x < 0) { ML += M; nl += n; } else if (x > 0) { MR += M; nr += n; } });
+  return { ML, MR, nl, nr };
+}
+function leverStep(st, arr, dt) {
+  let I = 0.03, m1 = 0;
+  arr.forEach((n, i) => { const x = xOf(i); I += n * PIECE * x * x; m1 += n * PIECE * x; });
+  rotate(st, dt, (th) => GR * m1 * Math.cos(th) - 0.08 * Math.sin(th), I, 0.07, -TMAX, TMAX);
+}
+let view1 = null, drag1 = null;
+function draw1(ctx, w, h, dt) {
+  leverStep(S1, S1.w, dt);
+  const V = view1 = leverView(w, h, S1.th);
+  const stacks = S1.w.map((n, i) => ({ x: xOf(i), n, i }));
+  const ghost = drag1 && drag1.moved ? stacks[drag1.i] : null;
+  drawLever(ctx, V, stacks, { ghost });
+  if (ghost) {
+    const tgt = drag1.target;
+    if (tgt !== null) { const p = toScreen(V, xOf(tgt), THK / 2); ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, TAU); ctx.stroke(); ctx.restore(); }
+    drawStack(ctx, V, xOf(drag1.i), S1.w[drag1.i], tgt === null ? 0.4 : 0.9, [drag1.X, drag1.Y]);
+    if (tgt === null) text(ctx, "abnehmen", drag1.X, drag1.Y - 0.05 * V.s, C.bad, 12, "center", 600);
+  }
+  if (S1.bars) { const m = sums(S1.w); torqueBars(ctx, w, m.ML, m.MR, "N·cm", 0); }
+  else text(ctx, S1.tap === "add" ? "Tippen: Wägestück anhängen · Stapel ziehen: verschieben" : "Tippen: Wägestück abnehmen", 14, 22, C.muted, 13, "left", 500);
+  if (S1.hold) text(ctx, "Wippe wird festgehalten", V.px, V.py + 0.4 * V.s, C.accent, 13, "center", 600);
+}
+function snapIndex(V, X, Y, wide) {
+  const [lx, ly] = toLocal(V, X, Y);
+  if (ly < -0.09 || ly > (wide ? 0.4 : 0.3)) return null;
+  const i = Math.round(lx / 0.05) + 10;
+  if (i < 0 || i > 20 || i === 10 || Math.abs(lx) > HALF + 0.01) return null;
+  return i;
+}
+function stackAt(V, X, Y) {
+  for (let i = 0; i <= 20; i++) {
+    const n = S1.w[i]; if (!n) continue;
+    const g = stackGeom(V, xOf(i), n);
+    if (Math.abs(X - g.hk[0]) < Math.max(14, g.pw * 0.8) && Y > g.hk[1] - 4 && Y < g.bottom + 6) return i;
+  }
+  return null;
+}
+
+/* ================= Station 2: Kraftmesser ================= */
+const S2 = { n: 2, aL: 20, aK: 40, dir: "down", b: 0 };
+const force2 = () => S2.n * PIECE * GR * S2.aL / (S2.aK * Math.cos(S2.b * PI / 180));
+let view2 = null, drag2 = null;
+function draw2(ctx, w, h) {
+  const V = view2 = leverView(w, h, 0, S2.dir === "up");
+  const s = V.s, F = force2(), over = F > 5.0001;
+  drawLever(ctx, V, [{ x: -S2.aL / 100, n: S2.n }]);
+  // Kraftmesser: Haken am Balken, Zugstange (zieht sich mit der Kraft heraus), Gehäuse, Griff
+  const side = S2.dir === "down" ? 1 : -1, xk = side * S2.aK / 100;
+  const A = toScreen(V, xk, side > 0 ? THK / 2 : -THK / 2);
+  const b = S2.b * PI / 180, out = side; // nach außen kippen
+  const u = side > 0 ? [Math.sin(b) * out, Math.cos(b)] : [Math.sin(b) * out, -Math.cos(b)];
+  const ext = (0.012 + 0.07 * Math.min(F, 5.3) / 5) * s, hook = 0.025 * s, hl = 0.17 * s, hw = 0.032 * s;
+  const P = (d, q = 0) => [A[0] + u[0] * d - u[1] * q, A[1] + u[1] * d + u[0] * q];
+  // senkrechte Hilfslinie und Winkel
+  if (S2.b > 0) {
+    ctx.save(); ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    const L = 0.2 * s, vy = side > 0 ? 1 : -1;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(A[0], A[1] + vy * L); ctx.stroke(); ctx.setLineDash([]);
+    const a0 = Math.atan2(vy, 0), a1 = Math.atan2(u[1], u[0]);
+    ctx.beginPath(); ctx.arc(A[0], A[1], 0.09 * s, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke(); ctx.restore();
+    const am = (a0 + a1) / 2;
+    text(ctx, S2.b + "°", A[0] + Math.cos(am) * 0.12 * s, A[1] + Math.sin(am) * 0.12 * s, C.muted, 12, "center", 600, C.mono);
+  }
+  wire(ctx, [A, P(hook)], C.ink, 2);
+  // Zugstange mit Skala
+  ctx.save();
+  ctx.translate(...P(hook)); ctx.rotate(Math.atan2(u[1], u[0]) - PI / 2);
+  ctx.fillStyle = C.surface; ctx.strokeStyle = C.F; ctx.lineWidth = 1.2;
+  ctx.fillRect(-hw * 0.28, 0, hw * 0.56, ext + 4); ctx.strokeRect(-hw * 0.28, 0, hw * 0.56, ext + 4);
+  for (let k = 1; k <= 5; k++) { const y = ext - k * 0.014 * s; if (y > 1) { ctx.beginPath(); ctx.moveTo(-hw * 0.28, y); ctx.lineTo(hw * 0.05, y); ctx.stroke(); } }
+  // Gehäuse
+  rrect(ctx, -hw / 2, ext, hw, hl, 5); ctx.fillStyle = withAlpha(C.F, 0.16); ctx.fill(); ctx.strokeStyle = C.F; ctx.lineWidth = 1.6; ctx.stroke();
+  // Feder im Gehäuse
+  ctx.strokeStyle = withAlpha(C.F, 0.8); ctx.lineWidth = 1.2; ctx.beginPath();
+  const sl = hl * (0.3 + 0.6 * Math.min(F, 5.3) / 5.3);
+  for (let k = 0; k <= 14; k++) ctx.lineTo((k % 2 ? 1 : -1) * hw * 0.3, ext + 4 + (k / 14) * sl);
+  ctx.stroke();
+  // Griff
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, ext + hl + 0.02 * s, 0.014 * s, 0, TAU); ctx.stroke();
+  ctx.restore();
+  // Anzeige
+  const lab = P(hook + ext + hl * 0.5);
+  const lx = clamp(lab[0] + side * 0.11 * s, 50, w - 50), ly = clamp(lab[1], 30, h - 30);
+  rrect(ctx, lx - 46, ly - 15, 92, 30, 8); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = over ? C.bad : C.F; ctx.lineWidth = 1.5; ctx.stroke();
+  text(ctx, over ? "> 5 N" : fmt(F, 2) + " N", lx, ly + 1, over ? C.bad : C.F, 15, "center", 600, C.mono);
+  if (over) text(ctx, "Messbereich überschritten", lx, ly + 26, C.bad, 12, "center", 600);
+  // Hinweis Hand
+  const hand = P(hook + ext + hl + 0.05 * s);
+  text(ctx, "Hand", clamp(hand[0], 24, w - 24), clamp(hand[1], 64, h - 10), C.muted, 12, "center", 500);
+  text(ctx, "Kraftmesser ziehen ↔", 14, 22, C.muted, 13, "left", 500);
+  view2.A = A;
+}
+
+/* ================= Station 3: Spielplatz ================= */
+const BL = 4.4, BM = 25, PH = 0.55; // Brettlänge (m), Brettmasse (kg), Höhe der Achse (m)
+const S3 = { ml: 40, al: 1.5, mr: 30, ar: 1.0, d: 0, th: 0, om: 0, hold: false, bars: false };
+const limL = () => BL / 2 + S3.d - 0.1, limR = () => BL / 2 - S3.d - 0.1;
+function moments3() { return { ML: GR * (S3.ml * S3.al + BM * S3.d), MR: GR * S3.mr * S3.ar }; }
+function step3(dt) {
+  const I = BM * (BL * BL / 12 + S3.d * S3.d) + S3.ml * S3.al * S3.al + S3.mr * S3.ar * S3.ar;
+  const m1 = S3.mr * S3.ar - S3.ml * S3.al - BM * S3.d;
+  const hi = Math.asin(PH / (BL / 2 - S3.d)), lo = -Math.asin(PH / (BL / 2 + S3.d));
+  rotate(S3, dt, (th) => GR * m1 * Math.cos(th) - 80 * Math.sin(th), I, 150, lo, hi);
+}
+let view3 = null, drag3 = null;
+function person(ctx, V, x, m, col, label) {
+  if (m <= 0) return null;
+  const f = Math.cbrt(m / 40), s = V.s;
+  const seat = toScreen(V, x, -0.045);
+  const tw = 0.3 * f * s, th = 0.48 * f * s, hr = 0.12 * f * s;
+  ctx.save();
+  rrect(ctx, seat[0] - tw / 2, seat[1] - th, tw, th, 10); ctx.fillStyle = col; ctx.fill();
+  ctx.beginPath(); ctx.arc(seat[0], seat[1] - th - hr * 0.9, hr, 0, TAU); ctx.fillStyle = C.skin; ctx.fill(); ctx.strokeStyle = C.skinEdge; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+  text(ctx, label, seat[0], seat[1] - th - 2 * hr - 14, C.ink, 13, "center", 600, C.mono);
+  return { x: seat[0], top: seat[1] - th - 2 * hr - 24, bottom: seat[1] + 0.06 * s, hw: Math.max(tw * 0.8, 22) };
+}
+function draw3(ctx, w, h, dt) {
+  step3(dt);
+  const top = S3.bars ? 90 : 46, gy = h - 28;
+  const s = Math.min((w - 20) / (BL + 0.6), (gy - top) / (PH + 1.0 + 1.25));
+  const V = view3 = { px: w / 2 + S3.d * s * 0.5, py: gy - PH * s, s, th: S3.th };
+  // Boden
+  ctx.save(); ctx.fillStyle = withAlpha(C.B, 0.14); ctx.fillRect(0, gy, w, h - gy);
+  ctx.strokeStyle = withAlpha(C.B, 0.6); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); ctx.restore();
+  // Gestell
+  ctx.save(); ctx.fillStyle = C.metal; ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(V.px, V.py); ctx.lineTo(V.px + 0.32 * s, gy); ctx.lineTo(V.px - 0.32 * s, gy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // Brett
+  const c0 = -S3.d;
+  ctx.save(); ctx.translate(V.px, V.py); ctx.rotate(V.th);
+  rrect(ctx, (c0 - BL / 2) * s, -0.045 * s, BL * s, 0.07 * s, 5);
+  ctx.fillStyle = withAlpha(C.E, 0.5); ctx.fill(); ctx.strokeStyle = C.E; ctx.lineWidth = 1.6; ctx.stroke();
+  for (const sg of [-1, 1]) { // Haltegriffe
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 3; ctx.beginPath();
+    const gx = (c0 + sg * (BL / 2 - 0.45)) * s; ctx.moveTo(gx, -0.045 * s); ctx.lineTo(gx, -0.2 * s); ctx.lineTo(gx - sg * 0.08 * s, -0.2 * s); ctx.stroke();
+  }
+  ctx.restore();
+  // Abstandsmarken alle 0,5 m
+  for (let k = -5; k <= 5; k++) {
+    const x = k * 0.5; if (!k || x < c0 - BL / 2 + 0.05 || x > c0 + BL / 2 - 0.05) continue;
+    const p = toScreen(V, x, 0.05);
+    ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; const q = toScreen(V, x, 0.025); ctx.beginPath(); ctx.moveTo(...q); ctx.lineTo(...p); ctx.stroke(); ctx.restore();
+    if (k % 2 === 0) text(ctx, fmt(Math.abs(x), 0) + " m", p[0], p[1] + 9, C.muted, 11, "center", 500, C.mono);
+  }
+  // Schwerpunkt des Bretts
+  if (S3.d > 0) {
+    const p = toScreen(V, c0, -0.01);
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p[0] - 6, p[1]); ctx.lineTo(p[0] + 6, p[1]); ctx.moveTo(p[0], p[1] - 6); ctx.lineTo(p[0], p[1] + 6); ctx.stroke(); ctx.restore();
+    arrow(ctx, p[0], p[1] + 8, p[0], p[1] + 8 + 0.35 * s, C.v, 2.5, 9);
+    text(ctx, "Brett 25 kg", p[0], p[1] + 0.35 * s + 20, C.v, 12, "center", 600);
+  }
+  // Achse
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(4, 0.04 * s), 0, TAU); ctx.fill();
+  const pl = person(ctx, V, -S3.al, S3.ml, C.h1, S3.ml + " kg");
+  const pr = person(ctx, V, S3.ar, S3.mr, C.h2, S3.mr + " kg");
+  view3.pl = pl; view3.pr = pr;
+  if (S3.bars) { const m = moments3(); torqueBars(ctx, w, m.ML, m.MR, "N·m", 0); }
+  else text(ctx, "Personen ziehen ↔", 14, 22, C.muted, 13, "left", 500);
+  if (S3.hold) text(ctx, "Wippe wird festgehalten", V.px, gy + 14, C.accent, 13, "center", 600);
+}
+
+/* ================= Station 4: Übung ================= */
+const Q = { level: 1, s: null, n: 0, ok: 0, total: 0, streak: 0, best: 0, answered: false, st: { th: 0, om: 0, hold: true } };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const Msum = (side) => side.reduce((t, p) => t + p.n * 0.5 * p.a, 0);
+function randSide(k) {
+  const used = new Set(), out = [];
+  while (out.length < k) { const a = rnd(1, 10) * 5; if (used.has(a)) continue; used.add(a); out.push({ a, n: rnd(1, 4) }); }
+  return out;
+}
+function qNew() {
+  let s, tries = 0;
+  do {
+    const bal = Math.random() < 0.34;
+    let L, R;
+    if (Q.level === 1) {
+      L = randSide(1);
+      if (bal) { // Gegenstück mit anderer Anzahl suchen
+        const opts = [];
+        for (let n = 1; n <= 6; n++) for (let a = 5; a <= 50; a += 5) if (n !== L[0].n && n * a === L[0].n * L[0].a) opts.push({ a, n });
+        R = opts.length ? [pick(opts)] : randSide(1);
+      } else {
+        R = randSide(1);
+        if (Math.random() < 0.5) { R[0].n = clamp(L[0].n + pick([1, 2]), 1, 6); R[0].a = clamp(L[0].a - pick([5, 10, 15]), 5, 50); } // mehr Stücke, aber weiter innen
+      }
+    } else {
+      L = randSide(pick([1, 2])); R = randSide(L.length === 1 ? 2 : pick([1, 2]));
+      if (bal) {
+        const target = Msum(L);
+        for (let t = 0; t < 400 && Msum(R) !== target; t++) R = randSide(R.length);
+      }
+    }
+    if (Math.random() < 0.5) [L, R] = [R, L];
+    s = { L, R };
+    tries++;
+  } while (Q.s && tries < 10 && JSON.stringify(s) === JSON.stringify(Q.s));
+  const ML = Msum(s.L), MR = Msum(s.R);
+  s.ML = ML; s.MR = MR; s.ans = MR > ML ? 1 : MR < ML ? -1 : 0;
+  s.arr = new Array(21).fill(0);
+  for (const p of s.L) s.arr[10 - p.a / 5] += p.n;
+  for (const p of s.R) s.arr[10 + p.a / 5] += p.n;
+  Q.s = s; Q.n++; Q.answered = false; Q.st = { th: 0, om: 0, hold: true };
+  $("#q-num").textContent = String(Q.n);
+  const desc = (side) => side.map((p) => `${p.n} ${p.n > 1 ? "Wägestücke" : "Wägestück"} bei ${p.a} cm`).join(" und ");
+  $("#q-task").textContent = `Links: ${desc(s.L)}. Rechts: ${desc(s.R)}. Was passiert, wenn man die Wippe loslässt?`;
+  $("#q-feedback").textContent = ""; $("#q-feedback").className = "feedback";
+  $$("#q-answers button").forEach((b) => { b.disabled = false; b.classList.remove("right", "wrong"); });
+}
+function qAnswer(a) {
+  if (Q.answered) return;
+  Q.answered = true; Q.total++; Q.st.hold = false;
+  const s = Q.s, ok = a === s.ans;
+  if (ok) { Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else Q.streak = 0;
+  $$("#q-answers button").forEach((b) => {
+    const v = parseInt(b.dataset.ans, 10); b.disabled = true;
+    if (v === s.ans) b.classList.add("right"); else if (v === a) b.classList.add("wrong");
+  });
+  const calc = (side) => side.map((p) => `${fmt(p.n * 0.5, 1)} N · ${p.a} cm`).join(" + ");
+  const res = s.ans === 0 ? "Beide gleich groß: Die Wippe bleibt im Gleichgewicht." : s.ans > 0 ? "Rechts ist die Drehwirkung größer: Die Wippe kippt nach rechts." : "Links ist die Drehwirkung größer: Die Wippe kippt nach links.";
+  const fb = $("#q-feedback");
+  fb.className = "feedback " + (ok ? "ok" : "no");
+  fb.innerHTML = `<strong>${ok ? "Richtig!" : "Leider falsch."}</strong> Links: ${calc(s.L)} = ${fmt(s.ML, 1)} N·cm. Rechts: ${calc(s.R)} = ${fmt(s.MR, 1)} N·cm. ` + res;
+}
+function qDraw(ctx, w, h, dt) {
+  const s = Q.s; if (!s) return;
+  leverStep(Q.st, s.arr, dt);
+  const V = leverView(w, h, Q.st.th);
+  drawLever(ctx, V, s.arr.map((n, i) => ({ x: xOf(i), n })));
+  ctx.save(); rrect(ctx, 12, 12, 262, 50, 8); ctx.fillStyle = withAlpha(C.surface, 0.92); ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ctx.restore();
+  text(ctx, "Zur Erinnerung", 22, 28, C.muted, 12, "left", 600);
+  text(ctx, "1 Wägestück = 0,5 N · Abstand in cm", 22, 47, C.ink, 12.5, "left", 500);
+  if (!Q.answered) text(ctx, "Wippe wird festgehalten", V.px, V.py + 0.4 * V.s, C.accent, 13, "center", 600);
+}
+
+/* ================= Modus, Bedienung ================= */
+const MODES = ["gleichgewicht", "kraftmesser", "spielplatz", "uebung"];
+let mode = "gleichgewicht";
+const BAR = {
+  gleichgewicht: () => { const m = sums(S1.w); return `Links <b>${m.nl} Stück</b> · Rechts <b>${m.nr} Stück</b> · Neigung <b>${deg(S1.th)}</b>` + (S1.bars ? ` · Drehwirkung <b>${fmt(m.ML, 0)} N·cm</b> zu <b>${fmt(m.MR, 0)} N·cm</b>` : ""); },
+  kraftmesser: () => `Last <b>${fmt(S2.n * 0.5, 1)} N</b> bei <b>${S2.aL} cm</b> · Kraftmesser <b>${force2() > 5.0001 ? "> 5 N" : fmt(force2(), 2) + " N"}</b> bei <b>${S2.aK} cm</b>` + (S2.b ? ` · schräg <b>${S2.b}°</b>` : ""),
+  spielplatz: () => { const m = moments3(); return `Links <b>${S3.ml} kg</b> bei <b>${fmt(S3.al, 2)} m</b> · Rechts <b>${S3.mr} kg</b> bei <b>${fmt(S3.ar, 2)} m</b> · Neigung <b>${deg(S3.th)}</b>` + (S3.bars ? ` · <b>${fmt(m.ML, 0)} N·m</b> zu <b>${fmt(m.MR, 0)} N·m</b>` : ""); },
+  uebung: () => `Richtig <b>${Q.ok} / ${Q.total}</b> · Serie <b>${Q.streak}</b> · Beste Serie <b>${Q.best}</b>`,
+};
+function setMode(m) {
+  mode = m;
+  const quiz = m === "uebung";
+  $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.mode === m)));
+  $$(".mode-panel").forEach((p) => (p.hidden = p.dataset.mode !== m));
+  $("#quiz-panel").hidden = !quiz;
+  if (quiz && !Q.s) qNew();
+  if (history.replaceState) history.replaceState(null, "", "#" + m);
+}
+$$(".tab").forEach((t) => t.addEventListener("click", (e) => { e.preventDefault(); setMode(t.dataset.mode); }));
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (MODES.includes(h) && h !== mode) setMode(h); });
+
+function bindRange(id, obj, key, f, cb) {
+  const el = $("#" + id);
+  const upd = () => { obj[key] = parseFloat(el.value); cb && cb(); $("#o-" + id).textContent = f(obj[key]); };
+  el.addEventListener("input", upd); upd();
+  return (v) => { el.value = v; obj[key] = parseFloat(el.value); $("#o-" + id).textContent = f(obj[key]); };
+}
+function bindRadio(name, obj, key, num, cb) {
+  $$(`input[name="${name}"]`).forEach((r) => {
+    r.addEventListener("change", () => { if (r.checked) { obj[key] = num ? parseFloat(r.value) : r.value; cb && cb(); } });
+    if (r.checked) obj[key] = num ? parseFloat(r.value) : r.value;
+  });
+}
+// Station 1
+bindRadio("w-tap", S1, "tap", false);
+function updHold1() { $("#w-hold").textContent = S1.hold ? "Wippe loslassen" : "Wippe festhalten"; }
+$("#w-hold").addEventListener("click", () => { S1.hold = !S1.hold; updHold1(); });
+$("#w-clear").addEventListener("click", () => { S1.w.fill(0); });
+$("#w-bars").addEventListener("change", (e) => { S1.bars = e.target.checked; });
+// Station 2
+bindRadio("k-n", S2, "n", true);
+const setAK = bindRange("k-ak", S2, "aK", (x) => x + " cm");
+const setAL = bindRange("k-al", S2, "aL", (x) => x + " cm");
+bindRadio("k-dir", S2, "dir", false);
+bindRange("k-b", S2, "b", (x) => x ? x + "°" : "senkrecht");
+// Station 3
+const fixPos = () => { S3.al = clamp(S3.al, 0.2, limL()); S3.ar = clamp(S3.ar, 0.2, limR()); };
+bindRange("p-ml", S3, "ml", (x) => x ? x + " kg" : "leer");
+bindRange("p-mr", S3, "mr", (x) => x ? x + " kg" : "leer");
+const setPAL = bindRange("p-al", S3, "al", (x) => fmt(x, 2) + " m", fixPos);
+const setPAR = bindRange("p-ar", S3, "ar", (x) => fmt(x, 2) + " m", fixPos);
+bindRange("p-d", S3, "d", (x) => fmt(x, 1) + " m", () => { fixPos(); if (setPAL) { setPAL(S3.al); setPAR(S3.ar); } });
+function updHold3() { $("#p-hold").textContent = S3.hold ? "Wippe loslassen" : "Wippe festhalten"; }
+$("#p-hold").addEventListener("click", () => { S3.hold = !S3.hold; updHold3(); });
+$("#p-bars").addEventListener("change", (e) => { S3.bars = e.target.checked; });
+// Übung
+$$("#q-answers button").forEach((b) => b.addEventListener("click", () => qAnswer(parseInt(b.dataset.ans, 10))));
+$("#q-next").addEventListener("click", qNew);
+function levelHint() { $("#q-level-hint").textContent = Q.level === 1 ? "Auf jeder Seite hängt ein Stapel." : "Mehrere Stapel: Auf jeder Seite die Drehwirkungen zusammenzählen."; }
+bindRadio("q-level", Q, "level", true, () => { levelHint(); qNew(); });
+levelHint();
+
+/* Ziehen und Tippen im Bild */
+const sim = $("#sim");
+const pt = (e) => { const r = sim.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+sim.addEventListener("pointerdown", (e) => {
+  const [X, Y] = pt(e);
+  if (mode === "gleichgewicht" && view1) {
+    const i = stackAt(view1, X, Y);
+    drag1 = { i, X, Y, x0: X, y0: Y, moved: false, target: i };
+  } else if (mode === "kraftmesser" && view2) {
+    // was liegt näher: Kraftmesser oder Last?
+    const [lx] = toLocal(view2, X, Y);
+    const side = S2.dir === "down" ? 1 : -1;
+    const dK = Math.abs(lx - side * S2.aK / 100), dL = Math.abs(lx + S2.aL / 100);
+    drag2 = { what: side < 0 && dL < dK ? "L" : side < 0 ? "K" : lx < 0 ? "L" : "K" };
+    moveDrag2(X, Y);
+  } else if (mode === "spielplatz" && view3) {
+    let best = null, bd = 1e9;
+    for (const [k, p] of [["l", view3.pl], ["r", view3.pr]]) {
+      if (!p) continue;
+      const d = Math.abs(X - p.x);
+      if (d < p.hw + 14 && Y > p.top - 10 && Y < p.bottom + 20 && d < bd) { bd = d; best = k; }
+    }
+    if (!best) return;
+    drag3 = { k: best };
+  } else return;
+  sim.setPointerCapture(e.pointerId);
+});
+function moveDrag2(X, Y) {
+  const [lx] = toLocal(view2, X, Y);
+  const a = clamp(Math.round(Math.abs(lx) * 20) * 5, 5, 50);
+  if (drag2.what === "L") setAL(a); else setAK(a);
+}
+sim.addEventListener("pointermove", (e) => {
+  const [X, Y] = pt(e);
+  if (mode === "gleichgewicht" && drag1) {
+    if (drag1.i !== null && Math.hypot(X - drag1.x0, Y - drag1.y0) > 8) drag1.moved = true;
+    drag1.X = X; drag1.Y = Y;
+    if (drag1.moved) {
+      const [lx] = toLocal(view1, X, Y);
+      const i = Math.round(lx / 0.05) + 10;
+      drag1.target = Math.abs(lx) > HALF + 0.02 || i === 10 ? null : clamp(i, 0, 20);
+    }
+  } else if (mode === "kraftmesser" && drag2) moveDrag2(X, Y);
+  else if (mode === "spielplatz" && drag3) {
+    const [lx] = toLocal(view3, X, Y);
+    const a = Math.round(Math.abs(lx) * 20) / 20;
+    if (drag3.k === "l") { if (lx < 0) setPAL(clamp(a, 0.2, limL())); }
+    else if (lx > 0) setPAR(clamp(a, 0.2, limR()));
+    fixPos();
+  }
+});
+const release = (e) => {
+  if (mode === "gleichgewicht" && drag1) {
+    const d = drag1;
+    if (d.moved && d.i !== null) {
+      const n = S1.w[d.i]; S1.w[d.i] = 0;
+      if (d.target !== null) S1.w[d.target] = Math.min(8, S1.w[d.target] + n);
+    } else if (e.type === "pointerup") {
+      const i = d.i !== null ? d.i : snapIndex(view1, d.x0, d.y0, false);
+      if (i !== null) S1.w[i] = S1.tap === "add" ? Math.min(8, S1.w[i] + 1) : Math.max(0, S1.w[i] - 1);
+    }
+  }
+  drag1 = null; drag2 = null; drag3 = null;
+};
+sim.addEventListener("pointerup", release); sim.addEventListener("pointercancel", release);
+
+/* ================= Arbeitsaufträge ================= */
+const fields = $$(".tasks textarea, .tasks input[type=text], .tasks select");
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+fields.forEach((f) => {
+  const v = store.get("wip-" + f.id); if (v !== null) f.value = v;
+  f.addEventListener("input", () => store.set("wip-" + f.id, f.value));
+  f.addEventListener("change", () => store.set("wip-" + f.id, f.value));
+});
+let clearArmed = false;
+$("#clear-answers").addEventListener("click", (e) => {
+  if (!clearArmed) { clearArmed = true; e.target.textContent = "Wirklich löschen?"; setTimeout(() => { clearArmed = false; e.target.textContent = "Alle Antworten löschen"; }, 3000); return; }
+  fields.forEach((f) => { f.value = ""; store.del("wip-" + f.id); });
+  clearArmed = false; e.target.textContent = "Gelöscht";
+  setTimeout(() => { e.target.textContent = "Alle Antworten löschen"; }, 1500);
+});
+// Lösungen nur mit Lehrer-Code (derselbe Code wie in den anderen Laboren). Hier steht nur sein Prüfwert.
+{
+  const hc = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  const tog = $("#sol-toggle"), box = $("#sol-code"), inp = $("#sol-input"), msg = $("#sol-msg");
+  const show = (on) => { document.body.classList.toggle("sol-on", on); tog.textContent = on ? "Lösungen ausblenden" : "Lösungen einblenden (für Lehrkräfte)"; };
+  tog.addEventListener("click", () => {
+    msg.textContent = "";
+    if (document.body.classList.contains("sol-on")) { show(false); return; }
+    box.hidden = !box.hidden; if (!box.hidden) inp.focus();
+  });
+  const check = () => {
+    const ok = hc(inp.value.replace(/\s+/g, "").toUpperCase()) === 160666072;
+    inp.value = "";
+    if (ok) { box.hidden = true; show(true); msg.textContent = ""; } else { msg.textContent = "Der Code stimmt nicht."; inp.focus(); }
+  };
+  $("#sol-ok").addEventListener("click", check);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+}
+
+/* ================= Hauptschleife ================= */
+let lastT = performance.now(), roT = 0;
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const { ctx, w, h } = fit(sim);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = C.stage; ctx.fillRect(0, 0, w, h);
+  if (mode === "gleichgewicht") draw1(ctx, w, h, dt);
+  else if (mode === "kraftmesser") draw2(ctx, w, h);
+  else if (mode === "spielplatz") draw3(ctx, w, h, dt);
+  else qDraw(ctx, w, h, dt);
+  if (mode !== "gleichgewicht") leverStep(S1, S1.w, dt);
+  if (mode !== "spielplatz") step3(dt);
+  roT -= dt;
+  if (roT <= 0) {
+    roT = 0.12;
+    $("#stage-bar").innerHTML = BAR[mode]();
+    const m = sums(S1.w);
+    $("#ro-w-l").textContent = m.nl + " Stück";
+    $("#ro-w-r").textContent = m.nr + " Stück";
+    $("#ro-w-th").textContent = deg(S1.th);
+    $("#ro-k-fl").textContent = fmt(S2.n * 0.5, 1) + " N";
+    $("#ro-k-f").textContent = force2() > 5.0001 ? "über 5 N" : fmt(force2(), 2) + " N";
+    $("#ro-p-th").textContent = deg(S3.th);
+    $("#ro-q-score").textContent = Q.ok + " / " + Q.total;
+    $("#ro-q-streak").textContent = String(Q.streak);
+  }
+  requestAnimationFrame(frame);
+}
+setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "gleichgewicht");
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
