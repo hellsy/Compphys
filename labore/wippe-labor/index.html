@@ -709,7 +709,8 @@ function draw2(ctx, w, h) {
   const A = toScreen(V, xk, side > 0 ? THK / 2 : -THK / 2);
   const b = S2.b * PI / 180, out = side; // nach außen kippen
   const u = side > 0 ? [Math.sin(b) * out, Math.cos(b)] : [Math.sin(b) * out, -Math.cos(b)];
-  const ext = (0.012 + 0.07 * Math.min(F, 5.3) / 5) * s, hook = 0.025 * s, hl = 0.17 * s, hw = 0.032 * s;
+  const ks = Math.max(s, 520); // Kraftmesser auf kleinen Bildschirmen nicht kleiner zeichnen
+  const ext = (0.012 + 0.07 * Math.min(F, 5.3) / 5) * ks, hook = 0.025 * ks, hl = 0.17 * ks, hw = 0.032 * ks;
   const P = (d, q = 0) => [A[0] + u[0] * d - u[1] * q, A[1] + u[1] * d + u[0] * q];
   // senkrechte Hilfslinie und Winkel
   if (S2.b > 0) {
@@ -727,7 +728,7 @@ function draw2(ctx, w, h) {
   ctx.translate(...P(hook)); ctx.rotate(Math.atan2(u[1], u[0]) - PI / 2);
   ctx.fillStyle = C.surface; ctx.strokeStyle = C.F; ctx.lineWidth = 1.2;
   ctx.fillRect(-hw * 0.28, 0, hw * 0.56, ext + 4); ctx.strokeRect(-hw * 0.28, 0, hw * 0.56, ext + 4);
-  for (let k = 1; k <= 5; k++) { const y = ext - k * 0.014 * s; if (y > 1) { ctx.beginPath(); ctx.moveTo(-hw * 0.28, y); ctx.lineTo(hw * 0.05, y); ctx.stroke(); } }
+  for (let k = 1; k <= 5; k++) { const y = ext - k * 0.014 * ks; if (y > 1) { ctx.beginPath(); ctx.moveTo(-hw * 0.28, y); ctx.lineTo(hw * 0.05, y); ctx.stroke(); } }
   // Gehäuse
   rrect(ctx, -hw / 2, ext, hw, hl, 5); ctx.fillStyle = withAlpha(C.F, 0.16); ctx.fill(); ctx.strokeStyle = C.F; ctx.lineWidth = 1.6; ctx.stroke();
   // Feder im Gehäuse
@@ -736,16 +737,19 @@ function draw2(ctx, w, h) {
   for (let k = 0; k <= 14; k++) ctx.lineTo((k % 2 ? 1 : -1) * hw * 0.3, ext + 4 + (k / 14) * sl);
   ctx.stroke();
   // Griff
-  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, ext + hl + 0.02 * s, 0.014 * s, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, ext + hl + 0.02 * ks, 0.014 * ks, 0, TAU); ctx.stroke();
   ctx.restore();
   // Anzeige
   const lab = P(hook + ext + hl * 0.5);
-  const lx = clamp(lab[0] + side * 0.11 * s, 50, w - 50), ly = clamp(lab[1], 30, h - 30);
-  rrect(ctx, lx - 46, ly - 15, 92, 30, 8); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = over ? C.bad : C.F; ctx.lineWidth = 1.5; ctx.stroke();
-  text(ctx, over ? "> 5 N" : fmt(F, 2) + " N", lx, ly + 1, over ? C.bad : C.F, 15, "center", 600, C.mono);
+  // Anzeige neben das Gehäuse, auf die Seite mit mehr Platz, damit sie den Kraftmesser nicht verdeckt
+  const bw = 80, off = hw / 2 + 12 + bw / 2;
+  const dirL = (side > 0 ? w - lab[0] : lab[0]) >= off + bw / 2 + 4 ? side : -side;
+  const lx = clamp(lab[0] + dirL * off, bw / 2 + 4, w - bw / 2 - 4), ly = clamp(lab[1], 30, h - 30);
+  rrect(ctx, lx - bw / 2, ly - 14, bw, 28, 8); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = over ? C.bad : C.F; ctx.lineWidth = 1.5; ctx.stroke();
+  text(ctx, over ? "> 5 N" : fmt(F, 2) + " N", lx, ly + 1, over ? C.bad : C.F, 14, "center", 600, C.mono);
   if (over) text(ctx, "Messbereich überschritten", lx, ly + 26, C.bad, 12, "center", 600);
   // Hinweis Hand
-  const hand = P(hook + ext + hl + 0.05 * s);
+  const hand = P(hook + ext + hl + 0.055 * ks);
   text(ctx, "Hand", clamp(hand[0], 24, w - 24), clamp(hand[1], 64, h - 10), C.muted, 12, "center", 500);
   text(ctx, "Kraftmesser ziehen ↔", 14, 22, C.muted, 13, "left", 500);
   view2.A = A;
