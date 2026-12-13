@@ -191,7 +191,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
     <div class="legend-chips" aria-label="Farbcode">
       <span class="chip"><i style="background:var(--h1)"></i>Drehwirkung links</span>
       <span class="chip"><i style="background:var(--h2)"></i>Drehwirkung rechts</span>
-      <span class="chip"><i style="background:var(--c-f)"></i>Kraftmesser</span>
+      <span class="chip"><i style="background:var(--c-v)"></i>Gewichtskraft</span>
+      <span class="chip"><i style="background:var(--c-f)"></i>Kraft am Kraftmesser</span>
     </div>
   </header>
 
@@ -366,6 +367,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
           <div class="ctl-head"><label for="k-b">Zugrichtung (Winkel zur Senkrechten)</label><output id="o-k-b"></output></div>
           <input type="range" id="k-b" min="0" max="60" step="5" value="0">
         </div>
+        <label class="check"><input type="checkbox" id="k-arrows" checked>Kraftpfeile zeigen</label>
         <dl class="readouts">
           <dt>Gewichtskraft der Last</dt><dd id="ro-k-fl"></dd>
           <dt>Kraftmesser zeigt</dt><dd id="ro-k-f"></dd>
@@ -618,7 +620,7 @@ function drawLever(ctx, V, stacks, opts = {}) {
   if (opts.labels !== false) {
     const fs = clamp(s * 0.018, 9.5, 12);
     for (let i = -10; i <= 10; i += 2) {
-      if (!i) continue;
+      if (!i || (opts.skip && opts.skip.includes(i * 5))) continue;
       const p = toScreen(V, i * 0.05, -THK / 2 - 0.022);
       text(ctx, String(Math.abs(i) * 5), p[0], p[1], C.muted, fs, "center", 500, C.mono);
     }
@@ -697,13 +699,14 @@ function stackAt(V, X, Y) {
 }
 
 /* ================= Station 2: Kraftmesser ================= */
-const S2 = { n: 2, aL: 20, aK: 40, dir: "down", b: 0 };
+const S2 = { n: 2, aL: 20, aK: 40, dir: "down", b: 0, arrows: true };
 const force2 = () => S2.n * PIECE * GR * S2.aL / (S2.aK * Math.cos(S2.b * PI / 180));
 let view2 = null, drag2 = null;
 function draw2(ctx, w, h) {
   const V = view2 = leverView(w, h, 0, S2.dir === "up");
   const s = V.s, F = force2(), over = F > 5.0001;
-  drawLever(ctx, V, [{ x: -S2.aL / 100, n: S2.n }]);
+  const sideK = S2.dir === "down" ? 1 : -1;
+  drawLever(ctx, V, [{ x: -S2.aL / 100, n: S2.n }], { skip: S2.arrows ? [-S2.aL, sideK * S2.aK] : null });
   // Kraftmesser: Haken am Balken, Zugstange (zieht sich mit der Kraft heraus), Gehäuse, Griff
   const side = S2.dir === "down" ? 1 : -1, xk = side * S2.aK / 100;
   const A = toScreen(V, xk, side > 0 ? THK / 2 : -THK / 2);
@@ -740,17 +743,24 @@ function draw2(ctx, w, h) {
   ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, ext + hl + 0.02 * ks, 0.014 * ks, 0, TAU); ctx.stroke();
   ctx.restore();
   // Anzeige
-  const lab = P(hook + ext + hl * 0.5);
-  // Anzeige neben das Gehäuse, auf die Seite mit mehr Platz, damit sie den Kraftmesser nicht verdeckt
-  const bw = 80, off = hw / 2 + 12 + bw / 2;
-  const dirL = (side > 0 ? w - lab[0] : lab[0]) >= off + bw / 2 + 4 ? side : -side;
-  const lx = clamp(lab[0] + dirL * off, bw / 2 + 4, w - bw / 2 - 4), ly = clamp(lab[1], 30, h - 30);
+  // Anzeige hinter dem Griff (dort ist immer Platz), damit sie den Kraftmesser nicht verdeckt
+  const bw = 80, lab = P(hook + ext + hl + 0.028 * ks + 30);
+  const lx = clamp(lab[0], bw / 2 + 4, w - bw / 2 - 4), ly = clamp(lab[1], 18, h - 18);
   rrect(ctx, lx - bw / 2, ly - 14, bw, 28, 8); ctx.fillStyle = C.surface; ctx.fill(); ctx.strokeStyle = over ? C.bad : C.F; ctx.lineWidth = 1.5; ctx.stroke();
   text(ctx, over ? "> 5 N" : fmt(F, 2) + " N", lx, ly + 1, over ? C.bad : C.F, 14, "center", 600, C.mono);
-  if (over) text(ctx, "Messbereich überschritten", lx, ly + 26, C.bad, 12, "center", 600);
-  // Hinweis Hand
-  const hand = P(hook + ext + hl + 0.055 * ks);
-  text(ctx, "Hand", clamp(hand[0], 24, w - 24), clamp(hand[1], 64, h - 10), C.muted, 12, "center", 500);
+  if (over) text(ctx, "Messbereich überschritten", lx, ly + (u[1] > 0 ? 26 : -26), C.bad, 12, "center", 600);
+  // Kraftpfeile (gleicher Maßstab für beide Kräfte; Pfeilspitze am Angriffspunkt auf dem Balken)
+  if (S2.arrows) {
+    const per = Math.min(0.11 * ks, (V.py - 40) / 3), FL = S2.n * PIECE * GR, Fc = Math.min(F, 5.5);
+    const halo = (a, b) => arrow(ctx, a[0], a[1], b[0], b[1], withAlpha(C.stage, 0.9), 7.5, 15);
+    const H = toScreen(V, -S2.aL / 100, -THK / 2);
+    halo([H[0], H[1] - FL * per], H); arrow(ctx, H[0], H[1] - FL * per, H[0], H[1], C.v, 3.5, 12);
+    text(ctx, fmt(FL, 1) + " N", H[0], Math.max(12, H[1] - FL * per - 12), C.v, 13, "center", 600, C.mono);
+    const B = toScreen(V, xk, side > 0 ? -THK / 2 : THK / 2);
+    const T = [B[0] - u[0] * Fc * per, B[1] - u[1] * Fc * per];
+    halo(T, B); arrow(ctx, T[0], T[1], B[0], B[1], C.F, 3.5, 12);
+    text(ctx, (over ? "> 5" : fmt(F, 2)) + " N", clamp(T[0] - u[0] * 16, 24, w - 24), clamp(T[1] - u[1] * 14, 12, h - 12), C.F, 13, "center", 600, C.mono);
+  }
   text(ctx, "Kraftmesser ziehen ↔", 14, 22, C.muted, 13, "left", 500);
   view2.A = A;
 }
@@ -944,6 +954,7 @@ const setAK = bindRange("k-ak", S2, "aK", (x) => x + " cm");
 const setAL = bindRange("k-al", S2, "aL", (x) => x + " cm");
 bindRadio("k-dir", S2, "dir", false);
 bindRange("k-b", S2, "b", (x) => x ? x + "°" : "senkrecht");
+$("#k-arrows").addEventListener("change", (e) => { S2.arrows = e.target.checked; });
 // Station 3
 const fixPos = () => { S3.al = clamp(S3.al, 0.2, limL()); S3.ar = clamp(S3.ar, 0.2, limR()); };
 bindRange("p-ml", S3, "ml", (x) => x ? x + " kg" : "leer");
