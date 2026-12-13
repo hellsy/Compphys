@@ -184,6 +184,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
       <span class="chip"><i style="background:var(--h2)"></i>Drehwirkung rechts</span>
       <span class="chip"><i style="background:var(--c-v)"></i>Gewichtskraft</span>
       <span class="chip"><i style="background:var(--c-f)"></i>Kraft am Kraftmesser</span>
+      <span class="chip"><i style="background:var(--c-b)"></i>Haltekraft (Achse, Anschlag)</span>
     </div>
   </header>
 
@@ -204,7 +205,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
       <!-- Arbeitsaufträge -->
       <section class="card tasks mode-panel" data-mode="gleichgewicht">
         <h2><span>Arbeitsauftrag · Station 1</span><span>Wippe im Gleichgewicht</span></h2>
-        <p class="lead">Die Wippe ist in der Mitte drehbar gelagert. Links und rechts gibt es alle 5 cm eine Markierung. Tippe auf eine Markierung, um dort ein Wägestück anzuhängen (50 g, Gewichtskraft 0,5 N). Einen Stapel kannst du nach links oder rechts an eine andere Stelle ziehen.</p>
+        <p class="lead">Die Wippe ist in der Mitte drehbar gelagert. Links und rechts gibt es alle 5 cm eine Markierung. Tippe auf eine Markierung, um dort ein Wägestück anzuhängen (50 g, Gewichtskraft 0,5 N). Einen Stapel kannst du nach links oder rechts an eine andere Stelle ziehen. Den Abstand vom Drehpunkt nennt man <b>Hebelarm l</b>.</p>
         <ol class="tasklist">
           <li><p><span class="tag do">Beobachten</span>Hänge links bei 20 cm ein Wägestück an. Was passiert? Hänge dann rechts ein Wägestück an. Wo muss es hängen, damit die Wippe waagerecht bleibt?</p>
             <textarea id="t1-1" rows="2" placeholder="Deine Antwort"></textarea>
@@ -216,8 +217,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
             <div class="mtable-wrap"><table class="mtable">
               <tr><th>Wägestücke rechts</th><td>1</td><td>2</td><td>4</td></tr>
               <tr><th>Kraft F in N</th><td>0,5</td><td>1,0</td><td>2,0</td></tr>
-              <tr><th>Abstand a in cm</th><td><input type="text" id="t1-m1" aria-label="Abstand bei 1 Wägestück"></td><td><input type="text" id="t1-m2" aria-label="Abstand bei 2 Wägestücken"></td><td><input type="text" id="t1-m3" aria-label="Abstand bei 4 Wägestücken"></td></tr>
-              <tr><th>F · a in N·cm</th><td><input type="text" id="t1-p1" aria-label="Produkt bei 1 Wägestück"></td><td><input type="text" id="t1-p2" aria-label="Produkt bei 2 Wägestücken"></td><td><input type="text" id="t1-p3" aria-label="Produkt bei 4 Wägestücken"></td></tr>
+              <tr><th>Hebelarm l in cm</th><td><input type="text" id="t1-m1" aria-label="Abstand bei 1 Wägestück"></td><td><input type="text" id="t1-m2" aria-label="Abstand bei 2 Wägestücken"></td><td><input type="text" id="t1-m3" aria-label="Abstand bei 4 Wägestücken"></td></tr>
+              <tr><th>F · l in N·cm</th><td><input type="text" id="t1-p1" aria-label="Produkt bei 1 Wägestück"></td><td><input type="text" id="t1-p2" aria-label="Produkt bei 2 Wägestücken"></td><td><input type="text" id="t1-p3" aria-label="Produkt bei 4 Wägestücken"></td></tr>
             </table></div>
             <p class="sol">40 cm, 20 cm, 10 cm. Kraft mal Abstand ergibt jedes Mal 20 N·cm. Links ist es genauso viel: 1,0 N · 20 cm = 20 N·cm.</p></li>
           <li><p><span class="tag do">Regel</span>Ergänze die Sätze.</p>
@@ -225,10 +226,16 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
               <select id="t1-g1" aria-label="Lücke 1"><option value="">…</option><option>größer ist als</option><option>genauso groß ist wie</option><option>kleiner ist als</option></select> Kraft mal Abstand rechts.
               Hängt doppelt so viel Gewicht an einer Stelle, braucht man
               <select id="t1-g2" aria-label="Lücke 2"><option value="">…</option><option>den doppelten</option><option>den halben</option><option>den gleichen</option></select> Abstand.</p>
-            <p class="sol">genauso groß ist wie; den halben. Das ist das Hebelgesetz: F₁ · a₁ = F₂ · a₂. Das Produkt aus Kraft und Abstand zum Drehpunkt (Hebelarm) heißt Drehmoment.</p></li>
+            <p class="sol">genauso groß ist wie; den halben. Das ist das Hebelgesetz: F₁ · l₁ = F₂ · l₂. Das Produkt aus Kraft und Abstand zum Drehpunkt (Hebelarm) heißt Drehmoment.</p></li>
+          <li><p><span class="tag do">Formel</span>Schreibe deine Regel als Formel. Nenne die Kraft links F₁ und ihren Hebelarm l₁, die Kraft rechts F₂ und ihren Hebelarm l₂.</p>
+            <input type="text" id="t1-f" placeholder="Formel">
+            <p class="sol">F₁ · l₁ = F₂ · l₂. In Worten: Kraft mal Hebelarm links ist gleich Kraft mal Hebelarm rechts (Hebelgesetz).</p></li>
           <li><p><span class="tag do">Überprüfen</span>Schalte „Drehwirkung anzeigen“ ein. Baue zwei eigene Beispiele, bei denen die Wippe im Gleichgewicht ist, und schreibe sie auf.</p>
             <textarea id="t1-5" rows="2" placeholder="Links: … Rechts: …"></textarea>
             <p class="sol">Zum Beispiel: links 3 Wägestücke bei 10 cm (1,5 N · 10 cm = 15 N·cm), rechts 1 Wägestück bei 30 cm (0,5 N · 30 cm = 15 N·cm). Die beiden Balken sind gleich lang, die Wippe bleibt waagerecht.</p></li>
+          <li><p><span class="tag do">Kräfte</span>Achte auf die Kraftpfeile (Schalter „Kraftpfeile zeigen“). Die blauen Pfeile sind die Gewichtskräfte, die grünen zeigen, wie die Achse und der Anschlag die Wippe halten. Vergleiche unten im Bild die Kräfte nach unten mit den Kräften nach oben, einmal im Gleichgewicht und einmal, wenn die Wippe am Anschlag liegt. Was fällt dir auf?</p>
+            <textarea id="t1-k" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Die Kräfte nach oben sind zusammen immer genauso groß wie die Kräfte nach unten. Sie heben sich auf, deshalb fällt die Wippe nicht herunter. Im Gleichgewicht trägt die Achse alles. Liegt die Wippe am Anschlag, trägt der Anschlag einen Teil. Ob sich die Wippe dreht, entscheiden nicht die Kräfte allein, sondern Kraft mal Hebelarm.</p></li>
           <li><p><span class="tag plus">Knobeln</span>Links hängen 1 Wägestück bei 10 cm und 2 Wägestücke bei 30 cm. Rechts darfst du nur einen einzigen Stapel aufhängen. Finde zwei Möglichkeiten für das Gleichgewicht.</p>
             <textarea id="t1-6" rows="2" placeholder="Deine Antwort"></textarea>
             <p class="sol">Links werden die Drehwirkungen addiert: 0,5 N · 10 cm + 1,0 N · 30 cm = 35 N·cm. Rechts: 2 Wägestücke bei 35 cm (1,0 N · 35 cm) oder 7 Wägestücke bei 10 cm (3,5 N · 10 cm).</p></li>
@@ -244,9 +251,9 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
             <p class="sol">Je weiter außen der Kraftmesser zieht, desto kleiner ist die Kraft. Nah am Drehpunkt braucht man viel Kraft.</p></li>
           <li><p><span class="tag do">Messen</span>Last: 2 Wägestücke bei 20 cm. Miss die Kraft für verschiedene Abstände des Kraftmessers.</p>
             <div class="mtable-wrap"><table class="mtable">
-              <tr><th>Abstand a in cm</th><td>10</td><td>20</td><td>40</td><td>50</td></tr>
+              <tr><th>Hebelarm l in cm</th><td>10</td><td>20</td><td>40</td><td>50</td></tr>
               <tr><th>Kraft F in N</th><td><input type="text" id="t2-m1" aria-label="Kraft bei 10 cm"></td><td><input type="text" id="t2-m2" aria-label="Kraft bei 20 cm"></td><td><input type="text" id="t2-m3" aria-label="Kraft bei 40 cm"></td><td><input type="text" id="t2-m4" aria-label="Kraft bei 50 cm"></td></tr>
-              <tr><th>F · a in N·cm</th><td><input type="text" id="t2-p1" aria-label="Produkt bei 10 cm"></td><td><input type="text" id="t2-p2" aria-label="Produkt bei 20 cm"></td><td><input type="text" id="t2-p3" aria-label="Produkt bei 40 cm"></td><td><input type="text" id="t2-p4" aria-label="Produkt bei 50 cm"></td></tr>
+              <tr><th>F · l in N·cm</th><td><input type="text" id="t2-p1" aria-label="Produkt bei 10 cm"></td><td><input type="text" id="t2-p2" aria-label="Produkt bei 20 cm"></td><td><input type="text" id="t2-p3" aria-label="Produkt bei 40 cm"></td><td><input type="text" id="t2-p4" aria-label="Produkt bei 50 cm"></td></tr>
             </table></div>
             <p class="sol">2,0 N / 1,0 N / 0,5 N / 0,4 N. Kraft mal Abstand ist immer 20 N·cm, genauso viel wie bei der Last: 1,0 N · 20 cm = 20 N·cm.</p></li>
           <li><p><span class="tag do">Regel</span>Ergänze die Sätze.</p>
@@ -276,16 +283,16 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
         <ol class="tasklist">
           <li><p><span class="tag do">Messen</span>Links sitzt ein Kind mit 40 kg, 1,5 m vom Drehpunkt entfernt. Rechts sitzt ein Kind mit 30 kg. Wo muss es sitzen? Rechne zuerst, probiere dann aus.</p>
             <input type="text" id="t3-1" placeholder="Rechnung und Ergebnis">
-            <p class="sol">Links: 400 N · 1,5 m = 600 N·m. Rechts: 300 N · a = 600 N·m, also a = 2,0 m.</p></li>
+            <p class="sol">Links: 400 N · 1,5 m = 600 N·m. Rechts: 300 N · l = 600 N·m, also l = 2,0 m.</p></li>
           <li><p><span class="tag do">Messen</span>Ein Kind (20 kg) sitzt links ganz außen bei 2,0 m. Rechts sitzt ein Erwachsener (80 kg). Wo muss der Erwachsene sitzen?</p>
             <input type="text" id="t3-2" placeholder="Rechnung und Ergebnis">
-            <p class="sol">Links: 200 N · 2,0 m = 400 N·m. Rechts: 800 N · a = 400 N·m, also a = 0,5 m. Der Erwachsene ist viermal so schwer und muss deshalb viermal so nah am Drehpunkt sitzen.</p></li>
+            <p class="sol">Links: 200 N · 2,0 m = 400 N·m. Rechts: 800 N · l = 400 N·m, also l = 0,5 m. Der Erwachsene ist viermal so schwer und muss deshalb viermal so nah am Drehpunkt sitzen.</p></li>
           <li><p><span class="tag do">Beobachten</span>Stelle beide Massen auf 0 kg (leere Wippe) und verschiebe den Drehpunkt um 0,4 m nach rechts. Was passiert? Erkläre.</p>
             <textarea id="t3-3" rows="2" placeholder="Deine Antwort"></textarea>
             <p class="sol">Die leere Wippe kippt zur längeren, linken Seite. Das Brett selbst hat ein Gewicht. Sein Schwerpunkt (die Mitte des Bretts) liegt jetzt 0,4 m links vom Drehpunkt. Deshalb hat das Brett selbst eine Drehwirkung: 250 N · 0,4 m = 100 N·m.</p></li>
           <li><p><span class="tag plus">Knobeln</span>Der Drehpunkt bleibt um 0,4 m verschoben. Das Kind (20 kg) sitzt links ganz außen bei 2,5 m. Wo muss der Erwachsene (80 kg) rechts sitzen?</p>
             <input type="text" id="t3-4" placeholder="Rechnung und Ergebnis">
-            <p class="sol">Links: 200 N · 2,5 m + 250 N · 0,4 m = 600 N·m. Rechts: 800 N · a = 600 N·m, also a = 0,75 m.</p></li>
+            <p class="sol">Links: 200 N · 2,5 m + 250 N · 0,4 m = 600 N·m. Rechts: 800 N · l = 600 N·m, also l = 0,75 m.</p></li>
         </ol>
       </section>
 
@@ -319,13 +326,14 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
           <button class="btn" id="w-clear" type="button">Alle abnehmen</button>
         </div>
         <label class="check"><input type="checkbox" id="w-bars">Drehwirkung anzeigen</label>
+        <label class="check"><input type="checkbox" class="fa-toggle" id="w-arrows" checked>Kraftpfeile zeigen</label>
         <dl class="readouts">
           <dt>Wägestücke links</dt><dd id="ro-w-l"></dd>
           <dt>Wägestücke rechts</dt><dd id="ro-w-r"></dd>
           <dt>Neigung</dt><dd id="ro-w-th"></dd>
         </dl>
         <p class="hint">Ein Wägestück hat die Masse 50 g und die Gewichtskraft 0,5 N. An eine Stelle passen bis zu 8 Stück. Ziehst du einen Stapel über das Ende der Wippe hinaus, wird er abgenommen.</p>
-        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">Drehmoment M = F · a<br>a: Hebelarm (Abstand der Wirkungslinie vom Drehpunkt)<br>Gleichgewicht: M<sub>links</sub> = M<sub>rechts</sub><br>F₁ · a₁ = F₂ · a₂ (Hebelgesetz)</div></details>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">Drehmoment M = F · l<br>l: Hebelarm (Abstand der Wirkungslinie vom Drehpunkt)<br>Gleichgewicht: M<sub>links</sub> = M<sub>rechts</sub><br>F₁ · l₁ = F₂ · l₂ (Hebelgesetz)</div></details>
       </div>
 
       <!-- Station 2 -->
@@ -358,13 +366,13 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
           <div class="ctl-head"><label for="k-b">Zugrichtung (Winkel zur Senkrechten)</label><output id="o-k-b"></output></div>
           <input type="range" id="k-b" min="0" max="60" step="5" value="0">
         </div>
-        <label class="check"><input type="checkbox" id="k-arrows" checked>Kraftpfeile zeigen</label>
+        <label class="check"><input type="checkbox" class="fa-toggle" id="k-arrows" checked>Kraftpfeile zeigen</label>
         <dl class="readouts">
           <dt>Gewichtskraft der Last</dt><dd id="ro-k-fl"></dd>
           <dt>Kraftmesser zeigt</dt><dd id="ro-k-f"></dd>
         </dl>
         <p class="hint">„Nach unten“: Der Kraftmesser zieht auf der anderen Seite. „Nach oben“: Er zieht auf derselben Seite wie die Last. Der Kraftmesser misst bis 5 N.</p>
-        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M<sub>Last</sub> = F<sub>L</sub> · a<sub>L</sub><br>Schräger Zug unter dem Winkel β:<br>wirksamer Hebelarm a · cos β<br>F = F<sub>L</sub> · a<sub>L</sub> / (a · cos β)</div></details>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M<sub>Last</sub> = F<sub>L</sub> · l<sub>L</sub><br>Schräger Zug unter dem Winkel β:<br>wirksamer Hebelarm l · cos β<br>F = F<sub>L</sub> · l<sub>L</sub> / (l · cos β)</div></details>
       </div>
 
       <!-- Station 3 -->
@@ -392,11 +400,12 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
         </div>
         <div class="btn-row"><button class="btn" id="p-hold" type="button">Wippe festhalten</button></div>
         <label class="check"><input type="checkbox" id="p-bars">Drehwirkung anzeigen</label>
+        <label class="check"><input type="checkbox" class="fa-toggle" id="p-arrows" checked>Kraftpfeile zeigen</label>
         <dl class="readouts">
           <dt>Neigung</dt><dd id="ro-p-th"></dd>
         </dl>
         <p class="hint">Der Abstand wird von der Mitte der Person bis zum Drehpunkt gemessen. Rechne mit 10 N pro kg.</p>
-        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M = m · g · a, g ≈ 10 N/kg<br>Brett (Schwerpunkt um d neben der Achse):<br>M<sub>Brett</sub> = m<sub>B</sub> · g · d</div></details>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">M = m · g · l, g ≈ 10 N/kg<br>Brett (Schwerpunkt um d neben der Achse):<br>M<sub>Brett</sub> = m<sub>B</sub> · g · d</div></details>
       </div>
 
       <!-- Übung -->
@@ -417,6 +426,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
           <button data-ans="1" type="button"><span class="sym">↷</span><small>kippt nach rechts</small></button>
         </div>
         <p class="feedback" id="q-feedback" aria-live="polite"></p>
+        <label class="check"><input type="checkbox" class="fa-toggle" id="q-arrows" checked>Kraftpfeile zeigen</label>
         <div class="btn-row"><button class="btn primary" id="q-next" type="button">Nächste Aufgabe</button></div>
         <dl class="readouts"><dt>Richtig</dt><dd id="ro-q-score">0 / 0</dd><dt>Serie</dt><dd id="ro-q-streak">0</dd></dl>
       </div>
@@ -443,11 +453,11 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   <div class="explain">
     <div class="card">
       <h3>Drehwirkung und Drehmoment</h3>
-      <p>Eine Kraft dreht eine Wippe umso stärker, je <b>größer die Kraft</b> ist und je <b>weiter weg vom Drehpunkt</b> sie angreift. Der Abstand zum Drehpunkt heißt Hebelarm. Das Produkt Kraft mal Hebelarm heißt <b>Drehmoment</b> (Einheit N·m oder N·cm).</p>
+      <p>Eine Kraft dreht eine Wippe umso stärker, je <b>größer die Kraft</b> ist und je <b>weiter weg vom Drehpunkt</b> sie angreift. Der Abstand zum Drehpunkt heißt Hebelarm l. Das Produkt Kraft mal Hebelarm heißt <b>Drehmoment</b> (Einheit N·m oder N·cm).</p>
     </div>
     <div class="card">
       <h3>Das Hebelgesetz</h3>
-      <p>Eine Wippe ist im Gleichgewicht, wenn das Drehmoment links genauso groß ist wie rechts: <b>F₁ · a₁ = F₂ · a₂</b>. Hängen auf einer Seite mehrere Lasten, werden ihre Drehmomente zusammengezählt. Die Seite mit dem größeren Drehmoment geht nach unten.</p>
+      <p>Eine Wippe ist im Gleichgewicht, wenn das Drehmoment links genauso groß ist wie rechts: <b>F₁ · l₁ = F₂ · l₂</b>. Hängen auf einer Seite mehrere Lasten, werden ihre Drehmomente zusammengezählt. Die Seite mit dem größeren Drehmoment geht nach unten.</p>
     </div>
     <div class="card">
       <h3>Kraft sparen mit dem Hebel</h3>
@@ -468,7 +478,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
      (Wägestücke hängen senkrecht, Hebelarm x·cos θ; der Schwerpunkt des Balkens liegt knapp unter der Achse: k·sin θ),
      I = I_Balken + Σ m·x², halbimplizites Euler-Verfahren mit Unterschritten, Anschläge bei ±θmax (Stoßzahl 0,25).
    Station 2: Der Kraftmesser hält den Balken waagerecht (statisches Gleichgewicht):
-     F · a · cos β = F_Last · a_Last (β: Winkel der Zugrichtung zur Senkrechten).
+     F · l · cos β = F_Last · l_Last (β: Winkel der Zugrichtung zur Senkrechten).
    Station 3: Spielplatzwippe (Brett 4,4 m, 25 kg, Brettmitte um d neben der Achse), gleiche Bewegungsgleichung mit
      Drehmoment g · (Σ m·x − m_B·d) · cos θ, I = m_B·(L²/12 + d²) + Σ m·x², Anschlag, wenn ein Brettende den Boden berührt. */
 const TAU = Math.PI * 2, PI = Math.PI, GR = 10;
@@ -575,6 +585,39 @@ function torqueBars(ctx, w, ML, MR, unit, dec) {
   text(ctx, eq ? "gleich groß" : ML > MR ? "links größer" : "rechts größer", cx, y + 22, eq ? C.good : C.ink, 12, "center", 600);
 }
 
+/* ================= Kraftpfeile ================= */
+const FA = { on: true };
+const fN = (x) => (Math.abs(x * 10 - Math.round(x * 10)) < 1e-6 ? fmt(x, 1) : fmt(x, 2)) + " N";
+/* Pfeil der Länge len in Richtung (dx, dy). fromPt: beginnt am Punkt p, sonst endet er dort (Kräfte sind längs ihrer Wirkungslinie verschiebbar). */
+function fArrow(ctx, p, dx, dy, len, col, label, fromPt) {
+  if (len < 2) return;
+  const a = fromPt ? p : [p[0] - dx * len, p[1] - dy * len], b = fromPt ? [p[0] + dx * len, p[1] + dy * len] : p;
+  arrow(ctx, a[0], a[1], b[0], b[1], withAlpha(C.stage, 0.9), 7.5, 15);
+  arrow(ctx, a[0], a[1], b[0], b[1], col, 3.5, 12);
+  const e = fromPt ? b : a, sg = fromPt ? 1 : -1;
+  if (label) text(ctx, label, e[0] + sg * dx * 14 + (Math.abs(dy) > 0.9 ? 0 : 0), e[1] + sg * dy * 13, col, 12.5, "center", 600, C.mono);
+}
+function sumLine(ctx, x, y, f, unitFmt = fN) {
+  if (!f) return;
+  text(ctx, `Kräfte nach unten: ${unitFmt(f.down)} · nach oben: ${unitFmt(f.up)}`, x, y, C.muted, 12.5, "left", 600, C.mono);
+}
+/* Kräfte am Hebel: Gewichtskräfte der Stapel, Kraft der Achse, am Anschlag die Kraft des Anschlags.
+   Am Anschlag: Drehmomente um die Achse ergeben S = Σ F·x / x_Anschlag, dann Achse R = Σ F − S. */
+function leverForces(ctx, V, arr, st) {
+  if (!FA.on) return null;
+  let W = 0, Wx = 0, mx = 0;
+  arr.forEach((n, i) => { if (!n) return; const F = n * PIECE * GR; W += F; Wx += F * xOf(i); mx = Math.max(mx, F); });
+  if (!W) return null;
+  let S = 0, xs = 0;
+  if (!st.hold && Math.abs(Math.abs(st.th) - TMAX) < 0.004) { xs = Math.sign(st.th) * STOPX; S = Math.max(0, Wx / xs); }
+  const Rr = W - S;
+  const per = Math.min(0.12 * V.s, (V.py - 52) / Math.max(mx, Rr, S, 0.5));
+  arr.forEach((n, i) => { if (n) fArrow(ctx, toScreen(V, xOf(i), -THK / 2), 0, 1, n * PIECE * GR * per, C.v, fN(n * PIECE * GR), false); });
+  fArrow(ctx, [V.px, V.py], 0, -1, Rr * per, C.B, fN(Rr), true);
+  if (S > 1e-6) fArrow(ctx, toScreen(V, xs, -THK / 2), 0, -1, S * per, C.B, fN(S), true);
+  return { down: W, up: Rr + S };
+}
+
 /* ================= Hebel (Station 1, 2 und Übung) ================= */
 const HALF = 0.58, THK = 0.028, TMAX = 0.18, PIECE = 0.05; // halbe Balkenlänge, Dicke (m), Anschlag (rad), Masse eines Stücks (kg)
 const STOPX = 0.565;
@@ -609,9 +652,10 @@ function drawLever(ctx, V, stacks, opts = {}) {
   ctx.restore();
   // Beschriftung (alle 10 cm) über dem Balken
   if (opts.labels !== false) {
+    const skip = opts.skip || (FA.on ? stacks.filter((q) => q.n > 0).map((q) => Math.round(q.x * 100)) : []);
     const fs = clamp(s * 0.018, 9.5, 12);
     for (let i = -10; i <= 10; i += 2) {
-      if (!i || (opts.skip && opts.skip.includes(i * 5))) continue;
+      if (!i || skip.includes(i * 5)) continue;
       const p = toScreen(V, i * 0.05, -THK / 2 - 0.022);
       text(ctx, String(Math.abs(i) * 5), p[0], p[1], C.muted, fs, "center", 500, C.mono);
     }
@@ -669,6 +713,7 @@ function draw1(ctx, w, h, dt) {
     drawStack(ctx, V, xOf(drag1.i), S1.w[drag1.i], tgt === null ? 0.4 : 0.9, [drag1.X, drag1.Y]);
     if (tgt === null) text(ctx, "abnehmen", drag1.X, drag1.Y - 0.05 * V.s, C.bad, 12, "center", 600);
   }
+  sumLine(ctx, 14, h - 14, leverForces(ctx, V, S1.w, S1));
   if (S1.bars) { const m = sums(S1.w); torqueBars(ctx, w, m.ML, m.MR, "N·cm", 0); }
   else text(ctx, S1.tap === "add" ? "Tippen: Wägestück anhängen · Stapel ziehen: verschieben" : "Tippen: Wägestück abnehmen", 14, 22, C.muted, 13, "left", 500);
   if (S1.hold) text(ctx, "Wippe wird festgehalten", V.px, V.py + 0.4 * V.s, C.accent, 13, "center", 600);
@@ -690,14 +735,14 @@ function stackAt(V, X, Y) {
 }
 
 /* ================= Station 2: Kraftmesser ================= */
-const S2 = { n: 2, aL: 20, aK: 40, dir: "down", b: 0, arrows: true };
+const S2 = { n: 2, aL: 20, aK: 40, dir: "down", b: 0 };
 const force2 = () => S2.n * PIECE * GR * S2.aL / (S2.aK * Math.cos(S2.b * PI / 180));
 let view2 = null, drag2 = null;
 function draw2(ctx, w, h) {
   const V = view2 = leverView(w, h, 0, S2.dir === "up");
   const s = V.s, F = force2(), over = F > 5.0001;
   const sideK = S2.dir === "down" ? 1 : -1;
-  drawLever(ctx, V, [{ x: -S2.aL / 100, n: S2.n }], { skip: S2.arrows ? [-S2.aL, sideK * S2.aK] : null });
+  drawLever(ctx, V, [{ x: -S2.aL / 100, n: S2.n }], { skip: FA.on ? [-S2.aL, sideK * S2.aK] : null });
   // Kraftmesser: Haken am Balken, Zugstange (zieht sich mit der Kraft heraus), Gehäuse, Griff
   const side = S2.dir === "down" ? 1 : -1, xk = side * S2.aK / 100;
   const A = toScreen(V, xk, side > 0 ? THK / 2 : -THK / 2);
@@ -741,7 +786,7 @@ function draw2(ctx, w, h) {
   text(ctx, over ? "> 5 N" : fmt(F, 2) + " N", lx, ly + 1, over ? C.bad : C.F, 14, "center", 600, C.mono);
   if (over) text(ctx, "Messbereich überschritten", lx, ly + (u[1] > 0 ? 26 : -26), C.bad, 12, "center", 600);
   // Kraftpfeile (gleicher Maßstab für beide Kräfte; Pfeilspitze am Angriffspunkt auf dem Balken)
-  if (S2.arrows) {
+  if (FA.on) {
     const per = Math.min(0.11 * ks, (V.py - 40) / 3), FL = S2.n * PIECE * GR, Fc = Math.min(F, 5.5);
     const halo = (a, b) => arrow(ctx, a[0], a[1], b[0], b[1], withAlpha(C.stage, 0.9), 7.5, 15);
     const H = toScreen(V, -S2.aL / 100, -THK / 2);
@@ -751,6 +796,13 @@ function draw2(ctx, w, h) {
     const T = [B[0] - u[0] * Fc * per, B[1] - u[1] * Fc * per];
     halo(T, B); arrow(ctx, T[0], T[1], B[0], B[1], C.F, 3.5, 12);
     text(ctx, (over ? "> 5" : fmt(F, 2)) + " N", clamp(T[0] - u[0] * 16, 24, w - 24), clamp(T[1] - u[1] * 14, 12, h - 12), C.F, 13, "center", 600, C.mono);
+    // Achse: hält das Kräftegleichgewicht, R = −(Last + Kraftmesser)
+    const rx = -(F * u[0]), ry = -(FL + F * u[1]), Rm = Math.hypot(rx, ry);
+    if (Rm > 0.005) fArrow(ctx, [V.px, V.py], rx / Rm, ry / Rm, Math.min(Rm, 5.5) * per, C.B, fN(Rm), true);
+    if (S2.b === 0) {
+      const dn = FL + (u[1] > 0 ? F : 0) + (ry > 0 ? Rm : 0), up = (u[1] < 0 ? F : 0) + (ry < 0 ? Rm : 0);
+      sumLine(ctx, 14, h - 14, { down: dn, up });
+    } else text(ctx, "Schräg: Die drei Kräfte heben sich zusammen auf.", 14, h - 14, C.muted, 12.5, "left", 600);
   }
   text(ctx, "Kraftmesser ziehen ↔", 14, 22, C.muted, 13, "left", 500);
   view2.A = A;
@@ -782,9 +834,9 @@ function person(ctx, V, x, m, col, label) {
 }
 function draw3(ctx, w, h, dt) {
   step3(dt);
-  const top = S3.bars ? 90 : 46, gy = h - 28;
+  const top = (S3.bars ? 90 : 46) + (FA.on ? 22 : 0), gy = h - 28;
   const s = Math.min((w - 20) / (BL + 0.6), (gy - top) / (PH + 1.0 + 1.25));
-  const V = view3 = { px: w / 2 + S3.d * s * 0.5, py: gy - PH * s, s, th: S3.th };
+  const V = view3 = { px: w / 2 + S3.d * s * 0.5, py: gy - PH * s, s, th: S3.th, gy, top };
   // Boden
   ctx.save(); ctx.fillStyle = withAlpha(C.B, 0.14); ctx.fillRect(0, gy, w, h - gy);
   ctx.strokeStyle = withAlpha(C.B, 0.6); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); ctx.restore();
@@ -813,17 +865,41 @@ function draw3(ctx, w, h, dt) {
     const p = toScreen(V, c0, -0.01);
     ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, TAU); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(p[0] - 6, p[1]); ctx.lineTo(p[0] + 6, p[1]); ctx.moveTo(p[0], p[1] - 6); ctx.lineTo(p[0], p[1] + 6); ctx.stroke(); ctx.restore();
-    arrow(ctx, p[0], p[1] + 8, p[0], p[1] + 8 + 0.35 * s, C.v, 2.5, 9);
-    text(ctx, "Brett 25 kg", p[0], p[1] + 0.35 * s + 20, C.v, 12, "center", 600);
+    if (!FA.on) { arrow(ctx, p[0], p[1] + 8, p[0], p[1] + 8 + 0.35 * s, C.v, 2.5, 9);
+      text(ctx, "Brett 25 kg", p[0], p[1] + 0.35 * s + 20, C.v, 12, "center", 600); }
   }
   // Achse
   ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(V.px, V.py, Math.max(4, 0.04 * s), 0, TAU); ctx.fill();
   const pl = person(ctx, V, -S3.al, S3.ml, C.h1, S3.ml + " kg");
   const pr = person(ctx, V, S3.ar, S3.mr, C.h2, S3.mr + " kg");
   view3.pl = pl; view3.pr = pr;
+  sumLine(ctx, 14, S3.bars ? 84 : 44, forces3(ctx, V), (x) => fmt(x, 0) + " N");
   if (S3.bars) { const m = moments3(); torqueBars(ctx, w, m.ML, m.MR, "N·m", 0); }
   else text(ctx, "Personen ziehen ↔", 14, 22, C.muted, 13, "left", 500);
   if (S3.hold) text(ctx, "Wippe wird festgehalten", V.px, gy + 14, C.accent, 13, "center", 600);
+}
+
+/* Kräfte an der Spielplatzwippe: Gewichtskräfte (Personen, Brett), Achse, am Boden die Kraft des Bodens. */
+function forces3(ctx, V) {
+  if (!FA.on) return null;
+  const L = [{ x: -S3.al, F: S3.ml * GR }, { x: S3.ar, F: S3.mr * GR }, { x: -S3.d, F: BM * GR }].filter((q) => q.F > 0);
+  let W = 0, Wx = 0, mx = 0;
+  for (const q of L) { W += q.F; Wx += q.F * q.x; mx = Math.max(mx, q.F); }
+  const hi = Math.asin(PH / (BL / 2 - S3.d)), lo = -Math.asin(PH / (BL / 2 + S3.d));
+  let S = 0, xe = 0;
+  if (!S3.hold && S3.th > hi - 0.004) xe = BL / 2 - S3.d; else if (!S3.hold && S3.th < lo + 0.004) xe = -(BL / 2 + S3.d);
+  if (xe) S = Math.max(0, Wx / xe);
+  const Rr = W - S, s = V.s, hgt = V.gy + 22;
+  // Gewichtskräfte beginnen im Schwerpunkt (Person: Körpermitte, Brett: Brettmitte) und zeigen nach unten
+  for (const q of L) { const b = toScreen(V, q.x, 0); q.p = q.F === BM * GR && q.x === -S3.d ? b : [b[0], b[1] - 0.3 * Math.cbrt(q.F / (40 * GR)) * s]; }
+  let per = Math.min(0.9 * PH * s / mx, (V.py - V.top - 20) / Math.max(Rr, S, 1));
+  for (const q of L) per = Math.min(per, (hgt - q.p[1]) / q.F);
+  per = Math.max(per, 0.3 * s / mx);
+  for (const q of L) fArrow(ctx, q.p, 0, 1, q.F * per, C.v, null, true);
+  for (const q of L) text(ctx, fmt(q.F, 0) + " N", q.p[0] + 30, Math.min(q.p[1] + q.F * per * 0.5, hgt - 8), C.v, 12.5, "left", 600, C.mono);
+  fArrow(ctx, [V.px, V.py], 0, -1, Rr * per, C.B, fmt(Rr, 0) + " N", true);
+  if (S > 0.5) fArrow(ctx, toScreen(V, xe, 0.025), 0, -1, S * per, C.B, fmt(S, 0) + " N", true);
+  return { down: W, up: Rr + S };
 }
 
 /* ================= Station 4: Übung ================= */
@@ -894,6 +970,7 @@ function qDraw(ctx, w, h, dt) {
   leverStep(Q.st, s.arr, dt);
   const V = leverView(w, h, Q.st.th);
   drawLever(ctx, V, s.arr.map((n, i) => ({ x: xOf(i), n })));
+  sumLine(ctx, 14, h - 14, leverForces(ctx, V, s.arr, Q.st));
   ctx.save(); rrect(ctx, 12, 12, 262, 50, 8); ctx.fillStyle = withAlpha(C.surface, 0.92); ctx.fill(); ctx.strokeStyle = C.line; ctx.stroke(); ctx.restore();
   text(ctx, "Zur Erinnerung", 22, 28, C.muted, 12, "left", 600);
   text(ctx, "1 Wägestück = 0,5 N · Abstand in cm", 22, 47, C.ink, 12.5, "left", 500);
@@ -945,7 +1022,7 @@ const setAK = bindRange("k-ak", S2, "aK", (x) => x + " cm");
 const setAL = bindRange("k-al", S2, "aL", (x) => x + " cm");
 bindRadio("k-dir", S2, "dir", false);
 bindRange("k-b", S2, "b", (x) => x ? x + "°" : "senkrecht");
-$("#k-arrows").addEventListener("change", (e) => { S2.arrows = e.target.checked; });
+$$(".fa-toggle").forEach((c) => c.addEventListener("change", () => { FA.on = c.checked; $$(".fa-toggle").forEach((d) => { d.checked = FA.on; }); }));
 // Station 3
 const fixPos = () => { S3.al = clamp(S3.al, 0.2, limL()); S3.ar = clamp(S3.ar, 0.2, limR()); };
 bindRange("p-ml", S3, "ml", (x) => x ? x + " kg" : "leer");

@@ -37,7 +37,7 @@ LABS = {
               "wippe-labor", "wippe",
               "Eine Kraft dreht eine Wippe umso stärker, je größer die Kraft ist und je weiter sie vom Drehpunkt entfernt angreift. "
               "Das Produkt Kraft mal Hebelarm heißt Drehmoment. Eine Wippe ist im Gleichgewicht, wenn das Drehmoment links "
-              "genauso groß ist wie rechts: F₁ · a₁ = F₂ · a₂ (Hebelgesetz)."),
+              "genauso groß ist wie rechts: F₁ · l₁ = F₂ · l₂ (Hebelgesetz)."),
 }
 
 
