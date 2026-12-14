@@ -30,6 +30,11 @@
       "titel": "Induktions-Labor",
       "kurz": "Magnet und Spule, zwei Spulen, Generator: entdecken, wann eine Spannung induziert wird. Mit Arbeitsaufträgen und Übung.",
       "link": "https://hellsy.github.io/induktion-labor/"
+    },
+    {
+      "titel": "Kraftmesser-Labor",
+      "kurz": "Gegenstände an den Federkraftmesser hängen, zwei Kraftmesser gegeneinander ziehen lassen, Kräftegleichgewicht sehen. Mit Übungsaufgaben.",
+      "link": "https://hellsy.github.io/kraftmesser-labor/"
     }
   ]
 }

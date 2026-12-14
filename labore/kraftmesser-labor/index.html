@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kraftmesser-Labor</title>
+<meta name="claude:search" content="Interaktives Physik-Labor zum Federkraftmesser: Gegenstände anhängen und die Kraft in Newton ablesen, zwei Kraftmesser an einem Ring gegeneinander ziehen lassen und das Kräftegleichgewicht an einem hängenden Gewicht sehen. Drei Reiter mit Skalen, Kraftpfeilen und Übungsaufgaben, für Tablets. Ähnlich einer PhET-Simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15181d);--panel:light-dark(#ffffff,#1f242b);--ink:light-dark(#14213d,#e9edf2);--mut:light-dark(#5a6577,#9aa6b4);--line:light-dark(#d9d4c8,#343c46);--acc:light-dark(#e2572b,#ff7a4d);--blue:light-dark(#1f6fb2,#6db3ee);--grn:light-dark(#2f8a4c,#6fd090);--warn:light-dark(#b3261e,#ff8a80);--metal:light-dark(#c9ced6,#58616d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(14px,env(safe-area-inset-left));overflow-x:clip}
+h1,h2{font-family:Rubik,system-ui,sans-serif;margin:0;line-height:1.1}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:18px 0 10px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{margin:4px 0 0;color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header>
+  <div><h1>Kraftmesser-Labor</h1><p>Physik · Kräfte messen mit dem Federkraftmesser · g = 10 N/kg</p></div>
+  <nav class="tabs" role="tablist" aria-label="Reiter">
+    <button role="tab" id="t1" aria-selected="true" aria-controls="p1">1 Federkraftmesser</button>
+    <button role="tab" id="t2" aria-selected="false" aria-controls="p2">2 Zwei Kraftmesser am Ring</button>
+    <button role="tab" id="t3" aria-selected="false" aria-controls="p3">3 Hängendes Gewicht</button>
+    <button role="tab" id="t4" aria-selected="false" aria-controls="p4">4 Übung</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto 40px}
+.pane{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.pane[hidden]{display:none}
+@media(max-width:760px){.pane{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;justify-content:center;align-items:center;min-height:420px}
+.stage svg{width:100%;height:auto;max-height:560px}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h2{font-size:19px;margin-bottom:6px}
+.big{font-family:Rubik;font-size:34px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--panel))}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--ink);color:var(--bg)}
+.note{font-size:15px;color:var(--mut)}
+.warn{color:var(--warn);font-weight:700}
+.ok{color:var(--grn);font-weight:700}
+label.sl{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=number]{width:6.5em;min-height:44px;font-size:17px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.rules li{margin:3px 0}
+</style>
+<main>
+
+<section class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="stage"><svg id="sv1" viewBox="0 0 360 520" aria-label="Federkraftmesser mit angehängtem Gegenstand"></svg></div>
+  <div class="side">
+    <div class="card"><h2>Anzeige</h2><div class="big" id="read1">0,00 N</div><div id="msg1" class="note">Häng einen Gegenstand an den Haken.</div></div>
+    <div class="card"><h2>Gegenstand anhängen</h2><div class="row" id="objs"></div></div>
+    <div class="card"><h2>Messbereich</h2><div class="row" id="ranges"></div>
+      <p class="note">Wähle den kleinsten Messbereich, der noch reicht. Dann liest du am genauesten ab.</p></div>
+    <div class="card"><h2>Nullpunkt</h2><p class="note" id="zeroTxt">Ohne Gegenstand muss der Zeiger auf 0 stehen.</p><button class="btn sec" id="zeroBtn">Nullpunkt einstellen</button></div>
+    <div class="card rules"><h2>Regeln zum Messen</h2><ol>
+      <li>Vor dem Messen den Nullpunkt einstellen.</li>
+      <li>Passenden Messbereich wählen, nie überlasten.</li>
+      <li>Kraftmesser in Zugrichtung halten (hier: senkrecht).</li>
+      <li>Warten, bis der Zeiger ruhig steht.</li>
+      <li>Auf Augenhöhe ablesen, mit Einheit N.</li></ol></div>
+  </div>
+</section>
+
+<section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <div class="stage"><svg id="sv2" viewBox="0 0 640 300" aria-label="Ring zwischen zwei Kraftmessern"></svg></div>
+  <div class="side">
+    <div class="card"><h2>Wie stark wird gezogen?</h2>
+      <label class="sl">Links A <input type="range" id="fa" min="0" max="5" step="0.5" value="2"><span id="fav">2,0 N</span></label>
+      <label class="sl">Rechts B <input type="range" id="fb" min="0" max="5" step="0.5" value="2"><span id="fbv">2,0 N</span></label>
+      <div class="row"><button class="btn sec" id="ringReset">Ring zurück in die Mitte</button><label class="row note"><input type="checkbox" id="arr2" checked style="width:22px;height:22px"> Kraftpfeile zeigen</label></div>
+    </div>
+    <div class="card"><h2>Ergebnis</h2><div class="big" id="net2">0,0 N</div><div id="msg2"></div>
+      <p class="note">Maßstab der Pfeile: 1 Kästchen ≙ 1 N.</p></div>
+  </div>
+</section>
+
+<section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <div class="stage"><svg id="sv3" viewBox="0 0 360 520" aria-label="Hängendes Gewicht mit Kraftpfeilen"></svg></div>
+  <div class="side">
+    <div class="card"><h2>Masse wählen</h2>
+      <label class="sl">Masse <input type="range" id="m3" min="50" max="500" step="50" value="200"><span id="m3v">200 g</span></label></div>
+    <div class="card"><h2>Kräfte am Gewicht</h2>
+      <p><b style="color:var(--acc)">Gewichtskraft F<sub>G</sub></b> zieht nach unten: <span id="fg3"></span></p>
+      <p><b style="color:var(--blue)">Federkraft F<sub>F</sub></b> zieht nach oben: <span id="ff3"></span></p>
+      <p id="msg3" class="ok">Beide Kräfte sind gleich groß und zeigen in entgegengesetzte Richtungen: Kräftegleichgewicht. Das Gewicht hängt ruhig.</p>
+      <button class="btn sec" id="shake">Anstoßen</button>
+      <p class="note">Maßstab der Pfeile: Abstand von Strich zu Strich ≙ 1 N.</p></div>
+  </div>
+</section>
+
+<section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+  <div class="stage"><svg id="sv4" viewBox="0 0 360 520" aria-label="Kraftmesser zum Ablesen"></svg></div>
+  <div class="side">
+    <div class="card"><h2>Aufgabe <span id="qn">1</span></h2>
+      <p id="q4">Lies die Kraft ab.</p>
+      <div class="row"><input type="number" id="ans" step="0.1" inputmode="decimal" aria-label="Antwort"><span id="unit4">N</span><button class="btn" id="check">Prüfen</button></div>
+      <p id="fb4" aria-live="polite"></p>
+      <button class="btn sec" id="next4">Nächste Aufgabe</button></div>
+    <div class="card"><h2>Punkte</h2><div class="big" id="score">0 von 0</div>
+      <p class="note">Teil a: Kraft ablesen. Teil b: Masse berechnen mit m = F<sub>G</sub> : g, g = 10 N/kg (also 1 N ≙ 100 g).</p></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+/* Tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(i){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);document.getElementById('p'+(j+1)).hidden=i!==j});draw1();draw2();draw3();draw4();}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>show(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight')tabs[(i+1)%4].focus(),show((i+1)%4);if(e.key==='ArrowLeft')tabs[(i+3)%4].focus(),show((i+3)%4)})});
+
+/* Kraftmesser zeichnen: Rohr mit Skala, Feder, Zeiger, Haken, Last */
+function meter(svg,{F,range,offset=0,obj=null,arrows=false,swing=0}){
+  svg.innerHTML='';
+  const ink=css('--ink'),mut=css('--mut'),metal=css('--metal'),acc=css('--acc'),blue=css('--blue'),panel=css('--panel');
+  const x=180,top=30,tubeH=300,len=240; // Skalenlänge
+  const shown=Math.max(0,Math.min(F+offset,range*1.12));
+  const ext=shown/range*len;
+  el('rect',{x:x-6,y:4,width:12,height:28,rx:4,fill:metal},svg);
+  el('rect',{x:x-34,y:top,width:68,height:tubeH,rx:10,fill:panel,stroke:ink,'stroke-width':3},svg);
+  // Skala
+  const steps=range===1?0.1:range===5?0.5:1, sub=range===1?0.05:range===5?0.1:0.2;
+  for(let v=0;v<=range+1e-9;v+=sub){
+    const y=top+30+v/range*len, major=Math.abs(v/steps-Math.round(v/steps))<1e-6;
+    el('line',{x1:x-34,y1:y,x2:x-34+(major?18:9),y2:y,stroke:ink,'stroke-width':major?2:1},svg);
+    if(major){const t=el('text',{x:x-38,y:y+5,'text-anchor':'end','font-size':13,fill:ink,'font-family':'Rubik'},svg);t.textContent=fmt(v,range===1?1:range===5?1:0);}
+  }
+  const tt=el('text',{x:x+40,y:top+24,'font-size':14,fill:mut},svg);tt.textContent='N';
+  const rb=el('text',{x:x,y:top+tubeH+22,'text-anchor':'middle','font-size':13,fill:mut},svg);rb.textContent='Messbereich '+range+' N';
+  // Feder im Rohr
+  const y0=top+14, y1=top+30+ext; let d=`M${x} ${y0}`;const n=14;
+  for(let i=1;i<=n;i++){const y=y0+(y1-y0)*i/n;d+=` L${x+(i%2?14:-14)} ${y-(y1-y0)/(2*n)} L${x} ${y}`}
+  el('path',{d,fill:'none',stroke:mut,'stroke-width':2},svg);
+  // Zeiger
+  el('rect',{x:x-30,y:y1-3,width:60,height:6,rx:2,fill:acc},svg);
+  // Stange und Haken
+  const hy=Math.max(y1,top+tubeH)+10;
+  el('line',{x1:x,y1:y1,x2:x,y2:hy+20,stroke:ink,'stroke-width':3},svg);
+  el('path',{d:`M${x} ${hy+20} q0 14 -10 14 q-10 0 -10 -10`,fill:'none',stroke:ink,'stroke-width':3},svg);
+  if(obj){
+    const g=el('g',{transform:`rotate(${swing} ${x} ${hy+34})`},svg);
+    el('line',{x1:x-14,y1:hy+30,x2:x-14,y2:hy+48,stroke:ink,'stroke-width':2},g);
+    const cy=hy+48+obj.h/2;
+    if(obj.shape==='circle')el('circle',{cx:x-14,cy,r:obj.h/2,fill:obj.color,stroke:ink,'stroke-width':2},g);
+    else el('rect',{x:x-14-obj.w/2,y:hy+48,width:obj.w,height:obj.h,rx:6,fill:obj.color,stroke:ink,'stroke-width':2},g);
+    const lb=el('text',{x:x-14,y:cy+5,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#14213d'},g);lb.textContent=obj.label;
+    if(arrows){
+      const u=22, cx=x+60;
+      el('line',{x1:cx-8,y1:cy,x2:cx+8,y2:cy,stroke:mut},svg);
+      arrow(svg,cx,cy,cx,cy+F*u,acc,'F_G');
+      arrow(svg,cx,cy,cx,cy-F*u,blue,'F_F');
+      for(let i=0;i<=5;i++)el('line',{x1:cx+30,y1:cy+i*u,x2:cx+38,y2:cy+i*u,stroke:mut},svg);
+    }
+  }
+}
+function arrow(svg,x1,y1,x2,y2,col,lab){
+  const L=Math.hypot(x2-x1,y2-y1); if(L<2)return;
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,h=12;
+  el('line',{x1,y1,x2:x2-ux*h,y2:y2-uy*h,stroke:col,'stroke-width':5,'stroke-linecap':'round'},svg);
+  el('path',{d:`M${x2} ${y2} L${x2-ux*h-uy*7} ${y2-uy*h+ux*7} L${x2-ux*h+uy*7} ${y2-uy*h-ux*7}Z`,fill:col},svg);
+  if(lab){const t=el('text',{x:x2+(uy?14:0),y:y2+(ux?-10:5),'font-size':14,'font-weight':700,fill:col},svg);t.innerHTML=lab.replace('_','<tspan baseline-shift="sub" font-size="10">')+'</tspan>'}
+}
+
+/* Reiter 1 */
+const OBJ=[
+ {id:'w50',label:'50 g',m:50,shape:'rect',w:34,h:30,color:'#c9ced6'},
+ {id:'apfel',label:'Apfel',m:100,shape:'circle',w:50,h:50,color:'#e0574b'},
+ {id:'handy',label:'Handy',m:200,shape:'rect',w:44,h:80,color:'#8fa3bf'},
+ {id:'maeppchen',label:'Mäppchen',m:300,shape:'rect',w:90,h:40,color:'#f2c14e'},
+ {id:'flasche',label:'Flasche',m:500,shape:'rect',w:44,h:110,color:'#7cc0d8'},
+ {id:'buch',label:'Buch',m:800,shape:'rect',w:80,h:60,color:'#9b7bd1'}];
+let cur=null, range=5, offset=0.3, zeroed=false;
+const objs=$('#objs'), rg=$('#ranges');
+objs.innerHTML='<button class="chip" data-o="" aria-pressed="true">nichts</button>'+OBJ.map(o=>`<button class="chip" data-o="${o.id}" aria-pressed="false">${o.label}</button>`).join('');
+rg.innerHTML=[1,5,10].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r===5}">${r} N</button>`).join('');
+objs.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;cur=OBJ.find(o=>o.id===b.dataset.o)||null;objs.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));draw1()});
+rg.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=+b.dataset.r;rg.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));offset=zeroed?0:offset;draw1()});
+$('#zeroBtn').addEventListener('click',()=>{if(cur){$('#zeroTxt').innerHTML='<span class="warn">Erst den Gegenstand abnehmen, dann den Nullpunkt einstellen.</span>';return}offset=0;zeroed=true;$('#zeroTxt').innerHTML='<span class="ok">Nullpunkt eingestellt. Der Zeiger steht auf 0.</span>';draw1()});
+function draw1(){
+  const F=cur?cur.m/100:0;
+  meter($('#sv1'),{F,range,offset,obj:cur});
+  const r=F+offset, over=F>range;
+  $('#read1').textContent=over?'über '+range+' N':fmt(Math.min(r,range),2)+' N';
+  let m='';
+  if(over)m='<span class="warn">Überlastet! Die Feder wird überdehnt und kann kaputtgehen. Wähle einen größeren Messbereich.</span>';
+  else if(!zeroed&&offset)m='<span class="warn">Achtung: Der Nullpunkt ist nicht eingestellt. Ohne Gegenstand zeigt der Zeiger schon '+fmt(offset,1)+' N.</span>';
+  else if(cur)m=`${cur.label}: m = ${cur.m} g = ${fmt(cur.m/1000,3)} kg → F<sub>G</sub> = ${fmt(cur.m/1000,3)} kg · 10 N/kg = ${fmt(F,1)} N`+(range>=5&&F<=1?' <br><span class="note">Tipp: Hier reicht auch der Messbereich 1 N.</span>':'');
+  else m='Häng einen Gegenstand an den Haken.';
+  $('#msg1').innerHTML=m;
+}
+
+/* Reiter 2 */
+let pos=0,vel=0,raf2=null;
+function draw2(){
+  const svg=$('#sv2');svg.innerHTML='';
+  const ink=css('--ink'),mut=css('--mut'),acc=css('--acc'),blue=css('--blue'),panel=css('--panel'),line=css('--line');
+  const A=+$('#fa').value,B=+$('#fb').value,cx=320+pos,cy=150,u=40;
+  for(let i=0;i<=16;i++)el('line',{x1:i*u,y1:60,x2:i*u,y2:240,stroke:line,'stroke-width':1},svg);
+  // Kraftmesser waagerecht
+  function km(x0,dir,Fv,col){
+    const len=150, ext=Fv/5*100, xe=x0+dir*(len);
+    el('rect',{x:Math.min(x0,xe),y:cy-18,width:len,height:36,rx:8,fill:panel,stroke:ink,'stroke-width':2.5},svg);
+    for(let v=0;v<=5;v+=1){const xx=x0+dir*(20+v*20);el('line',{x1:xx,y1:cy-18,x2:xx,y2:cy-6,stroke:ink,'stroke-width':1.5},svg);const t=el('text',{x:xx,y:cy-22,'text-anchor':'middle','font-size':11,fill:mut},svg);t.textContent=v}
+    const px=x0+dir*(20+ext);
+    el('rect',{x:px-3,y:cy-16,width:6,height:32,fill:col},svg);
+    return x0;
+  }
+  const leftEnd=cx-28, rightEnd=cx+28;
+  km(leftEnd-130,-1,A,acc); el('line',{x1:leftEnd-130,y1:cy,x2:leftEnd,y2:cy,stroke:ink,'stroke-width':3},svg);
+  km(rightEnd+130,1,B,acc); el('line',{x1:rightEnd+130,y1:cy,x2:rightEnd,y2:cy,stroke:ink,'stroke-width':3},svg);
+  const ta=el('text',{x:leftEnd-210,y:cy+42,'text-anchor':'middle','font-size':15,'font-weight':700,fill:ink},svg);ta.textContent='A: '+fmt(A,1)+' N';
+  const tb=el('text',{x:rightEnd+210,y:cy+42,'text-anchor':'middle','font-size':15,'font-weight':700,fill:ink},svg);tb.textContent='B: '+fmt(B,1)+' N';
+  el('circle',{cx,cy,r:26,fill:'none',stroke:ink,'stroke-width':7},svg);
+  if($('#arr2').checked){
+    arrow(svg,cx,cy+70,cx-A*u,cy+70,blue,'');arrow(svg,cx,cy+70,cx+B*u,cy+70,blue,'');
+    const net=B-A; if(Math.abs(net)>0.01)arrow(svg,cx,cy+100,cx+net*u,cy+100,acc,'');
+    const tn=el('text',{x:cx,y:cy+128,'text-anchor':'middle','font-size':13,fill:acc},svg);tn.textContent=Math.abs(net)>0.01?'Gesamtkraft':'';
+  }
+  const net=B-A;
+  $('#fav').textContent=fmt(A,1)+' N';$('#fbv').textContent=fmt(B,1)+' N';
+  $('#net2').textContent='Gesamtkraft: '+fmt(Math.abs(net),1)+' N';
+  $('#msg2').innerHTML=Math.abs(net)<0.01?'<span class="ok">Beide Kräfte sind gleich groß und entgegengesetzt. Kräftegleichgewicht: Der Ring bleibt in Ruhe.</span>':`<span class="warn">Die Kräfte sind ungleich. Der Ring bewegt sich nach ${net>0?'rechts zu B':'links zu A'}.</span>`;
+}
+function step2(){const net=+$('#fb').value-+$('#fa').value;
+  if(Math.abs(net)>0.01){vel+=net*0.05;vel*=0.95;pos+=vel;}else{vel*=0.8;pos+=vel}
+  if(pos>110){pos=110;vel=0}if(pos<-110){pos=-110;vel=0}
+  draw2(); raf2=Math.abs(vel)>0.01||Math.abs(net)>0.01&&Math.abs(pos)<110?requestAnimationFrame(step2):null;}
+function kick2(){if(!raf2)raf2=requestAnimationFrame(step2)}
+['#fa','#fb'].forEach(s=>$(s).addEventListener('input',()=>{draw2();kick2()}));
+$('#arr2').addEventListener('change',draw2);
+$('#ringReset').addEventListener('click',()=>{pos=0;vel=0;draw2()});
+
+/* Reiter 3 */
+let sw=0,swv=0,raf3=null;
+function draw3(){
+  const m=+$('#m3').value,F=m/100;
+  $('#m3v').textContent=m+' g';
+  $('#fg3').textContent=`F_G = ${fmt(m/1000,2)} kg · 10 N/kg = ${fmt(F,1)} N`.replace('F_G =','');
+  $('#ff3').textContent=fmt(F,1)+' N';
+  meter($('#sv3'),{F,range:5,obj:{label:m+' g',shape:'rect',w:46,h:24+m/12,color:'#c9ced6'},arrows:true,swing:sw});
+}
+function step3(){swv+=-sw*0.08;swv*=0.94;sw+=swv;draw3();raf3=Math.abs(sw)>0.1||Math.abs(swv)>0.1?requestAnimationFrame(step3):(sw=0,null)}
+$('#m3').addEventListener('input',draw3);
+$('#shake').addEventListener('click',()=>{swv=4;if(!raf3)raf3=requestAnimationFrame(step3)});
+
+/* Reiter 4: Übung */
+let q=null,qn=0,pts=0,tot=0,part='a';
+function newQ(){
+  const ranges=[1,5,10], r=ranges[Math.floor(Math.random()*3)];
+  const stepv=r===1?0.05:r===5?0.1:0.2;
+  const F=Math.round((stepv+Math.random()*(r-stepv))/stepv)*stepv;
+  q={r,F:+F.toFixed(2)};qn++;part='a';
+  $('#qn').textContent=qn;$('#q4').innerHTML=`a) Lies die Kraft ab. Messbereich ${r} N.`;$('#unit4').textContent='N';
+  $('#ans').value='';$('#fb4').textContent='';draw4();
+}
+function draw4(){if(q)meter($('#sv4'),{F:q.F,range:q.r,obj:{label:'?',shape:'rect',w:50,h:50,color:'#f2c14e'}})}
+$('#check').addEventListener('click',()=>{
+  const v=parseFloat($('#ans').value.replace(',','.'));if(isNaN(v))return;
+  if(part==='a'){tot++;const tol=q.r===1?0.03:q.r===5?0.06:0.12;
+    if(Math.abs(v-q.F)<=tol){pts++;$('#fb4').innerHTML=`<span class="ok">Richtig: ${fmt(q.F,2)} N.</span>`}
+    else $('#fb4').innerHTML=`<span class="warn">Nicht ganz. Richtig ist ${fmt(q.F,2)} N. Zähle die kleinen Striche zwischen den Zahlen.</span>`;
+    part='b';$('#q4').innerHTML=`b) Wie groß ist die Masse des Gegenstands? (g = 10 N/kg)`;$('#unit4').textContent='g';$('#ans').value='';
+  }else{tot++;const m=q.F*100;
+    if(Math.abs(v-m)<=Math.max(3,m*0.03)){pts++;$('#fb4').innerHTML+=`<br><span class="ok">Richtig: m = ${fmt(q.F,2)} N : 10 N/kg = ${fmt(q.F/10,3)} kg = ${Math.round(m)} g.</span>`}
+    else $('#fb4').innerHTML+=`<br><span class="warn">Richtig ist m = ${fmt(q.F,2)} N : 10 N/kg = ${fmt(q.F/10,3)} kg = ${Math.round(m)} g.</span>`;
+    part='done';
+  }
+  $('#score').textContent=pts+' von '+tot;
+});
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter')$('#check').click()});
+$('#next4').addEventListener('click',newQ);
+
+new MutationObserver(()=>{draw1();draw2();draw3();draw4()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+newQ();draw1();draw2();draw3();
+}
+</script>
+</body>
+</html>
