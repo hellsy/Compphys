@@ -51,7 +51,8 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem
 h1 .f { color: var(--c-f); }
 .sub { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
 .top-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .tabs { grid-template-columns: minmax(0, 1fr); } }
 .tab {
   font: 600 15.5px/1.2 var(--font-body); color: var(--ink); background: var(--surface); cursor: pointer; text-align: left;
   padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; min-width: 0;
@@ -110,9 +111,25 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 10
 .formula { font-family: var(--font-mono); font-size: 13px; background: var(--bg); border-radius: 6px; padding: 8px 10px; line-height: 1.7; overflow-x: auto; }
 kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--stage); color: var(--ink); }
 /* Vollbild für die Tafel: nur Simulation und Steuerpult */
+.main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.mess h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mess-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 700px) { .mess-grid { grid-template-columns: minmax(0, 1fr); } }
+.plot-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.plot-title small { font-weight: 400; color: var(--muted); }
+.mess canvas { display: block; width: 100%; height: 260px; border-radius: 8px; background: var(--stage); border: 1px solid var(--line); }
+.mtable-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; }
+.mtable { border-collapse: collapse; font-size: 14px; width: 100%; }
+.mtable th, .mtable td { border: 1px solid var(--line); padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.mtable td { font-family: var(--font-mono); font-size: 13px; }
+.mtable th { background: var(--bg); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
+.mtable td.l, .mtable th.l { text-align: left; font-family: var(--font-body); }
+.mtable tr.new td { background: color-mix(in srgb, var(--c-f) 14%, transparent); }
+.mess .empty { color: var(--muted); font-size: 14px; margin: 0; }
 .layout:fullscreen { background: var(--bg); padding: 14px; overflow: auto; grid-template-columns: minmax(0, 1fr) 330px; }
 .layout:fullscreen #sim { height: calc(100vh - 80px); }
 .layout:fullscreen .guide { display: none; }
+.layout:fullscreen .mess canvas { height: 300px; }
 @media (max-width: 920px) { #sim { height: clamp(400px, 56vh, 600px); } }
 </style>
 </head>
@@ -121,7 +138,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   <header>
     <div>
       <h1>Induktion <span class="f">·</span> Demonstrationsversuche</h1>
-      <p class="sub">Zwei Versuche zum Vorführen an der Tafel oder am Beamer. Alles, was man sieht, wird live gerechnet.</p>
+      <p class="sub">Drei Versuche zum Vorführen an der Tafel oder am Beamer. Alles, was man sieht, wird live gerechnet.</p>
     </div>
     <div class="top-btns">
       <button class="btn" id="btnTheme" type="button">Beamer: dunkel</button>
@@ -132,15 +149,34 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   <nav class="tabs" role="tablist" aria-label="Versuche">
     <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span>Magnet in die Spule<small>Zeigt das Messgerät etwas an?</small></button>
     <button class="tab" role="tab" data-mode="ring" type="button"><span class="num">2</span>Thomsonscher Ringversuch<small>Beim Einschalten springt der Ring</small></button>
+    <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span>Leiter im Magnetfeld<small>U = B · l · v nachmessen</small></button>
   </nav>
 
   <div class="layout" id="layout">
+    <div class="main-col">
     <div class="stage">
       <canvas id="sim" aria-label="Simulation des Versuchs"></canvas>
       <div class="stage-bar">
         <span class="status" id="status">–</span>
         <span id="keys"></span>
       </div>
+    </div>
+
+    <div class="card mess">
+      <h2><span>Messreihe <span style="text-transform:none;letter-spacing:0;font-weight:500">· jeder Versuch wird automatisch eingetragen</span></span>
+        <span class="btn-row">
+          <label class="check" id="fitWrap" style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)"><input type="checkbox" id="fitLine" checked>Ursprungsgerade</label>
+          <button class="btn" id="measUndo" type="button">Letzte Zeile löschen</button>
+          <button class="btn" id="measClear" type="button">Alles löschen</button>
+          <button class="btn" id="measCopy" type="button">Tabelle kopieren</button>
+        </span></h2>
+      <div class="mess-grid">
+        <div><div class="plot-title" id="pCurvesTitle"></div><canvas id="pCurves"></canvas></div>
+        <div><div class="plot-title" id="pScTitle"></div><canvas id="pScatter"></canvas></div>
+      </div>
+      <div class="mtable-wrap"><table class="mtable" id="mtable"></table></div>
+      <p class="empty" id="measEmpty"></p>
+    </div>
     </div>
 
     <div class="panel">
@@ -237,6 +273,66 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
         <p class="hint">Ströme als Spitzenwerte der letzten Zehntelsekunde.</p>
       </div>
 
+      <!-- Versuch 3 -->
+      <div class="card" data-for="leiter">
+        <h2>Steuerung</h2>
+        <div class="btn-row">
+          <button class="btn big go" id="lGo" type="button">Durchziehen →</button>
+          <button class="btn big" id="lBack" type="button">← Zurück</button>
+        </div>
+        <p class="hint">Oder den Stab am Griff mit der Maus oder dem Finger ziehen.</p>
+        <div class="ctl">
+          <div class="ctl-head"><span>Geschwindigkeit v</span><output id="lVOut"></output></div>
+          <input type="range" id="lV" min="10" max="200" step="10" value="50">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Flussdichte B</span><output id="lBOut"></output></div>
+          <input type="range" id="lB" min="0.05" max="0.5" step="0.05" value="0.3">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Länge l (Schienenabstand)</span><output id="lLOut"></output></div>
+          <input type="range" id="lL" min="0.05" max="0.2" step="0.01" value="0.1">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Messbereich</span></div>
+          <div class="seg">
+            <input type="radio" name="lR" id="lR30" value="0.03"><label for="lR30">±30 mV</label>
+            <input type="radio" name="lR" id="lR100" value="0.1" checked><label for="lR100">±100 mV</label>
+            <input type="radio" name="lR" id="lR300" value="0.3"><label for="lR300">±300 mV</label>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn" id="lFlipB" type="button">Magnetfeld umpolen</button></div>
+        <label class="check"><input type="checkbox" id="lCharges" checked>Ladungstrennung im Stab zeigen</label>
+        <label class="check"><input type="checkbox" id="lFormula" checked>Formel mit Zahlen zeigen</label>
+        <label class="check"><input type="checkbox" id="lChart" checked>Schreiber U(t)</label>
+      </div>
+      <div class="card" data-for="leiter">
+        <h2>Messwerte</h2>
+        <dl class="readouts">
+          <dt>Geschwindigkeit v</dt><dd id="lVr">–</dd>
+          <dt>gemessen U</dt><dd id="lU">–</dd>
+          <dt>berechnet B · l · v</dt><dd id="lUc">–</dd>
+        </dl>
+      </div>
+
+      <div class="card guide" data-for="leiter">
+        <h2>Ablauf an der Tafel</h2>
+        <ol class="steps">
+          <li><p class="q">Der Stab liegt ruhig im Magnetfeld. Zeigt das Messgerät etwas an?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Nein. Ohne Bewegung keine Spannung.</p></details></li>
+          <li><p class="q">Stab gleichmäßig durch das Feld ziehen. Wie sieht die Messkurve aus?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Solange der Stab im Feld ist, zeigt das Gerät eine konstante Spannung, außerhalb null. Zurückziehen dreht das Vorzeichen um, Umpolen des Felds auch.</p></details></li>
+          <li><p class="q">Messreihe: Geschwindigkeit verdoppeln, verdreifachen. Was passiert mit U?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>U verdoppelt bzw. verdreifacht sich: U ist proportional zu v, die Messpunkte liegen auf einer Ursprungsgeraden.</p></details></li>
+          <li><p class="q">Jetzt B und l verändern. Wie hängt U davon ab?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Auch proportional. Zusammen: U = B · l · v. Die Steigung der Geraden ist B · l.</p></details></li>
+          <li><p class="q">Woher kommt die Spannung?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Die Elektronen im Stab bewegen sich mit dem Stab durch das Magnetfeld. Die Lorentzkraft schiebt sie an ein Ende: Ein Ende wird negativ, das andere positiv.</p></details></li>
+        </ol>
+        <p class="merke"><b>Merksatz:</b> Bewegt sich ein Leiter der Länge l mit der Geschwindigkeit v senkrecht durch ein Magnetfeld B, entsteht die Spannung U = B · l · v.</p>
+        <details><summary>Für Profis (Oberstufe)</summary><div class="formula">Gleichgewicht: e·v·B = e·E, U = E·l = B·l·v<br>oder: Φ = B·l·x, U = dΦ/dt = B·l·v</div></details>
+      </div>
+
       <div class="card guide" data-for="magnet">
         <h2>Ablauf an der Tafel</h2>
         <ol class="steps">
@@ -250,7 +346,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
             <details><summary>Beobachtung und Erklärung</summary><p>Je schneller sich das Feld ändert und je mehr Windungen die Spule hat, desto größer die Spannung. Doppelte Windungszahl gibt doppelte Spannung.</p></details></li>
         </ol>
         <p class="merke"><b>Merksatz:</b> In einer Spule wird eine Spannung induziert, wenn sich das Magnetfeld in ihr ändert.</p>
-        <details><summary>Für Profis (Oberstufe)</summary><div class="formula">U<sub>ind</sub> = −N · dΦ/dt<br>Φ = magnetischer Fluss durch eine Windung</div></details>
+        <details><summary>Messreihe auswerten</summary><p>Mehrmals mit verschiedenem Tempo einstecken: U<sub>max</sub> wächst proportional zur Geschwindigkeit (Ursprungsgerade), doppelte Windungszahl gibt die doppelte Steigung. Die Fläche unter der Kurve (Spannungsstoß) bleibt aber gleich: Schnell heißt hoher, schmaler Ausschlag, langsam heißt niedriger, breiter Ausschlag.</p></details>
+        <details><summary>Für Profis (Oberstufe)</summary><div class="formula">U<sub>ind</sub> = −N · dΦ/dt<br>Spannungsstoß ∫U dt = N · ΔΦ (unabhängig vom Tempo)</div></details>
       </div>
 
       <div class="card guide" data-for="ring">
@@ -268,6 +365,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
             <details><summary>Beobachtung und Erklärung</summary><p>Kupfer leitet besser, ist aber über dreimal so schwer: Er springt weniger hoch. Ein in flüssigem Stickstoff gekühlter Ring hat einen viel kleineren Widerstand, der Strom ist größer, er fliegt viel höher.</p></details></li>
         </ol>
         <p class="merke"><b>Lenzsche Regel:</b> Der induzierte Strom ist so gerichtet, dass sein Magnetfeld der Änderung entgegenwirkt.</p>
+        <details><summary>Messreihe auswerten</summary><p>Für jeden Ring die Stromstärke schrittweise erhöhen: Die Sprunghöhe wächst stark mit der Stromstärke (etwa quadratisch, weil Ringstrom und Spulenfeld beide mit I wachsen). Alu liegt über Kupfer, der Ring mit Schlitz bleibt bei null. Die Messkurven zeigen den Flug h(t) jedes Sprungs.</p></details>
         <details><summary>Für Profis (Oberstufe)</summary><div class="formula">Ring: L·dI<sub>R</sub>/dt + R·I<sub>R</sub> = −d(M·I)/dt<br>Kraft: F = I · I<sub>R</sub> · dM/dz</div></details>
       </div>
     </div>
@@ -283,6 +381,11 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
      summiert über 40 Windungslagen, skaliert auf N Windungen. U = −dΦ/dt als Differenzenquotient (4 Teilschritte pro Bild).
      Der Magnet folgt Maus/Finger bzw. der Automatik über ein kritisch gedämpftes Nachlaufglied (τ = 30 ms).
      Zeigerinstrument: gedämpfter Oszillator θ'' = ω0²(U/U_Bereich − θ) − 2ζω0θ', f0 = 1,6 Hz, ζ = 0,45, Anschlag bei ±112 %.
+   Versuch 3 (Leiter im Magnetfeld): Stab auf Schienen, homogenes Feld B im Bereich |x| < 15 cm mit 1 cm weichem Rand.
+     U = B(x)·l·v (Lorentzkraft auf die Elektronen bzw. U = dΦ/dt mit Φ = ∫B·l dx), Messgerät wie in Versuch 1.
+   Messreihe: Ein Versuch beginnt, wenn sich Magnet/Stab bewegt bzw. eingeschaltet wird, und endet, wenn er wieder ruht,
+     die Richtung wechselt, der Ring gelandet ist oder ausgeschaltet wird. Die Ursprungsgerade ist eine Ausgleichsgerade
+     durch den Ursprung (Steigung k = Σxy/Σx²).
    Versuch 2 (Thomsonscher Ring): Gegeninduktivität M(z) = M0·exp(−z/λ) auf dem Eisenkern, oberhalb des Kerns schneller abfallend.
      Spulenstrom: Gleichstrom I = I0·(1−e^(−t/τ)), Wechselstrom I = I0·sin(ωt), 50 Hz; Ausschalten mit τ_aus = 3 ms.
      Ring als RL-Kreis: L·dI_R/dt + R·I_R = −d(M·I)/dt (implizites Euler-Verfahren, Δt = 20 µs).
@@ -371,7 +474,9 @@ function setMode(m) {
   $$("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== m; });
   $("#keys").innerHTML = m === "magnet"
     ? "<kbd>Leertaste</kbd> einstecken / herausziehen · <kbd>←</kbd><kbd>→</kbd> bewegen · <kbd>U</kbd> umdrehen"
-    : "<kbd>Leertaste</kbd> ein / aus · <kbd>R</kbd> Ring zurücklegen · <kbd>Z</kbd> Zeitlupe";
+    : m === "ring" ? "<kbd>Leertaste</kbd> ein / aus · <kbd>R</kbd> Ring zurücklegen · <kbd>Z</kbd> Zeitlupe"
+    : "<kbd>Leertaste</kbd> durchziehen / zurück · <kbd>←</kbd><kbd>→</kbd> bewegen · <kbd>U</kbd> Feld umpolen";
+  if (typeof renderTable === "function" && $("#mtable")) try { renderTable(); } catch (e) {}
   try { history.replaceState(null, "", "#" + m); } catch (e) {}
 }
 $$(".tab").forEach((t) => t.addEventListener("click", () => setMode(t.dataset.mode)));
@@ -428,6 +533,10 @@ function m1Step(dt) {
   M1.dotPh += M1.U / M1.range * dt * 2.2;
   if (Math.abs(M1.U) > Math.abs(M1.Umax)) M1.Umax = M1.U;
   M1.hist.push([M1.t, M1.U / M1.range]);
+  runTrack(M1, dt, M1.U, Math.abs(M1.v) > 0.004, (run) => {
+    if (Math.abs(run.Umax) < 0.0008) return;
+    addMeas("magnet", { dir: run.dir, v: run.vmax, N: M1.N, U: run.Umax, area: run.area, curve: run.curve });
+  }, () => (Math.abs(m1Flux(M1.xm)) > Math.abs(M1.run.P0) ? "hinein" : "heraus"));
   while (M1.hist.length && M1.hist[0][0] < M1.t - 6) M1.hist.shift();
 }
 function m1Geo() {
@@ -457,7 +566,7 @@ function m1Draw() {
   ctx.lineWidth = 3.2; ctx.lineCap = "round";
   ctx.strokeStyle = C.bad; ctx.beginPath(); ctx.moveTo(cL[0], cL[1]); ctx.bezierCurveTo(cL[0] - 30, cL[1] - 60, tL[0] - 20, tL[1] + 50, tL[0], tL[1]); ctx.stroke();
   ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(cR[0], cR[1]); ctx.bezierCurveTo(cR[0] + 30, cR[1] - 60, tR[0] + 20, tR[1] + 50, tR[0], tR[1]); ctx.stroke();
-  drawGalvo(gx, gy, gw, gh);
+  drawGalvo(gx, gy, gw, gh, M1.th, M1.range);
   for (const [t, col] of [[tL, C.bad], [tR, C.ink]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(t[0], t[1], 6, 0, TAU); ctx.fill(); }
 
   if (chartOn) {
@@ -538,7 +647,7 @@ function drawMagnet(cx, cy, len, hgt, pol, fs) {
   ctx.fillText(pol > 0 ? "S" : "N", left + len * 0.2, cy + 1);
   ctx.fillText(pol > 0 ? "N" : "S", left + len * 0.8, cy + 1);
 }
-function drawGalvo(gx, gy, gw, gh) {
+function drawGalvo(gx, gy, gw, gh, th, range) {
   const fs = clamp(gh / 13, 11, 22);
   ctx.fillStyle = C.dark ? "#232b37" : "#3a4352";
   rrect(gx - gw / 2, gy, gw, gh, 14); ctx.fill();
@@ -555,7 +664,7 @@ function drawGalvo(gx, gy, gw, gh) {
   ctx.strokeStyle = C.bad; ctx.beginPath(); ctx.arc(px, py, r - 6, -Math.PI / 2 - amax, -Math.PI / 2); ctx.stroke();
   ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.arc(px, py, r - 6, -Math.PI / 2, -Math.PI / 2 + amax); ctx.stroke();
   ctx.globalAlpha = 1;
-  const R = M1.range * 1000;
+  const R = range * 1000;
   for (let i = -20; i <= 20; i++) {
     const a = -Math.PI / 2 + i / 20 * amax, major = i % 5 === 0;
     const r1 = r, r2 = r + (major ? fs * 0.8 : fs * 0.4);
@@ -570,7 +679,7 @@ function drawGalvo(gx, gy, gw, gh) {
   ctx.fillStyle = "#3a4352"; ctx.font = font(fs * 1.05, 700, C.display); ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("mV", px, py - r * 0.45);
   // Zeiger
-  const a = -Math.PI / 2 + M1.th * amax;
+  const a = -Math.PI / 2 + th * amax;
   ctx.strokeStyle = C.dark ? "#d2402f" : "#c0392b"; ctx.lineWidth = 3; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * (r + fs * 0.4), py + Math.sin(a) * (r + fs * 0.4)); ctx.stroke();
   ctx.fillStyle = "#1a1f29"; ctx.beginPath(); ctx.arc(px, py, fs * 0.5, 0, TAU); ctx.fill();
@@ -610,6 +719,31 @@ $$('input[name="mR"]').forEach((el) => el.addEventListener("change", () => { M1.
 /* ======================================================================
    Versuch 2: Thomsonscher Ringversuch
    ====================================================================== */
+/* ---------- Messreihe: Versuch erkennen ---------- */
+// Läuft, solange moving wahr ist (oder bis die Bewegungsrichtung wechselt); kurze Ruhe (0,25 s) beendet den Versuch.
+function runTrack(S, dt, U, moving, done, dirFn) {
+  const vs = Math.sign(S.v);
+  if (!S.run) {
+    if (moving) S.run = { t: 0, curve: [], Umax: 0, area: 0, vmax: 0, still: 0, vs, P0: S.Phi || 0, pre: (S.pre || []).slice() };
+    S.pre = (S.pre || []); S.pre.push(U); if (S.pre.length > 6) S.pre.shift();
+    return;
+  }
+  const r = S.run;
+  r.t += dt; r.area += U * dt;
+  if (Math.abs(U) > Math.abs(r.Umax)) r.Umax = U;
+  r.vmax = Math.max(r.vmax, Math.abs(S.v));
+  if (Math.abs(U) > 0.6 * Math.abs(r.Umax) && Math.abs(U) > 1e-5) { r.vsum = (r.vsum || 0) + Math.abs(S.v) * dt; r.tsum = (r.tsum || 0) + dt; }
+  if (r.curve.length < 1500) r.curve.push([r.t, U]);
+  r.still = moving ? 0 : r.still + dt;
+  const flip = moving && vs !== 0 && r.vs !== 0 && vs !== r.vs && Math.abs(S.v) > 0.02;
+  if (r.vs === 0 && vs !== 0) r.vs = vs;
+  if (r.still > 0.25 || flip || r.t > 12) {
+    r.dir = dirFn ? dirFn() : "";
+    S.run = null;
+    if (r.t > 0.05) done(r);
+  }
+}
+
 const MAT = {
   al:   { name: "Aluminium", rho: 2.65e-8, dens: 2700, c: 900, T0: 20, col: "#b9c1cb" },
   cu:   { name: "Kupfer", rho: 1.68e-8, dens: 8960, c: 385, T0: 20, col: "#c47a3f" },
@@ -675,16 +809,30 @@ function r2Step(simDt) {
   while (R2.peakIr.length && R2.peakIr[0][0] < R2.t - 0.1) R2.peakIr.shift();
   R2.cDot += (R2.ac ? 0 : R2.I / 10) * simDt * 3;
 }
+function r2Track() {
+  const r = R2.run;
+  if (!r) return;
+  r.curve.push([R2.t - r.t0, R2.z * 100]);
+  r.Irmax = Math.max(r.Irmax, Math.abs(R2.Ir));
+  r.zmax = Math.max(r.zmax, R2.z);
+  const landed = r.zmax > 0.005 && R2.z === 0 && R2.v === 0;
+  if (landed || R2.t - r.t0 > 6) r2Finish();
+}
+function r2Finish() {
+  const r = R2.run; if (!r) return; R2.run = null;
+  addMeas("ring", { mat: r.mat, ac: r.ac, I0: r.I0, h: r.zmax, hover: r.ac && R2.on && R2.z > 0.005 ? R2.z : null, Ir: r.Irmax, curve: r.curve });
+}
 function r2Toggle() {
+  if (R2.on) r2Finish();
   R2.on = !R2.on;
-  if (R2.on) { R2.ton = R2.t; R2.zmax = R2.z; }
+  if (R2.on) { R2.ton = R2.t; R2.zmax = R2.z; R2.run = { t0: R2.t, curve: [], Irmax: 0, zmax: 0, mat: R2.mat, ac: R2.ac, I0: R2.I0 }; }
   const b = $("#rSwitch");
   b.textContent = R2.on ? "Ausschalten" : "Einschalten";
   b.classList.toggle("go", !R2.on); b.classList.toggle("on", R2.on);
 }
 function r2Reset(keepSwitch) {
   if (!keepSwitch && R2.on) r2Toggle();
-  R2.z = 0; R2.v = 0; R2.Ir = 0; R2.T = MAT[R2.mat].T0; R2.zmax = 0; R2.hist = [];
+  R2.run = null; R2.z = 0; R2.v = 0; R2.Ir = 0; R2.T = MAT[R2.mat].T0; R2.zmax = 0; R2.hist = [];
 }
 $("#rSwitch").addEventListener("click", r2Toggle);
 $("#rReset").addEventListener("click", () => r2Reset(false));
@@ -693,6 +841,288 @@ $$('input[name="rMode"]').forEach((el) => el.addEventListener("change", () => { 
 $$('input[name="rSlow"]').forEach((el) => el.addEventListener("change", () => { R2.slow = +el.value; }));
 const rIOut = () => { R2.I0 = +$("#rI").value; $("#rIOut").textContent = fmt(R2.I0, 1) + " A"; };
 $("#rI").addEventListener("input", rIOut); rIOut();
+
+/* ======================================================================
+   Versuch 3: Leiter im Magnetfeld (U = B · l · v)
+   ====================================================================== */
+const M3 = {
+  x: -0.34, target: -0.34, v: 0, U: 0, th: 0, om: 0, auto: null, drag: null, t: 0, hist: [],
+  B: 0.3, l: 0.1, bs: 1, range: 0.1, xmin: -0.40, xmax: 0.40, half: 0.15, touched: false,
+};
+const m3Field = (x) => {
+  const e = 0.01, d = Math.abs(x) - M3.half;
+  return M3.B * M3.bs * (d < -e ? 1 : d > e ? 0 : 0.5 - 0.5 * Math.sin(Math.PI / 2 * d / e));
+};
+function m3Step(dt) {
+  if (!(dt > 1e-5)) return;
+  const n = 4, h = dt / n, vset = +$("#lV").value / 100;
+  M3.t += dt;
+  for (let i = 0; i < n; i++) {
+    if (!M3.drag && M3.auto !== null) {
+      const d = M3.auto - M3.target;
+      M3.target += Math.sign(d) * Math.min(Math.abs(d), vset * h);
+      if (Math.abs(d) < 1e-6) M3.auto = null;
+    }
+    const x0 = M3.x;
+    M3.x += (M3.target - M3.x) * (1 - Math.exp(-h / 0.02));
+    M3.x = clamp(M3.x, M3.xmin, M3.xmax);
+    M3.v = (M3.x - x0) / h;
+    M3.U = m3Field(M3.x) * M3.l * M3.v;
+    const w0 = TAU * 1.6, z = 0.45;
+    const acc = w0 * w0 * (M3.U / M3.range - M3.th) - 2 * z * w0 * M3.om;
+    M3.om += acc * h; M3.th += M3.om * h;
+    if (M3.th > 1.12) { M3.th = 1.12; M3.om = 0; }
+    if (M3.th < -1.12) { M3.th = -1.12; M3.om = 0; }
+  }
+  M3.hist.push([M3.t, M3.U / M3.range]);
+  while (M3.hist.length && M3.hist[0][0] < M3.t - 6) M3.hist.shift();
+  runTrack(M3, dt, M3.U, Math.abs(M3.v) > 0.004, (run) => {
+    if (Math.abs(run.Umax) < 0.0003) return;
+    addMeas("leiter", { dir: run.vs > 0 ? "→" : "←", v: run.tsum ? run.vsum / run.tsum : run.vmax, B: M3.B * M3.bs, l: M3.l, U: run.Umax, curve: run.curve });
+  });
+}
+function m3Geo() {
+  const ppm = Math.min(W / 0.95, H * 0.36 / 0.28);
+  const ax = W * 0.5, y0 = H * 0.52;
+  return { ppm, ax, y0, y1: y0 + M3.l * ppm, X: (x) => ax + x * ppm };
+}
+function m3Draw() {
+  const { ppm, ax, y0, y1, X } = m3Geo();
+  const fs = clamp(H / 40, 12, 22);
+  // Feldbereich (Polschuh von oben gesehen)
+  const fx0 = X(-M3.half), fx1 = X(M3.half), fy0 = y0 - 0.04 * ppm, fy1 = y1 + 0.04 * ppm;
+  ctx.fillStyle = M3.bs > 0 ? "rgba(43,82,196,0.10)" : "rgba(196,47,60,0.10)";
+  rrect(fx0, fy0, fx1 - fx0, fy1 - fy0, 10); ctx.fill();
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  const sym = Math.max(7, 0.009 * ppm);
+  ctx.strokeStyle = C.B; ctx.fillStyle = C.B; ctx.lineWidth = 1.6; ctx.globalAlpha = clamp(M3.B / 0.5, 0.25, 1);
+  const stp = 0.04 * ppm;
+  for (let x = fx0 + stp / 2; x < fx1; x += stp) for (let y = fy0 + stp / 2; y < fy1; y += stp) {
+    ctx.beginPath(); ctx.arc(x, y, sym, 0, TAU); ctx.stroke();
+    if (M3.bs > 0) { const q = sym * 0.65; ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(x, y, sym * 0.28, 0, TAU); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = C.B; ctx.font = font(fs, 700); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText("B = " + fmt(M3.B, 2) + " T " + (M3.bs > 0 ? "(in die Tafel hinein)" : "(aus der Tafel heraus)"), (fx0 + fx1) / 2, fy0 - 6);
+  // Schienen
+  const rx0 = X(M3.xmin - 0.03), rx1 = X(M3.xmax + 0.04);
+  ctx.fillStyle = C.metal;
+  for (const y of [y0, y1]) { rrect(rx0, y - 4, rx1 - rx0, 8, 3); ctx.fill(); }
+  // l-Bemaßung rechts
+  const lx = rx1 + 14;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(lx, y0); ctx.lineTo(lx, y1); ctx.moveTo(lx - 5, y0); ctx.lineTo(lx + 5, y0); ctx.moveTo(lx - 5, y1); ctx.lineTo(lx + 5, y1); ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.font = font(fs * 0.9, 700); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  if (lx + 60 < W) ctx.fillText("l = " + fmt(M3.l * 100, 0) + " cm", lx + 8, (y0 + y1) / 2);
+  // Messgerät + Kabel von den linken Schienenenden
+  const gh = Math.min(W * 0.36 * 0.68, fy0 - H * 0.04 - fs * 2.2), gw = gh / 0.68;
+  const gx = Math.max(gw / 2 + 16, X(-M3.half) - gw * 0.15), gy = H * 0.03;
+  const tL = [gx - gw * 0.16, gy + gh + 8], tR = [gx + gw * 0.16, gy + gh + 8];
+  ctx.lineWidth = 3.2; ctx.lineCap = "round";
+  ctx.strokeStyle = C.bad; ctx.beginPath(); ctx.moveTo(rx0 + 6, y0); ctx.bezierCurveTo(rx0 - 30, y0 - 20, tL[0] - 10, tL[1] + 50, tL[0], tL[1]); ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(rx0 + 6, y1); ctx.bezierCurveTo(Math.max(6, rx0 - 60), y1 - 10, tR[0] - 120, tR[1] + 110, tR[0], tR[1]); ctx.stroke();
+  drawGalvo(gx, gy, gw, gh, M3.th, M3.range);
+  for (const [t, col] of [[tL, C.bad], [tR, C.ink]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(t[0], t[1], 6, 0, TAU); ctx.fill(); }
+  if ($("#lChart").checked) {
+    const cx0 = gx + gw / 2 + 16, cw = Math.min(W - cx0 - 12, W * 0.45);
+    if (cw > 150) chartBox(cx0, gy, cw, Math.min(gh, H * 0.32), "Spannung U(t)", [{ data: M3.hist, col: C.F, name: "U" }], 5, false);
+  }
+  // Stab mit Griff
+  const sx = X(M3.x), ext = 0.02 * ppm;
+  ctx.fillStyle = C.copper; rrect(sx - 6, y0 - ext, 12, y1 - y0 + 2 * ext, 4); ctx.fill();
+  ctx.fillStyle = C.dark ? "#3a4352" : "#4a5466"; rrect(sx - 14, y1 + ext - 2, 28, 0.045 * ppm, 6); ctx.fill();
+  // Ladungstrennung: Lorentzkraft auf + nach oben (für B hinein, v nach rechts)
+  const rel = M3.U / M3.range;
+  if ($("#lCharges").checked && Math.abs(rel) > 0.02) {
+    const n = Math.round(clamp(Math.abs(rel) * 6, 1, 5)), up = rel > 0;
+    ctx.font = font(fs * 0.9, 700); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = C.north; ctx.fillText("+", sx + 16, (up ? y0 + 4 : y1 - 4) + (up ? 1 : -1) * i * fs * 0.8);
+      ctx.fillStyle = C.v; ctx.fillText("−", sx + 16, (up ? y1 - 4 : y0 + 4) + (up ? -1 : 1) * i * fs * 0.8);
+    }
+  }
+  // v-Pfeil
+  if (Math.abs(M3.v) > 0.01) arrow(sx, y0 - ext - 12, sx + Math.sign(M3.v) * clamp(Math.abs(M3.v) * 60, 18, 90), y0 - ext - 12, C.v, 3, 12);
+  if (!M3.touched) {
+    ctx.fillStyle = C.muted; ctx.font = font(fs * 0.9, 500); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText("Stab am Griff ziehen", sx, y1 + ext + 0.045 * ppm + 6);
+  }
+  // Formel mit Zahlen
+  if ($("#lFormula").checked) {
+    const inF = Math.abs(m3Field(M3.x)) > 1e-6, mv = Math.abs(M3.v) > 0.005;
+    let txt;
+    if (!inF) txt = "Stab außerhalb des Feldes: U = 0";
+    else if (!mv) txt = "Stab ruht im Feld: v = 0, also U = 0";
+    else txt = `U = B · l · v = ${fmt(M3.B, 2)} T · ${fmt(M3.l, 2)} m · ${fmt(Math.abs(M3.v), 2)} m/s = ${fmt(Math.abs(M3.U) * 1000, 1)} mV`;
+    ctx.fillStyle = C.ink; ctx.font = font(clamp(H / 26, 15, 30), 700, C.mono); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText(txt, W / 2, H - 12);
+  }
+}
+function m3Status() {
+  const rel = M3.U / M3.range, inF = Math.abs(m3Field(M3.x)) > 1e-6;
+  if (Math.abs(M3.v) < 0.005) return inF ? "Stab ruht im Feld: keine Spannung" : "Stab ruht: keine Spannung";
+  if (!inF) return "Stab bewegt sich außerhalb des Feldes: keine Spannung";
+  return "Stab bewegt sich durch das Feld: Zeiger schlägt nach " + (rel > 0 ? "rechts" : "links") + " aus";
+}
+function m3Readouts() {
+  $("#lVr").textContent = fmt(Math.abs(M3.v) * 100, 0) + " cm/s";
+  $("#lU").textContent = sgnFmt(M3.U * 1000, 1) + " mV";
+  $("#lUc").textContent = fmt(M3.B * M3.l * Math.abs(M3.v) * 1000, 1) + " mV";
+}
+function m3Go(goal) { M3.auto = goal; M3.touched = true; }
+$("#lGo").addEventListener("click", () => m3Go(M3.xmax - 0.04));
+$("#lBack").addEventListener("click", () => m3Go(M3.xmin + 0.06));
+$("#lFlipB").addEventListener("click", () => { M3.bs *= -1; });
+const m3Out = () => {
+  M3.B = +$("#lB").value; M3.l = +$("#lL").value;
+  $("#lVOut").textContent = $("#lV").value + " cm/s";
+  $("#lBOut").textContent = fmt(M3.B, 2) + " T";
+  $("#lLOut").textContent = fmt(M3.l * 100, 0) + " cm";
+};
+["#lV", "#lB", "#lL"].forEach((id) => $(id).addEventListener("input", m3Out)); m3Out();
+$$('input[name="lR"]').forEach((el) => el.addEventListener("change", () => { M3.range = +el.value; }));
+
+/* ======================================================================
+   Messreihe (Tabelle, Messkurven, Auswertung)
+   ====================================================================== */
+const MEAS = { magnet: [], ring: [], leiter: [] };
+let measFresh = 0;
+const SER_COL = () => [C.F, C.v, C.B, C.E, C.north, C.muted];
+const MCFG = {
+  magnet: {
+    cols: [["Nr.", 1], ["Richtung", 1], ["v in cm/s"], ["Windungen"], ["U<sub>max</sub> in mV"], ["Spannungsstoß in mV·s"]],
+    row: (m) => [m.dir, fmt(m.v * 100, 0), m.N, sgnFmt(m.U * 1000, 1), sgnFmt(m.area * 1000, 2)],
+    curves: "Messkurven U(t) <small>· letzte 5 Versuche, Start übereinander</small>", cy: "U in mV", cyScale: 1000,
+    sc: "Auswertung: |U<sub>max</sub>| über v <small>· Farbe = Windungen</small>", xl: "v in cm/s", yl: "|U max| in mV",
+    x: (m) => m.v * 100, y: (m) => Math.abs(m.U) * 1000, key: (m) => m.N + " Wdg.", fit: true,
+    label: (m) => `${fmt(m.v * 100, 0)} cm/s, ${m.N} Wdg.`,
+    empty: "Noch keine Messwerte. Magnet einstecken oder herausziehen, jeder Versuch kommt automatisch in die Tabelle.",
+  },
+  ring: {
+    cols: [["Nr.", 1], ["Ring", 1], ["Strom", 1], ["I in A"], ["Sprunghöhe in cm"], ["Schwebehöhe in cm"], ["I<sub>Ring</sub> max in A"]],
+    row: (m) => [MAT[m.mat].name, m.ac ? "Wechsel ~" : "Gleich =", fmt(m.I0, 1), fmt(m.h * 100, 1), m.hover == null ? "–" : fmt(m.hover * 100, 1), fmt(m.Ir, 0)],
+    curves: "Messkurven h(t) <small>· Flug des Rings, letzte 5 Versuche</small>", cy: "h in cm", cyScale: 1,
+    sc: "Auswertung: Sprunghöhe über Stromstärke <small>· Farbe = Ring, offen = Wechselstrom</small>", xl: "I in A", yl: "h in cm",
+    x: (m) => m.I0, y: (m) => m.h * 100, key: (m) => MAT[m.mat].name.replace("Aluminium", "Alu").replace(", gekühlt", " kalt").replace(" mit Schlitz", " Schlitz") + (m.ac ? " ~" : ""), fit: false,
+    label: (m) => `${MAT[m.mat].name.replace("Aluminium", "Alu")}, ${fmt(m.I0, 1)} A ${m.ac ? "~" : "="}`,
+    empty: "Noch keine Messwerte. Einschalten: Jeder Sprung kommt automatisch in die Tabelle (beim Landen oder Ausschalten).",
+  },
+  leiter: {
+    cols: [["Nr.", 1], ["Richtung", 1], ["v in m/s"], ["B in T"], ["l in m"], ["U in mV"], ["B·l·v in mV"]],
+    row: (m) => [m.dir, fmt(m.v, 2), fmt(m.B, 2), fmt(m.l, 2), sgnFmt(m.U * 1000, 1), fmt(Math.abs(m.B) * m.l * m.v * 1000, 1)],
+    curves: "Messkurven U(t) <small>· letzte 5 Versuche, Start übereinander</small>", cy: "U in mV", cyScale: 1000,
+    sc: "Auswertung: |U| über v <small>· Farbe = B und l</small>", xl: "v in m/s", yl: "|U| in mV",
+    x: (m) => m.v, y: (m) => Math.abs(m.U) * 1000, key: (m) => `B=${fmt(Math.abs(m.B), 2)} T, l=${fmt(m.l * 100, 0)} cm`, fit: true,
+    label: (m) => `${fmt(m.v, 2)} m/s, ${fmt(Math.abs(m.B), 2)} T, ${fmt(m.l * 100, 0)} cm`,
+    empty: "Noch keine Messwerte. Den Stab durch das Feld ziehen, jeder Durchgang kommt automatisch in die Tabelle.",
+  },
+};
+function addMeas(m, item) { MEAS[m].push(item); measFresh = 1.5; if (m === mode) renderTable(); }
+function renderTable() {
+  const cfg = MCFG[mode], list = MEAS[mode];
+  $("#pCurvesTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc;
+  $("#fitWrap").hidden = !cfg.fit;
+  $("#measEmpty").textContent = list.length ? "" : cfg.empty;
+  $("#measEmpty").hidden = !!list.length;
+  const t = $("#mtable");
+  if (!list.length) { t.innerHTML = ""; return; }
+  let h = "<thead><tr>" + cfg.cols.map((c) => `<th${c[1] ? ' class="l"' : ""}>${c[0]}</th>`).join("") + "</tr></thead><tbody>";
+  list.forEach((m, i) => {
+    const cells = [i + 1, ...cfg.row(m)];
+    h += `<tr${i === list.length - 1 ? ' class="new"' : ""}>` + cells.map((c, j) => `<td${cfg.cols[j][1] ? ' class="l"' : ""}>${c}</td>`).join("") + "</tr>";
+  });
+  t.innerHTML = h + "</tbody>";
+  const wrap = t.parentElement; wrap.scrollTop = wrap.scrollHeight;
+}
+$("#measUndo").addEventListener("click", () => { MEAS[mode].pop(); renderTable(); });
+$("#measClear").addEventListener("click", () => { MEAS[mode] = []; renderTable(); });
+$("#measCopy").addEventListener("click", () => {
+  const cfg = MCFG[mode];
+  const txt = [cfg.cols.map((c) => c[0].replace(/<\/?sub>/g, "")).join("\t"), ...MEAS[mode].map((m, i) => [i + 1, ...cfg.row(m)].join("\t"))].join("\n");
+  const ok = () => { $("#measCopy").textContent = "Kopiert ✓"; setTimeout(() => { $("#measCopy").textContent = "Tabelle kopieren"; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, () => {}); 
+});
+$("#fitLine").addEventListener("change", () => {});
+
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  return [g, r.width, r.height];
+}
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function axes(g, w, h, x0, x1, y0, y1, xl, yl) {
+  const L = 54, Rr = 12, T = 12, B = 38;
+  const px = (x) => L + (x - x0) / (x1 - x0) * (w - L - Rr), py = (y) => h - B - (y - y0) / (y1 - y0) * (h - T - B);
+  g.font = `500 12px ${C.mono}`; g.lineWidth = 1;
+  const sx = niceStep(x1 - x0, 6), sy = niceStep(y1 - y0, 5);
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) {
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(px(x), T); g.lineTo(px(x), h - B); g.stroke();
+    g.fillStyle = C.muted; g.fillText(fmt(x, sx < 1 ? (sx < 0.1 ? 2 : 1) : 0), px(x), h - B + 4);
+  }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) {
+    g.strokeStyle = Math.abs(y) < 1e-9 ? C.gridStrong : C.grid; g.beginPath(); g.moveTo(L, py(y)); g.lineTo(w - Rr, py(y)); g.stroke();
+    g.fillStyle = C.muted; g.fillText(fmt(y, sy < 1 ? (sy < 0.1 ? 2 : 1) : 0), L - 6, py(y));
+  }
+  g.strokeStyle = C.muted; g.beginPath(); g.moveTo(L, T); g.lineTo(L, h - B); g.lineTo(w - Rr, h - B); g.stroke();
+  g.fillStyle = C.ink; g.font = `600 12.5px ${C.body}`; g.textAlign = "right"; g.textBaseline = "bottom";
+  g.fillText(xl, w - Rr, h - 4);
+  g.save(); g.translate(14, T); g.rotate(-Math.PI / 2); g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(yl, 0, 0); g.restore();
+  return { px, py };
+}
+function drawMeasPlots() {
+  const cfg = MCFG[mode], list = MEAS[mode], cols = SER_COL();
+  // Messkurven
+  let [g, w, h] = fitCanvas($("#pCurves"));
+  g.clearRect(0, 0, w, h);
+  const last = list.slice(-5);
+  let tMax = 0.5, yMin = 0, yMax = 0;
+  for (const m of last) for (const [t, y] of m.curve) { tMax = Math.max(tMax, t); const v = y * cfg.cyScale; yMin = Math.min(yMin, v); yMax = Math.max(yMax, v); }
+  if (yMax - yMin < 1e-9) { yMax = 1; yMin = mode === "ring" ? 0 : -1; }
+  const pad = (yMax - yMin) * 0.08; if (mode !== "ring") { const a = Math.max(Math.abs(yMin), Math.abs(yMax)) + pad; yMin = -a; yMax = a; } else yMax += pad;
+  let A = axes(g, w, h, 0, tMax, yMin, yMax, "t in s", cfg.cy);
+  last.forEach((m, i) => {
+    const col = cols[(list.length - last.length + i) % cols.length];
+    g.strokeStyle = col; g.lineWidth = i === last.length - 1 ? 3 : 1.8; g.globalAlpha = i === last.length - 1 ? 1 : 0.7; g.beginPath();
+    m.curve.forEach(([t, y], k) => { const X = A.px(t), Y = A.py(y * cfg.cyScale); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+    g.stroke(); g.globalAlpha = 1;
+  });
+  g.font = `600 12px ${C.body}`; g.textAlign = "right"; g.textBaseline = "top";
+  last.forEach((m, i) => { const n = list.length - last.length + i; g.fillStyle = cols[n % cols.length]; g.fillText(`Nr. ${n + 1}: ${cfg.label(m)}`, w - 14, 14 + i * 16); });
+  // Auswertung (Streudiagramm)
+  [g, w, h] = fitCanvas($("#pScatter"));
+  g.clearRect(0, 0, w, h);
+  let xM = mode === "ring" ? 10 : 1e-9, yM = 1e-9;
+  for (const m of list) { xM = Math.max(xM, cfg.x(m)); yM = Math.max(yM, cfg.y(m)); }
+  if (!list.length) { xM = mode === "magnet" ? 80 : mode === "ring" ? 10 : 2; yM = mode === "ring" ? 50 : 100; }
+  A = axes(g, w, h, 0, xM * 1.08, 0, yM * 1.12, cfg.xl, cfg.yl);
+  const keys = [...new Set(list.map(cfg.key))];
+  keys.forEach((k, ki) => {
+    const col = cols[ki % cols.length], pts = list.filter((m) => cfg.key(m) === k);
+    if (cfg.fit && $("#fitLine").checked && pts.length >= 2) {
+      let sxy = 0, sxx = 0; for (const m of pts) { sxy += cfg.x(m) * cfg.y(m); sxx += cfg.x(m) ** 2; }
+      const kk = sxy / sxx;
+      g.strokeStyle = col; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(A.px(0), A.py(0)); g.lineTo(A.px(xM * 1.08), A.py(kk * xM * 1.08)); g.stroke(); g.setLineDash([]);
+      pts.kk = kk;
+    }
+    for (const m of pts) {
+      g.beginPath(); g.arc(A.px(cfg.x(m)), A.py(cfg.y(m)), 5.5, 0, TAU);
+      if (mode === "ring" && m.ac) { g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); } else { g.fillStyle = col; g.fill(); }
+    }
+    g.fillStyle = col; g.font = `600 12px ${C.body}`; g.textAlign = "left"; g.textBaseline = "top";
+    let lab = k;
+    if (pts.kk !== undefined) lab += mode === "leiter" ? `: Steigung ${fmt(pts.kk, 1)} mV/(m/s), B·l·1000 = ${fmt(Math.abs(pts[0].B) * pts[0].l * 1000, 1)}` : `: Steigung ${fmt(pts.kk, 2)} mV/(cm/s)`;
+    g.fillText(lab, 62, 14 + ki * 16);
+  });
+}
+
 
 function r2Geo() {
   const tableY = H * 0.95;
@@ -818,7 +1248,7 @@ function r2Draw() {
   ctx.fillText("Netzgerät", bx0 + 12, by0 + 10);
   // Anzeige
   ctx.fillStyle = "#0c1a12"; rrect(bx0 + 12, by0 + bh * 0.28, bw * 0.5, bh * 0.26, 4); ctx.fill();
-  ctx.fillStyle = R2.on ? "#5df59a" : "#2a5a3c"; ctx.font = font(bh * 0.16, 500, C.mono); ctx.textBaseline = "middle";
+  ctx.fillStyle = R2.on ? "#5df59a" : "#2a5a3c"; ctx.font = font(bh * 0.125, 500, C.mono); ctx.textBaseline = "middle";
   ctx.fillText((R2.ac ? "~ " : "= ") + fmt(R2.I0, 1) + " A", bx0 + 20, by0 + bh * 0.41);
   // Schalter
   const swX = bx0 + bw * 0.72, swY = by0 + bh * 0.28, swW = bw * 0.2, swH = bh * 0.5;
@@ -883,6 +1313,12 @@ cv.addEventListener("pointerdown", (e) => {
       $("#mOsc").setAttribute("aria-pressed", "false");
       cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing";
     }
+  } else if (mode === "leiter") {
+    const { ppm, y0, y1, X } = m3Geo();
+    if (Math.abs(x - X(M3.x)) < 34 && y > y0 - 0.04 * ppm && y < y1 + 0.1 * ppm) {
+      M3.drag = { off: (x - X(M3.x)) / ppm }; M3.auto = null; M3.touched = true;
+      cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing";
+    }
   } else if (R2.switchBox) {
     const [bx, by, bw, bh] = R2.switchBox;
     if (x > bx && x < bx + bw && y > by && y < by + bh) r2Toggle();
@@ -895,12 +1331,16 @@ cv.addEventListener("pointermove", (e) => {
     if (M1.drag) { M1.target = clamp((x - ax) / ppm - M1.drag.off, M1.xmin, M1.xmax); return; }
     const mx = X(M1.xm), half = M1.Lm * ppm / 2;
     cv.style.cursor = (Math.abs(y - ay) < Math.max(40, M1.Rc * ppm * 1.5) && x > mx - half - 30 && x < mx + half + 30) ? "grab" : "default";
+  } else if (mode === "leiter") {
+    const { ppm, ax, y0, y1, X } = m3Geo();
+    if (M3.drag) { M3.target = clamp((x - ax) / ppm - M3.drag.off, M3.xmin, M3.xmax); return; }
+    cv.style.cursor = (Math.abs(x - X(M3.x)) < 34 && y > y0 - 0.04 * ppm && y < y1 + 0.1 * ppm) ? "grab" : "default";
   } else if (R2.switchBox) {
     const [bx, by, bw, bh] = R2.switchBox;
     cv.style.cursor = (x > bx && x < bx + bw && y > by && y < by + bh) ? "pointer" : "default";
   }
 });
-const endDrag = () => { if (M1.drag) { M1.drag = null; cv.style.cursor = "grab"; } };
+const endDrag = () => { if (M1.drag || M3.drag) { M1.drag = null; M3.drag = null; cv.style.cursor = "grab"; } };
 cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
 
 document.addEventListener("keydown", (e) => {
@@ -909,6 +1349,14 @@ document.addEventListener("keydown", (e) => {
   if (k === "f" || k === "F") { toggleFull(); return; }
   if (k === "1") { setMode("magnet"); return; }
   if (k === "2") { setMode("ring"); return; }
+  if (k === "3") { setMode("leiter"); return; }
+  if (mode === "leiter") {
+    if (k === " ") { e.preventDefault(); m3Go(M3.target < 0 ? M3.xmax - 0.04 : M3.xmin + 0.06); }
+    else if (k === "ArrowRight") { e.preventDefault(); m3Go(clamp(M3.target + 0.05, M3.xmin, M3.xmax)); }
+    else if (k === "ArrowLeft") { e.preventDefault(); m3Go(clamp(M3.target - 0.05, M3.xmin, M3.xmax)); }
+    else if (k === "u" || k === "U") M3.bs *= -1;
+    return;
+  }
   if (mode === "magnet") {
     if (k === " ") { e.preventDefault(); m1Go(M1.target > M1.xrest + 0.05 ? M1.xrest : 0); }
     else if (k === "ArrowRight") { e.preventDefault(); M1.osc = false; M1.auto = clamp(M1.target + 0.04, M1.xmin, M1.xmax); M1.touched = true; }
@@ -948,20 +1396,23 @@ function frame(now) {
   if (!isFinite(M1.th)) { M1.th = 0; M1.om = 0; }
   fit();
   m1Step(dt);
+  m3Step(dt);
   r2Step(dt * R2.slow);
+  r2Track();
   ctx.fillStyle = C.stage; ctx.fillRect(0, 0, W, H);
-  if (mode === "magnet") m1Draw(); else r2Draw();
+  if (mode === "magnet") m1Draw(); else if (mode === "ring") r2Draw(); else m3Draw();
   roT += dt;
   if (roT > 0.08) {
     roT = 0;
-    $("#status").textContent = mode === "magnet" ? m1Status() : r2Status();
-    if (mode === "magnet") m1Readouts(); else r2Readouts();
+    $("#status").textContent = mode === "magnet" ? m1Status() : mode === "ring" ? r2Status() : m3Status();
+    if (mode === "magnet") m1Readouts(); else if (mode === "ring") r2Readouts(); else m3Readouts();
+    drawMeasPlots();
   }
   requestAnimationFrame(frame);
 }
-setMode(location.hash === "#ring" ? "ring" : "magnet");
+setMode(["#ring", "#leiter"].includes(location.hash) ? location.hash.slice(1) : "magnet");
 requestAnimationFrame(frame);
-window.__demo = { M1, R2, setMode, r2Toggle, m1Go };
+window.__demo = { M1, R2, M3, MEAS, setMode, r2Toggle, m1Go, m3Go };
 })();
 </script>
 </body>
