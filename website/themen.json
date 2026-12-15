@@ -30,6 +30,11 @@
       "titel": "Induktions-Labor",
       "kurz": "Magnet und Spule, zwei Spulen, Generator: entdecken, wann eine Spannung induziert wird. Mit Arbeitsaufträgen und Übung.",
       "link": "https://hellsy.github.io/induktion-labor/"
+    },
+    {
+      "titel": "Induktion – Demonstrationsversuche",
+      "kurz": "Für die Tafel: Magnet in die Spule stecken und der Thomsonsche Ringversuch (Ring springt und schwebt). Mit Zeitlupe und Vollbild.",
+      "link": "labore/induktion_demo.html"
     }
   ]
 }
