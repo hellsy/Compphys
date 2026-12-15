@@ -1,0 +1,243 @@
+{
+ "total": 474.2222222222223,
+ "beats": [
+  {
+   "si": 0,
+   "bi": 0,
+   "start": 0,
+   "dur": 13.851851851851851,
+   "text": "In our last journey we followed the primes all the way to the zeros of the zeta function, and found them lined up, one after another, on a single critical line."
+  },
+  {
+   "si": 0,
+   "bi": 1,
+   "start": 13.851851851851851,
+   "dur": 12.962962962962964,
+   "text": "Why should they line up? Nobody knows yet. But there is a parallel world where exactly this question has been answered, and the answer was geometry."
+  },
+  {
+   "si": 0,
+   "bi": 2,
+   "start": 26.814814814814817,
+   "dur": 15.333333333333334,
+   "text": "This is the story of that world, and of a bold dream: to build a surface out of the whole numbers, the integers multiplied with themselves, and let its geometry explain the primes."
+  },
+  {
+   "si": 1,
+   "bi": 0,
+   "start": 42.14814814814815,
+   "dur": 14.962962962962964,
+   "text": "Start small. Pick a prime, say seven, and count like on a clock: after six comes zero again. Adding and multiplying still work, and you can divide by every number except zero."
+  },
+  {
+   "si": 1,
+   "bi": 1,
+   "start": 57.111111111111114,
+   "dur": 11.777777777777779,
+   "text": "Now take a curve, for example y squared equals x cubed plus x plus one. Over the real numbers it is a smooth line through the plane."
+  },
+  {
+   "si": 1,
+   "bi": 2,
+   "start": 68.88888888888889,
+   "dur": 15.407407407407407,
+   "text": "On a clock with p hours, the plane becomes a grid of p by p squares, wrapping around in both directions. The curve shatters into scattered points, yet it is still the same equation."
+  },
+  {
+   "si": 1,
+   "bi": 3,
+   "start": 84.29629629629629,
+   "dur": 11.481481481481481,
+   "text": "And a grid that wraps around left to right and top to bottom is really a doughnut. Keep this picture in mind: it will come back."
+  },
+  {
+   "si": 2,
+   "bi": 0,
+   "start": 95.77777777777777,
+   "dur": 11.777777777777779,
+   "text": "Now we can count. For each prime p, how many points does the curve have? A natural guess: about p, plus one extra point at infinity."
+  },
+  {
+   "si": 2,
+   "bi": 1,
+   "start": 107.55555555555554,
+   "dur": 15.037037037037036,
+   "text": "Here is the error of that guess, p plus one minus the true count, for every prime up to two thousand. It wobbles up and down, but it never leaves a band shaped like a parabola."
+  },
+  {
+   "si": 2,
+   "bi": 2,
+   "start": 122.59259259259258,
+   "dur": 15.185185185185185,
+   "text": "The error is always at most two times the square root of p. Helmut Hasse proved this in 1933, and this simple bound is exactly the Riemann hypothesis, in the world of this curve."
+  },
+  {
+   "si": 3,
+   "bi": 0,
+   "start": 137.77777777777777,
+   "dur": 13.037037037037036,
+   "text": "Why the Riemann hypothesis? Each curve over a clock has its own zeta function, built from these counts, just like Riemann's is built from the primes."
+  },
+  {
+   "si": 3,
+   "bi": 1,
+   "start": 150.8148148148148,
+   "dur": 11.851851851851851,
+   "text": "Its zeros are the roots of one small quadratic: x squared, minus the error times x, plus p. Watch where they land, prime after prime."
+  },
+  {
+   "si": 3,
+   "bi": 2,
+   "start": 162.66666666666666,
+   "dur": 15.11111111111111,
+   "text": "Every single pair lands exactly on a circle of radius square root of p. Unrolled into the variable s, that circle becomes a straight line: the critical line, real part one half."
+  },
+  {
+   "si": 4,
+   "bi": 0,
+   "start": 177.77777777777777,
+   "dur": 14,
+   "text": "For every curve over a finite field, André Weil proved this in the 1940s, partly while sitting in a military prison. His key idea: multiply the curve with itself."
+  },
+  {
+   "si": 4,
+   "bi": 1,
+   "start": 191.77777777777777,
+   "dur": 13.555555555555555,
+   "text": "Take two copies of the curve as two directions. Their product is a surface, drawn here as a doughnut, in which every point is a pair of points of the curve."
+  },
+  {
+   "si": 4,
+   "bi": 2,
+   "start": 205.33333333333331,
+   "dur": 14.296296296296296,
+   "text": "On this surface live two special curves: the diagonal, where both coordinates agree, and the graph of the Frobenius map, which raises every coordinate to the power p."
+  },
+  {
+   "si": 4,
+   "bi": 3,
+   "start": 219.62962962962962,
+   "dur": 14.962962962962964,
+   "text": "Where they cross, a point equals its own Frobenius image, and those are exactly the points of the curve over the clock. Counting points has turned into counting intersections."
+  },
+  {
+   "si": 5,
+   "bi": 0,
+   "start": 234.59259259259258,
+   "dur": 13.703703703703704,
+   "text": "Now geometry pays off. Curves on a surface can be combined, and the size of every combination is measured by intersections. A true size can never be negative."
+  },
+  {
+   "si": 5,
+   "bi": 1,
+   "start": 248.29629629629628,
+   "dur": 14.592592592592593,
+   "text": "For our curve, this gives a formula in two whole numbers, m and n: m squared, minus the error times m times n, plus p times n squared. Drawn over the plane, it is a bowl."
+  },
+  {
+   "si": 5,
+   "bi": 2,
+   "start": 262.88888888888886,
+   "dur": 17.77777777777778,
+   "text": "If the error ever grew beyond two times the square root of p, the bowl would tip into a saddle and dip below zero, a negative size, which is impossible. Positivity forces the bound. That is the heart of the proof."
+  },
+  {
+   "si": 5,
+   "bi": 3,
+   "start": 280.66666666666663,
+   "dur": 10.296296296296296,
+   "text": "Pierre Deligne carried this to every dimension in 1974. Over finite fields, the Riemann hypothesis is a theorem."
+  },
+  {
+   "si": 6,
+   "bi": 0,
+   "start": 290.96296296296293,
+   "dur": 13.925925925925926,
+   "text": "Back to the ordinary whole numbers. Alexander Grothendieck taught us to see them as a curve as well: one point for every prime, plus a special point at infinity."
+  },
+  {
+   "si": 6,
+   "bi": 1,
+   "start": 304.88888888888886,
+   "dur": 12.814814814814815,
+   "text": "Above each prime sits a whole clock world, the arithmetic modulo p. Riemann's zeta function collects all of them at once, through Euler's product."
+  },
+  {
+   "si": 6,
+   "bi": 2,
+   "start": 317.7037037037037,
+   "dur": 10.518518518518519,
+   "text": "So let us copy Weil: multiply the integers with themselves, and look for a surface with a diagonal and a Frobenius."
+  },
+  {
+   "si": 7,
+   "bi": 0,
+   "start": 328.22222222222223,
+   "dur": 14.148148148148149,
+   "text": "Here the dream hits a wall. Multiplied over the integers themselves, the integers give back just the integers: the would-be surface collapses onto its own diagonal."
+  },
+  {
+   "si": 7,
+   "bi": 1,
+   "start": 342.3703703703704,
+   "dur": 14.74074074074074,
+   "text": "To get a true surface, we need a smaller ground to stand on, something that lies even below the integers. Mathematicians call it, half jokingly, the field with one element."
+  },
+  {
+   "si": 7,
+   "bi": 2,
+   "start": 357.11111111111114,
+   "dur": 14.74074074074074,
+   "text": "Over that mysterious ground, the arithmetic surface would finally exist: a geometry of pairs of primes, with a diagonal, a Frobenius, and, hopefully, a bowl that must hold."
+  },
+  {
+   "si": 8,
+   "bi": 0,
+   "start": 371.8518518518519,
+   "dur": 18.14814814814815,
+   "text": "Several programs are hunting for it. Arakelov geometry adds the missing point at infinity with tools from analysis. Alain Connes and Caterina Consani build an arithmetic site out of the scaling symmetry of the numbers."
+  },
+  {
+   "si": 8,
+   "bi": 1,
+   "start": 390.00000000000006,
+   "dur": 11.25925925925926,
+   "text": "Christopher Deninger imagines a flow whose closed orbits have lengths log two, log three, log five: one loop for every prime."
+  },
+  {
+   "si": 8,
+   "bi": 2,
+   "start": 401.2592592592593,
+   "dur": 17.77777777777778,
+   "text": "And there is a computable hint that this is the right picture. Add up waves whose frequencies are the zeta zeros, and spikes appear exactly at log two, log three, log four, log five: at the lengths of those loops."
+  },
+  {
+   "si": 8,
+   "bi": 3,
+   "start": 419.03703703703707,
+   "dur": 14.222222222222221,
+   "text": "Zeros on one side, primes on the other, like the two sides of a trace formula. But none of these programs has yet produced the positivity that would close the proof."
+  },
+  {
+   "si": 9,
+   "bi": 0,
+   "start": 433.2592592592593,
+   "dur": 12.666666666666666,
+   "text": "So here is the map. For curves over finite fields: a surface, a diagonal, a Frobenius, a bowl that must hold, and zeros on their circle. Proven."
+  },
+  {
+   "si": 9,
+   "bi": 1,
+   "start": 445.925925925926,
+   "dur": 13.851851851851851,
+   "text": "For the integers: zeros on the critical line, checked by computers for more than ten trillion of them, but the surface that would explain them is still missing."
+  },
+  {
+   "si": 9,
+   "bi": 2,
+   "start": 459.7777777777778,
+   "dur": 10.444444444444445,
+   "text": "Whoever finds the geometry of the integers multiplied with themselves may finally show why the primes are in tune."
+  }
+ ]
+}

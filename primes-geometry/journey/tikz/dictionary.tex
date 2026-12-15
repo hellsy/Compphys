@@ -1,0 +1,27 @@
+\documentclass[tikz]{standalone}
+\usepackage{amssymb}
+\definecolor{gold}{RGB}{255,209,102}
+\definecolor{cyan}{RGB}{76,201,240}
+\definecolor{pink}{RGB}{247,37,133}
+\definecolor{green}{RGB}{95,227,161}
+\begin{document}
+\begin{tikzpicture}[line width=0.8pt, font=\large, every node/.style={inner sep=3pt}]
+  \node[gold, font=\Large\bfseries] at (0,0) {curves over $\mathbb{F}_q$};
+  \node[cyan, font=\Large\bfseries] at (8,0) {the integers $\mathbb{Z}$};
+  \draw[gold] (-2.6,-0.45) -- (2.6,-0.45);
+  \draw[cyan] (5.4,-0.45) -- (10.6,-0.45);
+  \foreach \y/\l/\r in {-1.3/{a curve $C$}/{$\mathrm{Spec}\,\mathbb{Z}$},
+                       -2.3/{a point of $C$}/{a prime $p$},
+                       -3.3/{surface $C\times C$}/{$\mathrm{Spec}\,\mathbb{Z}\times_{\mathbb{F}_1}\mathrm{Spec}\,\mathbb{Z}$\;?},
+                       -4.3/{diagonal, Frobenius}/{?},
+                       -5.3/{positivity}/{?}} {
+    \node at (0,\y) {\l};
+    \node at (8,\y) {\r};
+    \draw[<->, dashed] (2.9,\y) -- (5.1,\y);
+  }
+  \node[green, font=\large\bfseries] at (0,-6.5) {RH proven (Weil, Deligne)};
+  \node[pink, font=\large\bfseries] at (8,-6.5) {RH still open};
+  \draw[green] (0,-6.5) ellipse (3.3 and 0.55);
+  \draw[pink] (8,-6.5) ellipse (2.3 and 0.55);
+\end{tikzpicture}
+\end{document}

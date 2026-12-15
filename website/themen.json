@@ -23,6 +23,28 @@
           "sprache": "en"
         }
       ]
+    },
+    {
+      "id": "primes-geometry",
+      "titel": "Die Geometrie der Primzahlen",
+      "kurz": "Fortsetzung zur Riemannschen Vermutung: warum eine Fläche aus ganzen Zahlen der Schlüssel sein könnte.",
+      "text": "Uhren-Arithmetik, Punkte auf Kurven modulo p, Nullstellen auf einem Kreis und Weils Fläche C × C, auf der Positivität die Riemannsche Vermutung für endliche Körper beweist. Dann der Traum der arithmetischen Geometrie: die ganzen Zahlen mit sich selbst multiplizieren (Spec ℤ × Spec ℤ über 𝔽₁) – als 3-D-Reise mit Sprecher und Musik und als interaktive Lernumgebung.",
+      "videos": [
+        {
+          "datei": "primes-geometry/journey/primes_geometry.mp4",
+          "titel": "The Geometry of the Primes – Riemann hypothesis, part II",
+          "sprache": "en",
+          "info": "3-D, Sprecher und Musik",
+          "bild_zeit": 200
+        }
+      ],
+      "interaktiv": [
+        {
+          "datei": "primes-geometry/interaktiv/primes_geometry_en.html",
+          "titel": "Geometry of the Primes Explorer",
+          "sprache": "en"
+        }
+      ]
     }
   ],
   "labore": [

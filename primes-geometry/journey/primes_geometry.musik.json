@@ -1,0 +1,11 @@
+{
+  "tracks": [
+    {"stueck": "Rynos Theme", "von": 0, "bis": 1, "treffer": [30.0, 0, 2], "db": -20},
+    {"stueck": "Floating Cities", "von": 1, "bis": 4, "versatz": 2, "db": -22, "lauter_zum_ende": true},
+    {"stueck": "Interloper", "von": 4, "bis": 6, "versatz": 0, "db": -21, "crescendo": true},
+    {"stueck": "Lost Frontier", "von": 6, "bis": 8, "versatz": 0, "db": -23},
+    {"stueck": "Long Note Two", "von": 8, "bis": 9, "versatz": 95, "db": -26},
+    {"stueck": "Heroic Age", "von": 9, "bis": null, "versatz": "ende", "db": -19}
+  ],
+  "einschlaege": [[4, 0], [7, 0]]
+}

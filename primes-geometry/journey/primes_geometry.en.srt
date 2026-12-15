@@ -1,0 +1,478 @@
+1
+00:00:00,350 --> 00:00:05,174
+In our last journey we followed the primes all the
+way to the zeros of the zeta function,
+
+2
+00:00:05,224 --> 00:00:09,007
+and found them lined up, one after
+another, on a single critical line.
+
+3
+00:00:14,202 --> 00:00:15,531
+Why should they line up?
+
+4
+00:00:15,581 --> 00:00:16,507
+Nobody knows yet.
+
+5
+00:00:16,557 --> 00:00:20,873
+But there is a parallel world where exactly
+this question has been answered,
+
+6
+00:00:20,923 --> 00:00:22,482
+and the answer was geometry.
+
+7
+00:00:27,165 --> 00:00:30,191
+This is the story of that world,
+and of a bold dream:
+
+8
+00:00:30,241 --> 00:00:35,126
+to build a surface out of the whole numbers, the
+integers multiplied with themselves,
+
+9
+00:00:35,176 --> 00:00:37,448
+and let its geometry explain the primes.
+
+10
+00:00:42,498 --> 00:00:43,261
+Start small.
+
+11
+00:00:43,311 --> 00:00:46,716
+Pick a prime, say seven, and
+count like on a clock:
+
+12
+00:00:46,766 --> 00:00:48,545
+after six comes zero again.
+
+13
+00:00:48,595 --> 00:00:54,099
+Adding and multiplying still work, and you can
+divide by every number except zero.
+
+14
+00:00:57,461 --> 00:01:01,946
+Now take a curve, for example y squared
+equals x cubed plus x plus one.
+
+15
+00:01:01,996 --> 00:01:05,779
+Over the real numbers it is a smooth
+line through the plane.
+
+16
+00:01:09,239 --> 00:01:13,272
+On a clock with p hours, the plane
+becomes a grid of p by p squares,
+
+17
+00:01:13,322 --> 00:01:15,373
+wrapping around in both directions.
+
+18
+00:01:15,423 --> 00:01:19,937
+The curve shatters into scattered points, yet
+it is still the same equation.
+
+19
+00:01:24,646 --> 00:01:29,098
+And a grid that wraps around left to right and
+top to bottom is really a doughnut.
+
+20
+00:01:29,148 --> 00:01:30,525
+Keep this picture in mind:
+
+21
+00:01:30,575 --> 00:01:31,513
+it will come back.
+
+22
+00:01:36,128 --> 00:01:37,289
+Now we can count.
+
+23
+00:01:37,339 --> 00:01:41,135
+For each prime p, how many points
+does the curve have?
+
+24
+00:01:41,185 --> 00:01:42,275
+A natural guess:
+
+25
+00:01:42,325 --> 00:01:45,267
+about p, plus one extra point at infinity.
+
+26
+00:01:47,906 --> 00:01:51,732
+Here is the error of that guess, p plus
+one minus the true count,
+
+27
+00:01:51,782 --> 00:01:53,819
+for every prime up to two thousand.
+
+28
+00:01:53,869 --> 00:01:58,233
+It wobbles up and down, but it never leaves
+a band shaped like a parabola.
+
+29
+00:02:02,943 --> 00:02:06,679
+The error is always at most two
+times the square root of p.
+
+30
+00:02:06,729 --> 00:02:08,796
+Helmut Hasse proved this in 1933,
+
+31
+00:02:08,846 --> 00:02:14,187
+and this simple bound is exactly the Riemann
+hypothesis, in the world of this curve.
+
+32
+00:02:18,128 --> 00:02:19,728
+Why the Riemann hypothesis?
+
+33
+00:02:19,778 --> 00:02:24,311
+Each curve over a clock has its own zeta
+function, built from these counts,
+
+34
+00:02:24,361 --> 00:02:27,061
+just like Riemann's is built from the primes.
+
+35
+00:02:31,165 --> 00:02:34,388
+Its zeros are the roots of one
+small quadratic:
+
+36
+00:02:34,438 --> 00:02:37,383
+x squared, minus the error times x, plus p.
+
+37
+00:02:37,433 --> 00:02:40,238
+Watch where they land, prime after prime.
+
+38
+00:02:43,017 --> 00:02:47,634
+Every single pair lands exactly on a
+circle of radius square root of p.
+
+39
+00:02:47,684 --> 00:02:51,972
+Unrolled into the variable s, that
+circle becomes a straight line:
+
+40
+00:02:52,022 --> 00:02:54,470
+the critical line, real part one half.
+
+41
+00:02:58,128 --> 00:03:03,108
+For every curve over a finite field, André
+Weil proved this in the 1940s,
+
+42
+00:03:03,158 --> 00:03:06,003
+partly while sitting in a military prison.
+
+43
+00:03:06,053 --> 00:03:06,899
+His key idea:
+
+44
+00:03:06,949 --> 00:03:09,035
+multiply the curve with itself.
+
+45
+00:03:12,128 --> 00:03:14,727
+Take two copies of the curve
+as two directions.
+
+46
+00:03:14,777 --> 00:03:17,715
+Their product is a surface, drawn
+here as a doughnut,
+
+47
+00:03:17,765 --> 00:03:20,759
+in which every point is a pair of
+points of the curve.
+
+48
+00:03:25,683 --> 00:03:27,867
+On this surface live two special curves:
+
+49
+00:03:27,917 --> 00:03:32,280
+the diagonal, where both coordinates agree,
+and the graph of the Frobenius map,
+
+50
+00:03:32,330 --> 00:03:34,793
+which raises every coordinate to the power p.
+
+51
+00:03:39,980 --> 00:03:43,138
+Where they cross, a point equals
+its own Frobenius image,
+
+52
+00:03:43,188 --> 00:03:46,572
+and those are exactly the points of
+the curve over the clock.
+
+53
+00:03:46,622 --> 00:03:49,668
+Counting points has turned into
+counting intersections.
+
+54
+00:03:54,943 --> 00:03:56,372
+Now geometry pays off.
+
+55
+00:03:56,422 --> 00:03:58,792
+Curves on a surface can be combined,
+
+56
+00:03:58,842 --> 00:04:03,027
+and the size of every combination is
+measured by intersections.
+
+57
+00:04:03,077 --> 00:04:05,313
+A true size can never be negative.
+
+58
+00:04:08,646 --> 00:04:13,216
+For our curve, this gives a formula in
+two whole numbers, m and n:
+
+59
+00:04:13,266 --> 00:04:17,905
+m squared, minus the error times m times
+n, plus p times n squared.
+
+60
+00:04:17,955 --> 00:04:20,354
+Drawn over the plane, it is a bowl.
+
+61
+00:04:23,239 --> 00:04:27,069
+If the error ever grew beyond two
+times the square root of p,
+
+62
+00:04:27,119 --> 00:04:32,793
+the bowl would tip into a saddle and dip below zero,
+a negative size, which is impossible.
+
+63
+00:04:32,843 --> 00:04:34,574
+Positivity forces the bound.
+
+64
+00:04:34,624 --> 00:04:36,546
+That is the heart of the proof.
+
+65
+00:04:41,017 --> 00:04:45,102
+Pierre Deligne carried this to
+every dimension in 1974.
+
+66
+00:04:45,152 --> 00:04:49,312
+Over finite fields, the Riemann
+hypothesis is a theorem.
+
+67
+00:04:51,313 --> 00:04:53,363
+Back to the ordinary whole numbers.
+
+68
+00:04:53,413 --> 00:04:57,204
+Alexander Grothendieck taught us to see
+them as a curve as well:
+
+69
+00:04:57,254 --> 00:05:00,804
+one point for every prime, plus a
+special point at infinity.
+
+70
+00:05:05,239 --> 00:05:09,426
+Above each prime sits a whole clock
+world, the arithmetic modulo p.
+
+71
+00:05:09,476 --> 00:05:14,358
+Riemann's zeta function collects all of them
+at once, through Euler's product.
+
+72
+00:05:18,054 --> 00:05:19,247
+So let us copy Weil:
+
+73
+00:05:19,297 --> 00:05:21,609
+multiply the integers with themselves,
+
+74
+00:05:21,659 --> 00:05:25,028
+and look for a surface with a
+diagonal and a Frobenius.
+
+75
+00:05:28,572 --> 00:05:30,192
+Here the dream hits a wall.
+
+76
+00:05:30,242 --> 00:05:35,262
+Multiplied over the integers themselves, the
+integers give back just the integers:
+
+77
+00:05:35,312 --> 00:05:38,539
+the would-be surface collapses
+onto its own diagonal.
+
+78
+00:05:42,720 --> 00:05:46,345
+To get a true surface, we need a
+smaller ground to stand on,
+
+79
+00:05:46,395 --> 00:05:49,039
+something that lies even below the integers.
+
+80
+00:05:49,089 --> 00:05:53,081
+Mathematicians call it, half jokingly,
+the field with one element.
+
+81
+00:05:57,461 --> 00:06:01,552
+Over that mysterious ground, the arithmetic
+surface would finally exist:
+
+82
+00:06:01,602 --> 00:06:05,922
+a geometry of pairs of primes, with a
+diagonal, a Frobenius, and, hopefully,
+
+83
+00:06:05,972 --> 00:06:07,187
+a bowl that must hold.
+
+84
+00:06:12,202 --> 00:06:14,390
+Several programs are hunting for it.
+
+85
+00:06:14,440 --> 00:06:19,241
+Arakelov geometry adds the missing point at
+infinity with tools from analysis.
+
+86
+00:06:19,291 --> 00:06:24,775
+Alain Connes and Caterina Consani build an
+arithmetic site out of the scaling symmetry of
+
+87
+00:06:24,825 --> 00:06:25,521
+the numbers.
+
+88
+00:06:30,350 --> 00:06:36,407
+Christopher Deninger imagines a flow whose closed
+orbits have lengths log two, log three,
+
+89
+00:06:36,457 --> 00:06:37,025
+log five:
+
+90
+00:06:37,075 --> 00:06:38,740
+one loop for every prime.
+
+91
+00:06:41,609 --> 00:06:45,271
+And there is a computable hint that
+this is the right picture.
+
+92
+00:06:45,321 --> 00:06:50,539
+Add up waves whose frequencies are the zeta zeros,
+and spikes appear exactly at log two,
+
+93
+00:06:50,589 --> 00:06:52,334
+log three, log four, log five:
+
+94
+00:06:52,384 --> 00:06:54,130
+at the lengths of those loops.
+
+95
+00:06:59,387 --> 00:07:03,935
+Zeros on one side, primes on the other, like
+the two sides of a trace formula.
+
+96
+00:07:03,985 --> 00:07:09,005
+But none of these programs has yet produced the
+positivity that would close the proof.
+
+97
+00:07:13,609 --> 00:07:14,930
+So here is the map.
+
+98
+00:07:14,980 --> 00:07:17,096
+For curves over finite fields:
+
+99
+00:07:17,146 --> 00:07:23,230
+a surface, a diagonal, a Frobenius, a bowl that
+must hold, and zeros on their circle.
+
+100
+00:07:23,280 --> 00:07:23,735
+Proven.
+
+101
+00:07:26,276 --> 00:07:27,157
+For the integers:
+
+102
+00:07:27,207 --> 00:07:31,755
+zeros on the critical line, checked by computers
+for more than ten trillion of them,
+
+103
+00:07:31,805 --> 00:07:34,875
+but the surface that would explain
+them is still missing.
+
+104
+00:07:40,128 --> 00:07:44,814
+Whoever finds the geometry of the integers
+multiplied with themselves may finally show
+
+105
+00:07:44,864 --> 00:07:46,301
+why the primes are in tune.
+
