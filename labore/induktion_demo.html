@@ -80,6 +80,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label { flex: 1; text-align: center; padding: 7px 4px; font-size: 13px; cursor: pointer; color: var(--muted); border-left: 1px solid var(--line); user-select: none; }
 .seg label:first-of-type { border-left: 0; }
+.seg label small { font-weight: 400; font-size: 11.5px; }
+[data-setup][data-off] { display: none !important; }
+.mess-x { display: flex; gap: 8px; align-items: center; font-size: 13.5px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink); }
+.mess-x .seg label { padding: 4px 10px; }
 .seg input:checked + label { background: var(--accent); color: var(--surface); font-weight: 600; }
 .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
@@ -149,7 +153,7 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   <nav class="tabs" role="tablist" aria-label="Versuche">
     <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span>Magnet in die Spule<small>Zeigt das Messgerät etwas an?</small></button>
     <button class="tab" role="tab" data-mode="ring" type="button"><span class="num">2</span>Thomsonscher Ringversuch<small>Beim Einschalten springt der Ring</small></button>
-    <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span>Leiter im Magnetfeld<small>U = B · l · v nachmessen</small></button>
+    <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span>Leiter im Magnetfeld<small>Bewegung + Magnetfeld → Spannung</small></button>
   </nav>
 
   <div class="layout" id="layout">
@@ -165,6 +169,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
     <div class="card mess">
       <h2><span>Messreihe <span style="text-transform:none;letter-spacing:0;font-weight:500">· jeder Versuch wird automatisch eingetragen</span></span>
         <span class="btn-row">
+          <span class="mess-x" id="xWrap">Auswertung U über
+            <span class="seg"><input type="radio" name="xVar" id="xV" value="v" checked><label for="xV">v</label><input type="radio" name="xVar" id="xB" value="B"><label for="xB">B</label><input type="radio" name="xVar" id="xL" value="l"><label for="xL">l</label></span></span>
           <label class="check" id="fitWrap" style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)"><input type="checkbox" id="fitLine" checked>Ursprungsgerade</label>
           <button class="btn" id="measUndo" type="button">Letzte Zeile löschen</button>
           <button class="btn" id="measClear" type="button">Alles löschen</button>
@@ -276,24 +282,37 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
       <!-- Versuch 3 -->
       <div class="card" data-for="leiter">
         <h2>Steuerung</h2>
-        <div class="btn-row">
-          <button class="btn big go" id="lGo" type="button">Durchziehen →</button>
-          <button class="btn big" id="lBack" type="button">← Zurück</button>
-        </div>
-        <p class="hint">Oder den Stab am Griff mit der Maus oder dem Finger ziehen.</p>
         <div class="ctl">
+          <div class="ctl-head"><span>Aufbau</span></div>
+          <div class="seg">
+            <input type="radio" name="lSetup" id="lSetMotor" value="motor"><label for="lSetMotor">Netzgerät<br><small>Strom → Bewegung</small></label>
+            <input type="radio" name="lSetup" id="lSetMess" value="mess" checked><label for="lSetMess">Messgerät<br><small>Bewegung → Spannung</small></label>
+          </div>
+        </div>
+        <div class="ctl" data-setup="motor">
+          <button class="btn big go" id="lIon" type="button">Strom einschalten</button>
+          <div class="btn-row"><button class="btn" id="lIflip" type="button">Strom umpolen</button><button class="btn" id="lPark" type="button">Stab zurücksetzen</button></div>
+          <div class="ctl-head"><span>Stromstärke I</span><output id="lIOut"></output></div>
+          <input type="range" id="lI" min="1" max="10" step="1" value="5">
+        </div>
+        <div class="ctl" data-setup="mess">
+          <div class="btn-row">
+            <button class="btn big go" id="lGo" type="button">Durchziehen →</button>
+            <button class="btn big" id="lBack" type="button">← Zurück</button>
+          </div>
+          <p class="hint">Oder den Stab am Griff mit der Maus oder dem Finger ziehen.</p>
           <div class="ctl-head"><span>Geschwindigkeit v</span><output id="lVOut"></output></div>
           <input type="range" id="lV" min="10" max="200" step="10" value="50">
         </div>
         <div class="ctl">
-          <div class="ctl-head"><span>Flussdichte B</span><output id="lBOut"></output></div>
+          <div class="ctl-head"><span>Magnetfeld B</span><output id="lBOut"></output></div>
           <input type="range" id="lB" min="0.05" max="0.5" step="0.05" value="0.3">
         </div>
         <div class="ctl">
           <div class="ctl-head"><span>Länge l (Schienenabstand)</span><output id="lLOut"></output></div>
           <input type="range" id="lL" min="0.05" max="0.2" step="0.01" value="0.1">
         </div>
-        <div class="ctl">
+        <div class="ctl" data-setup="mess">
           <div class="ctl-head"><span>Messbereich</span></div>
           <div class="seg">
             <input type="radio" name="lR" id="lR30" value="0.03"><label for="lR30">±30 mV</label>
@@ -302,35 +321,36 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
           </div>
         </div>
         <div class="btn-row"><button class="btn" id="lFlipB" type="button">Magnetfeld umpolen</button></div>
-        <label class="check"><input type="checkbox" id="lCharges" checked>Ladungstrennung im Stab zeigen</label>
-        <label class="check"><input type="checkbox" id="lFormula" checked>Formel mit Zahlen zeigen</label>
-        <label class="check"><input type="checkbox" id="lChart" checked>Schreiber U(t)</label>
+        <label class="check" data-setup="mess"><input type="checkbox" id="lCharges" checked>Ladungstrennung im Stab zeigen</label>
+        <label class="check" data-setup="mess"><input type="checkbox" id="lChart" checked>Schreiber U(t)</label>
+        <label class="check" data-setup="mess"><input type="checkbox" id="lFormula">Ergebnis U = B · l · v einblenden (erst am Schluss)</label>
       </div>
       <div class="card" data-for="leiter">
         <h2>Messwerte</h2>
         <dl class="readouts">
           <dt>Geschwindigkeit v</dt><dd id="lVr">–</dd>
-          <dt>gemessen U</dt><dd id="lU">–</dd>
-          <dt>berechnet B · l · v</dt><dd id="lUc">–</dd>
+          <dt>Magnetfeld B</dt><dd id="lBr">–</dd>
+          <dt>Länge l</dt><dd id="lLr">–</dd>
+          <dt data-setup="mess">Spannung U</dt><dd id="lU" data-setup="mess">–</dd>
+          <dt data-setup="motor">Kraft auf den Stab</dt><dd id="lF" data-setup="motor">–</dd>
         </dl>
       </div>
 
       <div class="card guide" data-for="leiter">
         <h2>Ablauf an der Tafel</h2>
         <ol class="steps">
-          <li><p class="q">Der Stab liegt ruhig im Magnetfeld. Zeigt das Messgerät etwas an?</p>
-            <details><summary>Beobachtung und Erklärung</summary><p>Nein. Ohne Bewegung keine Spannung.</p></details></li>
-          <li><p class="q">Stab gleichmäßig durch das Feld ziehen. Wie sieht die Messkurve aus?</p>
-            <details><summary>Beobachtung und Erklärung</summary><p>Solange der Stab im Feld ist, zeigt das Gerät eine konstante Spannung, außerhalb null. Zurückziehen dreht das Vorzeichen um, Umpolen des Felds auch.</p></details></li>
-          <li><p class="q">Messreihe: Geschwindigkeit verdoppeln, verdreifachen. Was passiert mit U?</p>
-            <details><summary>Beobachtung und Erklärung</summary><p>U verdoppelt bzw. verdreifacht sich: U ist proportional zu v, die Messpunkte liegen auf einer Ursprungsgeraden.</p></details></li>
-          <li><p class="q">Jetzt B und l verändern. Wie hängt U davon ab?</p>
-            <details><summary>Beobachtung und Erklärung</summary><p>Auch proportional. Zusammen: U = B · l · v. Die Steigung der Geraden ist B · l.</p></details></li>
-          <li><p class="q">Woher kommt die Spannung?</p>
-            <details><summary>Beobachtung und Erklärung</summary><p>Die Elektronen im Stab bewegen sich mit dem Stab durch das Magnetfeld. Die Lorentzkraft schiebt sie an ein Ende: Ein Ende wird negativ, das andere positiv.</p></details></li>
+          <li><p class="q">Rückblick, Aufbau „Netzgerät“: Strom durch den Stab im Magnetfeld. Was passiert?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Der Stab wird angetrieben und rollt los (Lorentzkraft). Strom + Magnetfeld ergibt Bewegung. Strom oder Feld umpolen dreht die Richtung um.</p></details></li>
+          <li><p class="q">Jetzt umgekehrt, Aufbau „Messgerät“: Wir bewegen den Stab selbst. Entsteht eine Spannung?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Ja, aber nur solange sich der Stab im Feld bewegt. Ruht er oder ist er außerhalb, zeigt das Gerät null. Bewegung + Magnetfeld ergibt Spannung: das umgekehrte Prinzip, so arbeitet ein Generator.</p></details></li>
+          <li><p class="q">Messreihe 1: B und l fest, nur v ändern. Wie hängt U von v ab?</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Doppelte Geschwindigkeit, doppelte Spannung. Die Punkte liegen auf einer Ursprungsgeraden: U ~ v.</p></details></li>
+          <li><p class="q">Messreihe 2: v und l fest, nur B ändern (Auswertung „U über B“).</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Wieder eine Ursprungsgerade: U ~ B.</p></details></li>
+          <li><p class="q">Messreihe 3: v und B fest, nur l ändern (Auswertung „U über l“).</p>
+            <details><summary>Beobachtung und Erklärung</summary><p>Auch hier eine Ursprungsgerade: U ~ l. Zusammen: U ~ B · l · v. Erst jetzt das Ergebnis einblenden.</p></details></li>
         </ol>
-        <p class="merke"><b>Merksatz:</b> Bewegt sich ein Leiter der Länge l mit der Geschwindigkeit v senkrecht durch ein Magnetfeld B, entsteht die Spannung U = B · l · v.</p>
-        <details><summary>Für Profis (Oberstufe)</summary><div class="formula">Gleichgewicht: e·v·B = e·E, U = E·l = B·l·v<br>oder: Φ = B·l·x, U = dΦ/dt = B·l·v</div></details>
+        <p class="merke"><b>Merksatz:</b> Strom + Magnetfeld → Bewegung (Motor). Bewegung + Magnetfeld → Spannung (Generator). Die Spannung ist proportional zu v, B und l.</p>
       </div>
 
       <div class="card guide" data-for="magnet">
@@ -382,7 +402,8 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
      Der Magnet folgt Maus/Finger bzw. der Automatik über ein kritisch gedämpftes Nachlaufglied (τ = 30 ms).
      Zeigerinstrument: gedämpfter Oszillator θ'' = ω0²(U/U_Bereich − θ) − 2ζω0θ', f0 = 1,6 Hz, ζ = 0,45, Anschlag bei ±112 %.
    Versuch 3 (Leiter im Magnetfeld): Stab auf Schienen, homogenes Feld B im Bereich |x| < 15 cm mit 1 cm weichem Rand.
-     U = B(x)·l·v (Lorentzkraft auf die Elektronen bzw. U = dΦ/dt mit Φ = ∫B·l dx), Messgerät wie in Versuch 1.
+     Aufbau Messgerät: U = B(x)·l·v (Lorentzkraft auf die Elektronen), Messgerät wie in Versuch 1.
+     Aufbau Netzgerät (Rückblick Lorentzkraft): F = I·l·B(x), Masse 20 g, Rollreibung 1,5 m/s² (Euler, 4 Teilschritte).
    Messreihe: Ein Versuch beginnt, wenn sich Magnet/Stab bewegt bzw. eingeschaltet wird, und endet, wenn er wieder ruht,
      die Richtung wechselt, der Ring gelandet ist oder ausgeschaltet wird. Die Ursprungsgerade ist eine Ausgleichsgerade
      durch den Ursprung (Steigung k = Σxy/Σx²).
@@ -475,7 +496,7 @@ function setMode(m) {
   $("#keys").innerHTML = m === "magnet"
     ? "<kbd>Leertaste</kbd> einstecken / herausziehen · <kbd>←</kbd><kbd>→</kbd> bewegen · <kbd>U</kbd> umdrehen"
     : m === "ring" ? "<kbd>Leertaste</kbd> ein / aus · <kbd>R</kbd> Ring zurücklegen · <kbd>Z</kbd> Zeitlupe"
-    : "<kbd>Leertaste</kbd> durchziehen / zurück · <kbd>←</kbd><kbd>→</kbd> bewegen · <kbd>U</kbd> Feld umpolen";
+    : "<kbd>Leertaste</kbd> durchziehen bzw. Strom ein/aus · <kbd>←</kbd><kbd>→</kbd> bewegen · <kbd>U</kbd> Feld umpolen";
   if (typeof renderTable === "function" && $("#mtable")) try { renderTable(); } catch (e) {}
   try { history.replaceState(null, "", "#" + m); } catch (e) {}
 }
@@ -500,6 +521,7 @@ function m1Flux(xm) {
   return -0.5 * Phim * s * N / K;
 }
 M1.Phi = m1Flux(M1.xm);
+M1.snapFn = () => ({ N: M1.N });
 function m1Speed() { return +$("#mSpeed").value / 100; }
 function m1Step(dt) {
   if (!(dt > 1e-5)) return;
@@ -535,7 +557,7 @@ function m1Step(dt) {
   M1.hist.push([M1.t, M1.U / M1.range]);
   runTrack(M1, dt, M1.U, Math.abs(M1.v) > 0.004, (run) => {
     if (Math.abs(run.Umax) < 0.0008) return;
-    addMeas("magnet", { dir: run.dir, v: run.vmax, N: M1.N, U: run.Umax, area: run.area, curve: run.curve });
+    addMeas("magnet", { dir: run.dir, v: run.vmax, N: run.snap.N, U: run.Umax, area: run.area, curve: run.curve });
   }, () => (Math.abs(m1Flux(M1.xm)) > Math.abs(M1.run.P0) ? "hinein" : "heraus"));
   while (M1.hist.length && M1.hist[0][0] < M1.t - 6) M1.hist.shift();
 }
@@ -730,7 +752,7 @@ function runTrack(S, dt, U, moving, done, dirFn) {
   }
   const r = S.run;
   r.t += dt; r.area += U * dt;
-  if (Math.abs(U) > Math.abs(r.Umax)) r.Umax = U;
+  if (Math.abs(U) > Math.abs(r.Umax)) { r.Umax = U; if (S.snapFn) r.snap = S.snapFn(); }
   r.vmax = Math.max(r.vmax, Math.abs(S.v));
   if (Math.abs(U) > 0.6 * Math.abs(r.Umax) && Math.abs(U) > 1e-5) { r.vsum = (r.vsum || 0) + Math.abs(S.v) * dt; r.tsum = (r.tsum || 0) + dt; }
   if (r.curve.length < 1500) r.curve.push([r.t, U]);
@@ -848,7 +870,9 @@ $("#rI").addEventListener("input", rIOut); rIOut();
 const M3 = {
   x: -0.34, target: -0.34, v: 0, U: 0, th: 0, om: 0, auto: null, drag: null, t: 0, hist: [],
   B: 0.3, l: 0.1, bs: 1, range: 0.1, xmin: -0.40, xmax: 0.40, half: 0.15, touched: false,
+  setup: "mess", Ion: false, Is: 1, I: 5, mass: 0.02, F: 0, dotPh: 0,
 };
+M3.snapFn = () => ({ B: M3.B * M3.bs, l: M3.l });
 const m3Field = (x) => {
   const e = 0.01, d = Math.abs(x) - M3.half;
   return M3.B * M3.bs * (d < -e ? 1 : d > e ? 0 : 0.5 - 0.5 * Math.sin(Math.PI / 2 * d / e));
@@ -857,6 +881,25 @@ function m3Step(dt) {
   if (!(dt > 1e-5)) return;
   const n = 4, h = dt / n, vset = +$("#lV").value / 100;
   M3.t += dt;
+  if (M3.setup === "motor") {
+    // Lorentzkraft F = I·l·B (Strom im Stab von oben nach unten bei Is = +1, B in die Tafel: Kraft nach rechts), Rollreibung
+    for (let i = 0; i < n; i++) {
+      if (M3.drag) {
+        const x0 = M3.x; M3.x += (M3.target - M3.x) * (1 - Math.exp(-h / 0.02)); M3.v = (M3.x - x0) / h; M3.F = 0; continue;
+      }
+      M3.F = M3.Ion ? M3.Is * M3.I * M3.l * m3Field(M3.x) : 0;
+      const fr = Math.abs(M3.v) > 1e-4 ? -Math.sign(M3.v) * 1.5 * M3.mass : 0;
+      let a = M3.F / M3.mass + fr / M3.mass;
+      if (Math.abs(M3.v) < 1e-3 && Math.abs(M3.F) < 1.5 * M3.mass) { a = 0; M3.v = 0; }
+      M3.v += a * h; M3.x += M3.v * h;
+      if (M3.x > M3.xmax) { M3.x = M3.xmax; M3.v = 0; }
+      if (M3.x < M3.xmin) { M3.x = M3.xmin; M3.v = 0; }
+      M3.target = M3.x;
+    }
+    M3.U = 0; M3.th *= 0.9;
+    M3.dotPh += (M3.Ion ? M3.Is * M3.I / 10 : 0) * dt * 2;
+    return;
+  }
   for (let i = 0; i < n; i++) {
     if (!M3.drag && M3.auto !== null) {
       const d = M3.auto - M3.target;
@@ -878,7 +921,7 @@ function m3Step(dt) {
   while (M3.hist.length && M3.hist[0][0] < M3.t - 6) M3.hist.shift();
   runTrack(M3, dt, M3.U, Math.abs(M3.v) > 0.004, (run) => {
     if (Math.abs(run.Umax) < 0.0003) return;
-    addMeas("leiter", { dir: run.vs > 0 ? "→" : "←", v: run.tsum ? run.vsum / run.tsum : run.vmax, B: M3.B * M3.bs, l: M3.l, U: run.Umax, curve: run.curve });
+    addMeas("leiter", { dir: run.vs > 0 ? "→" : "←", v: run.tsum ? run.vsum / run.tsum : run.vmax, B: run.snap.B, l: run.snap.l, U: run.Umax, curve: run.curve });
   });
 }
 function m3Geo() {
@@ -922,9 +965,10 @@ function m3Draw() {
   ctx.lineWidth = 3.2; ctx.lineCap = "round";
   ctx.strokeStyle = C.bad; ctx.beginPath(); ctx.moveTo(rx0 + 6, y0); ctx.bezierCurveTo(rx0 - 30, y0 - 20, tL[0] - 10, tL[1] + 50, tL[0], tL[1]); ctx.stroke();
   ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(rx0 + 6, y1); ctx.bezierCurveTo(Math.max(6, rx0 - 60), y1 - 10, tR[0] - 120, tR[1] + 110, tR[0], tR[1]); ctx.stroke();
-  drawGalvo(gx, gy, gw, gh, M3.th, M3.range);
+  const motor = M3.setup === "motor";
+  if (motor) drawSupply(gx, gy, gw, gh, fs); else drawGalvo(gx, gy, gw, gh, M3.th, M3.range);
   for (const [t, col] of [[tL, C.bad], [tR, C.ink]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(t[0], t[1], 6, 0, TAU); ctx.fill(); }
-  if ($("#lChart").checked) {
+  if (!motor && $("#lChart").checked) {
     const cx0 = gx + gw / 2 + 16, cw = Math.min(W - cx0 - 12, W * 0.45);
     if (cw > 150) chartBox(cx0, gy, cw, Math.min(gh, H * 0.32), "Spannung U(t)", [{ data: M3.hist, col: C.F, name: "U" }], 5, false);
   }
@@ -932,9 +976,25 @@ function m3Draw() {
   const sx = X(M3.x), ext = 0.02 * ppm;
   ctx.fillStyle = C.copper; rrect(sx - 6, y0 - ext, 12, y1 - y0 + 2 * ext, 4); ctx.fill();
   ctx.fillStyle = C.dark ? "#3a4352" : "#4a5466"; rrect(sx - 14, y1 + ext - 2, 28, 0.045 * ppm, 6); ctx.fill();
+  // Strom im Stab (Motor-Aufbau): wandernde Punkte, Kraftpfeil
+  if (motor && M3.Ion) {
+    ctx.fillStyle = C.v;
+    for (let k = 0; k < 4; k++) {
+      const sph = ((((M3.dotPh + k / 4) % 1) + 1) % 1);
+      ctx.beginPath(); ctx.arc(sx, y0 + sph * (y1 - y0), 4, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = C.v; ctx.font = font(fs * 0.85, 700); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("I " + (M3.Is > 0 ? "↓" : "↑"), sx - 12, (y0 + y1) / 2);
+    if (Math.abs(M3.F) > 1e-4) {
+      const L = clamp(Math.abs(M3.F) * 300, 25, 120), yy = (y0 + y1) / 2;
+      arrow(sx, yy, sx + Math.sign(M3.F) * L, yy, C.F, 5, 16);
+      ctx.fillStyle = C.F; ctx.font = font(fs, 700); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("F", sx + Math.sign(M3.F) * L * 0.6, yy - 8);
+    }
+  }
   // Ladungstrennung: Lorentzkraft auf + nach oben (für B hinein, v nach rechts)
   const rel = M3.U / M3.range;
-  if ($("#lCharges").checked && Math.abs(rel) > 0.02) {
+  if (!motor && $("#lCharges").checked && Math.abs(rel) > 0.02) {
     const n = Math.round(clamp(Math.abs(rel) * 6, 1, 5)), up = rel > 0;
     ctx.font = font(fs * 0.9, 700); ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (let i = 0; i < n; i++) {
@@ -948,18 +1008,38 @@ function m3Draw() {
     ctx.fillStyle = C.muted; ctx.font = font(fs * 0.9, 500); ctx.textAlign = "center"; ctx.textBaseline = "top";
     ctx.fillText("Stab am Griff ziehen", sx, y1 + ext + 0.045 * ppm + 6);
   }
-  // Formel mit Zahlen
-  if ($("#lFormula").checked) {
+  // große Zeile unten: Messwerte bzw. (auf Wunsch) das Ergebnis mit Zahlen
+  {
     const inF = Math.abs(m3Field(M3.x)) > 1e-6, mv = Math.abs(M3.v) > 0.005;
     let txt;
-    if (!inF) txt = "Stab außerhalb des Feldes: U = 0";
-    else if (!mv) txt = "Stab ruht im Feld: v = 0, also U = 0";
-    else txt = `U = B · l · v = ${fmt(M3.B, 2)} T · ${fmt(M3.l, 2)} m · ${fmt(Math.abs(M3.v), 2)} m/s = ${fmt(Math.abs(M3.U) * 1000, 1)} mV`;
+    if (motor) txt = M3.Ion ? (inF ? `Strom ${fmt(M3.I, 0)} A im Magnetfeld: Kraft auf den Stab` : "Stab außerhalb des Feldes: keine Kraft mehr") : "Strom aus: keine Kraft";
+    else if ($("#lFormula").checked && inF && mv) txt = `U = B · l · v = ${fmt(M3.B, 2)} T · ${fmt(M3.l, 2)} m · ${fmt(Math.abs(M3.v), 2)} m/s = ${fmt(Math.abs(M3.U) * 1000, 1)} mV`;
+    else txt = `v = ${fmt(Math.abs(M3.v), 2)} m/s   B = ${fmt(M3.B, 2)} T   l = ${fmt(M3.l * 100, 0)} cm   U = ${fmt(Math.abs(M3.U) * 1000, 1)} mV`;
     ctx.fillStyle = C.ink; ctx.font = font(clamp(H / 26, 15, 30), 700, C.mono); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
     ctx.fillText(txt, W / 2, H - 12);
   }
 }
+function drawSupply(gx, gy, gw, gh, fs) {
+  ctx.fillStyle = C.dark ? "#232b37" : "#3a4352"; rrect(gx - gw / 2, gy, gw, gh, 14); ctx.fill();
+  ctx.fillStyle = "#cfd5df"; ctx.font = font(gh * 0.1, 600); ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText("Netzgerät", gx - gw / 2 + 16, gy + 14);
+  ctx.fillStyle = "#0c1a12"; rrect(gx - gw / 2 + 16, gy + gh * 0.3, gw * 0.55, gh * 0.3, 6); ctx.fill();
+  ctx.fillStyle = M3.Ion ? "#5df59a" : "#2a5a3c"; ctx.font = font(gh * 0.17, 500, C.mono); ctx.textBaseline = "middle";
+  ctx.fillText("= " + fmt(M3.Ion ? M3.I : 0, 1) + " A", gx - gw / 2 + 28, gy + gh * 0.45);
+  const swX = gx + gw * 0.2, swY = gy + gh * 0.25, swW = gw * 0.16, swH = gh * 0.45;
+  ctx.fillStyle = "#1a1f29"; rrect(swX, swY, swW, swH, 6); ctx.fill();
+  ctx.fillStyle = M3.Ion ? C.good : C.bad; rrect(swX + 4, M3.Ion ? swY + 4 : swY + swH / 2, swW - 8, swH / 2 - 4, 4); ctx.fill();
+  ctx.fillStyle = "#cfd5df"; ctx.font = font(gh * 0.08, 700); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillText(M3.Ion ? "EIN" : "AUS", swX + swW / 2, swY + swH + 6);
+  ctx.textAlign = "left"; ctx.fillText(M3.Is > 0 ? "+ oben, − unten" : "− oben, + unten", gx - gw / 2 + 16, gy + gh * 0.72);
+  M3.switchBox = [swX - 10, swY - 10, swW + 20, swH + 30];
+}
 function m3Status() {
+  if (M3.setup === "motor") {
+    if (!M3.Ion) return Math.abs(M3.v) > 0.005 ? "Strom aus, der Stab rollt aus" : "Strom aus: der Stab liegt still";
+    if (Math.abs(m3Field(M3.x)) < 1e-6) return Math.abs(M3.v) > 0.005 ? "Stab hat das Feld verlassen und rollt weiter" : "Stab außerhalb des Feldes: keine Kraft";
+    return "Strom im Magnetfeld: der Stab wird nach " + (M3.F > 0 ? "rechts" : "links") + " angetrieben";
+  }
   const rel = M3.U / M3.range, inF = Math.abs(m3Field(M3.x)) > 1e-6;
   if (Math.abs(M3.v) < 0.005) return inF ? "Stab ruht im Feld: keine Spannung" : "Stab ruht: keine Spannung";
   if (!inF) return "Stab bewegt sich außerhalb des Feldes: keine Spannung";
@@ -968,12 +1048,29 @@ function m3Status() {
 function m3Readouts() {
   $("#lVr").textContent = fmt(Math.abs(M3.v) * 100, 0) + " cm/s";
   $("#lU").textContent = sgnFmt(M3.U * 1000, 1) + " mV";
-  $("#lUc").textContent = fmt(M3.B * M3.l * Math.abs(M3.v) * 1000, 1) + " mV";
+  $("#lBr").textContent = fmt(M3.B, 2) + " T";
+  $("#lLr").textContent = fmt(M3.l * 100, 0) + " cm";
+  $("#lF").textContent = fmt(Math.abs(M3.F) * 1000, 0) + " mN";
 }
 function m3Go(goal) { M3.auto = goal; M3.touched = true; }
 $("#lGo").addEventListener("click", () => m3Go(M3.xmax - 0.04));
 $("#lBack").addEventListener("click", () => m3Go(M3.xmin + 0.06));
 $("#lFlipB").addEventListener("click", () => { M3.bs *= -1; });
+function m3Setup(v) {
+  M3.setup = v; M3.Ion = false; M3.auto = null; M3.v = 0; M3.run = null;
+  M3.x = M3.target = v === "motor" ? -0.12 : -0.34;
+  $$("[data-setup]").forEach((el) => { if (el.dataset.setup === v) el.removeAttribute("data-off"); else el.setAttribute("data-off", ""); });
+  m3IonLabel();
+}
+function m3IonLabel() { const b = $("#lIon"); b.textContent = M3.Ion ? "Strom ausschalten" : "Strom einschalten"; b.classList.toggle("go", !M3.Ion); b.classList.toggle("on", M3.Ion); }
+function m3Ion() { M3.Ion = !M3.Ion; M3.touched = true; m3IonLabel(); }
+$$('input[name="lSetup"]').forEach((el) => el.addEventListener("change", () => m3Setup(el.value)));
+$("#lIon").addEventListener("click", m3Ion);
+$("#lIflip").addEventListener("click", () => { M3.Is *= -1; });
+$("#lPark").addEventListener("click", () => { M3.Ion = false; m3IonLabel(); M3.v = 0; M3.x = M3.target = -0.12; });
+const lIOut = () => { M3.I = +$("#lI").value; $("#lIOut").textContent = M3.I + " A"; };
+$("#lI").addEventListener("input", lIOut); lIOut();
+m3Setup("mess");
 const m3Out = () => {
   M3.B = +$("#lB").value; M3.l = +$("#lL").value;
   $("#lVOut").textContent = $("#lV").value + " cm/s";
@@ -1009,20 +1106,31 @@ const MCFG = {
     empty: "Noch keine Messwerte. Einschalten: Jeder Sprung kommt automatisch in die Tabelle (beim Landen oder Ausschalten).",
   },
   leiter: {
-    cols: [["Nr.", 1], ["Richtung", 1], ["v in m/s"], ["B in T"], ["l in m"], ["U in mV"], ["B·l·v in mV"]],
-    row: (m) => [m.dir, fmt(m.v, 2), fmt(m.B, 2), fmt(m.l, 2), sgnFmt(m.U * 1000, 1), fmt(Math.abs(m.B) * m.l * m.v * 1000, 1)],
+    cols: [["Nr.", 1], ["Richtung", 1], ["v in m/s"], ["B in T"], ["l in cm"], ["U in mV"]],
+    row: (m) => [m.dir, fmt(m.v, 2), fmt(Math.abs(m.B), 2), fmt(m.l * 100, 0), sgnFmt(m.U * 1000, 1)],
     curves: "Messkurven U(t) <small>· letzte 5 Versuche, Start übereinander</small>", cy: "U in mV", cyScale: 1000,
-    sc: "Auswertung: |U| über v <small>· Farbe = B und l</small>", xl: "v in m/s", yl: "|U| in mV",
-    x: (m) => m.v, y: (m) => Math.abs(m.U) * 1000, key: (m) => `B=${fmt(Math.abs(m.B), 2)} T, l=${fmt(m.l * 100, 0)} cm`, fit: true,
+    get sc() { return { v: "Auswertung: |U| über v <small>· Farbe = gleiche B und l</small>", B: "Auswertung: |U| über B <small>· Farbe = gleiche v und l</small>", l: "Auswertung: |U| über l <small>· Farbe = gleiche v und B</small>" }[xVar()]; },
+    get xl() { return { v: "v in m/s", B: "B in T", l: "l in cm" }[xVar()]; }, yl: "|U| in mV",
+    get unit() { return { v: "mV/(m/s)", B: "mV/T", l: "mV/cm" }[xVar()]; },
+    x: (m) => ({ v: m.v, B: Math.abs(m.B), l: m.l * 100 })[xVar()],
+    y: (m) => Math.abs(m.U) * 1000,
+    key: (m) => {
+      const v = `v=${fmt(Math.round(m.v * 20) / 20, 2)} m/s`, B = `B=${fmt(Math.abs(m.B), 2)} T`, l = `l=${fmt(m.l * 100, 0)} cm`;
+      return { v: B + ", " + l, B: v + ", " + l, l: v + ", " + B }[xVar()];
+    },
+    fit: true,
     label: (m) => `${fmt(m.v, 2)} m/s, ${fmt(Math.abs(m.B), 2)} T, ${fmt(m.l * 100, 0)} cm`,
-    empty: "Noch keine Messwerte. Den Stab durch das Feld ziehen, jeder Durchgang kommt automatisch in die Tabelle.",
+    empty: "Noch keine Messwerte. Aufbau „Messgerät“ und den Stab durch das Feld ziehen: jeder Durchgang kommt automatisch in die Tabelle. Für eine Messreihe immer nur eine Größe ändern.",
   },
 };
+function xVar() { const el = document.querySelector('input[name="xVar"]:checked'); return el ? el.value : "v"; }
+$$('input[name="xVar"]').forEach((el) => el.addEventListener("change", renderTable));
 function addMeas(m, item) { MEAS[m].push(item); measFresh = 1.5; if (m === mode) renderTable(); }
 function renderTable() {
   const cfg = MCFG[mode], list = MEAS[mode];
   $("#pCurvesTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc;
   $("#fitWrap").hidden = !cfg.fit;
+  $("#xWrap").hidden = mode !== "leiter";
   $("#measEmpty").textContent = list.length ? "" : cfg.empty;
   $("#measEmpty").hidden = !!list.length;
   const t = $("#mtable");
@@ -1101,7 +1209,7 @@ function drawMeasPlots() {
   g.clearRect(0, 0, w, h);
   let xM = mode === "ring" ? 10 : 1e-9, yM = 1e-9;
   for (const m of list) { xM = Math.max(xM, cfg.x(m)); yM = Math.max(yM, cfg.y(m)); }
-  if (!list.length) { xM = mode === "magnet" ? 80 : mode === "ring" ? 10 : 2; yM = mode === "ring" ? 50 : 100; }
+  if (!list.length) { xM = mode === "magnet" ? 80 : mode === "ring" ? 10 : ({ v: 2, B: 0.5, l: 20 })[xVar()]; yM = mode === "ring" ? 50 : 100; }
   A = axes(g, w, h, 0, xM * 1.08, 0, yM * 1.12, cfg.xl, cfg.yl);
   const keys = [...new Set(list.map(cfg.key))];
   keys.forEach((k, ki) => {
@@ -1118,7 +1226,7 @@ function drawMeasPlots() {
     }
     g.fillStyle = col; g.font = `600 12px ${C.body}`; g.textAlign = "left"; g.textBaseline = "top";
     let lab = k;
-    if (pts.kk !== undefined) lab += mode === "leiter" ? `: Steigung ${fmt(pts.kk, 1)} mV/(m/s), B·l·1000 = ${fmt(Math.abs(pts[0].B) * pts[0].l * 1000, 1)}` : `: Steigung ${fmt(pts.kk, 2)} mV/(cm/s)`;
+    if (pts.kk !== undefined) lab += mode === "leiter" ? `: Steigung ${fmt(pts.kk, pts.kk < 10 ? 2 : 1)} ${cfg.unit}` : `: Steigung ${fmt(pts.kk, 2)} mV/(cm/s)`;
     g.fillText(lab, 62, 14 + ki * 16);
   });
 }
@@ -1315,6 +1423,10 @@ cv.addEventListener("pointerdown", (e) => {
     }
   } else if (mode === "leiter") {
     const { ppm, y0, y1, X } = m3Geo();
+    if (M3.setup === "motor" && M3.switchBox) {
+      const [bx, by, bw, bh] = M3.switchBox;
+      if (x > bx && x < bx + bw && y > by && y < by + bh) { m3Ion(); return; }
+    }
     if (Math.abs(x - X(M3.x)) < 34 && y > y0 - 0.04 * ppm && y < y1 + 0.1 * ppm) {
       M3.drag = { off: (x - X(M3.x)) / ppm }; M3.auto = null; M3.touched = true;
       cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing";
@@ -1351,7 +1463,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "2") { setMode("ring"); return; }
   if (k === "3") { setMode("leiter"); return; }
   if (mode === "leiter") {
-    if (k === " ") { e.preventDefault(); m3Go(M3.target < 0 ? M3.xmax - 0.04 : M3.xmin + 0.06); }
+    if (k === " ") { e.preventDefault(); if (M3.setup === "motor") m3Ion(); else m3Go(M3.target < 0 ? M3.xmax - 0.04 : M3.xmin + 0.06); }
     else if (k === "ArrowRight") { e.preventDefault(); m3Go(clamp(M3.target + 0.05, M3.xmin, M3.xmax)); }
     else if (k === "ArrowLeft") { e.preventDefault(); m3Go(clamp(M3.target - 0.05, M3.xmin, M3.xmax)); }
     else if (k === "u" || k === "U") M3.bs *= -1;
