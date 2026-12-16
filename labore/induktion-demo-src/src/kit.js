@@ -146,7 +146,7 @@ export function cable(colorHex) {
 /* Demonstrations-Messgerät (Drehspulinstrument, Nullpunkt in der Mitte) */
 export function meter() {
   const grp = new THREE.Group();
-  const W = 0.30, H = 0.23, D = 0.09;
+  const W = 0.30, H = 0.315, D = 0.09;
   const box = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 4, 0.012), MAT.housing);
   box.position.set(0, H / 2, 0); box.castShadow = true; box.receiveShadow = true;
   grp.add(box);
@@ -168,6 +168,11 @@ export function meter() {
   hub.rotation.x = Math.PI / 2;
   piv.add(needle, hub);
   grp.add(piv);
+  // Kleiner Oszilloskop-Bildschirm unter der Skala: zeigt U(t) live
+  const scopeTex = canvasTexture(768, 232, (g, w, h) => { g.fillStyle = "#0c1712"; g.fillRect(0, 0, w, h); });
+  const scope = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.03, 0.082), new THREE.MeshBasicMaterial({ map: scopeTex, toneMapped: false }));
+  scope.position.set(0, 0.109, D / 2 + 0.0008);
+  grp.add(scope);
   // Frontleiste mit Buchsen
   const panelTex = canvasTexture(512, 96, (g, w, h) => {
     g.fillStyle = "#2c333d"; g.fillRect(0, 0, w, h);
@@ -190,6 +195,7 @@ export function meter() {
   let range = null;
   grp.userData = {
     sockets: { red: sr, black: sb },
+    scope: scopeTex,
     setTh(th) { piv.rotation.z = -th * 50 * Math.PI / 180; },
     setRange(r) {
       if (r === range) return; range = r;

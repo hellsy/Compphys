@@ -4,7 +4,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { M1, R2, M3, MAT, hooks, clamp, TAU, m1Step, m1Reflux, r2Step, r2Switch, r2Reset, r2Peak, m3Step, m3Field } from "./physics.js";
 import { sceneMagnet, sceneRing, sceneRails } from "./scenes.js";
-import { table } from "./kit.js";
+import { table, redraw } from "./kit.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -67,7 +67,8 @@ function resize() {
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height);
   // Der waagerechte Bildwinkel bleibt erhalten: auf schmaleren Ansichten wird der senkrechte größer
-  const hHalf = Math.atan(Math.tan(19 * Math.PI / 180) * 1.95);
+  // Schmale Ansicht: etwas enger, damit Messgerät und Oszilloskop nicht winzig werden
+  const hHalf = Math.atan(Math.tan(19 * Math.PI / 180) * 1.95 * (camera.aspect < 1.5 && mode ? SC[mode].narrowZoom || 1 : 1));
   camera.fov = Math.max(38, Math.min(70, 2 * Math.atan(Math.tan(hHalf) / camera.aspect) * 180 / Math.PI));
   camera.updateProjectionMatrix();
 }
@@ -98,7 +99,9 @@ function setMode(m) {
     const th = $("#touchHint"); th.textContent = KEYS[m].split(" · ")[0]; th.classList.remove("off");
     clearTimeout(th._t); th._t = setTimeout(() => th.classList.add("off"), 5000);
   }
+  resize();
   buildHud();
+  if (typeof buildQuick === "function" && $("#quick")) buildQuick();
   applyView(m);
   renderTable();
   try { history.replaceState(null, "", "#" + m); } catch (e) {}
@@ -311,12 +314,62 @@ function toggleFull() {
 }
 // Ohne Vollbild-Unterstützung (z. B. iPhone, Web-App vom Home-Bildschirm) den Knopf ausblenden
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#btnFull").hidden = true;
-/* Hochformat: Messkurven, Auswertung und Tabelle über Reiter umschalten */
-$$("#ptabs button").forEach((b) => b.addEventListener("click", () => {
-  $$("#ptabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  $(".bottom").dataset.show = b.dataset.p;
-  drawPlots();
-}));
+/* Hochformat und schmales Fenster: Einstellungen, Messkurven, Auswertung und Tabelle über Reiter */
+const NARROW = matchMedia("(max-width: 699px)");
+function showP(p) {
+  $$("#ptabs button").forEach((x) => x.setAttribute("aria-selected", x.dataset.p === p ? "true" : "false"));
+  $(".main").dataset.show = p;
+  if (mode) drawPlots();
+}
+$$("#ptabs button").forEach((b) => b.addEventListener("click", () => showP(b.dataset.p)));
+// Im schmalen Fenster ist die Kurve schon im Oszilloskop zu sehen: unten zuerst die Tabelle
+showP(NARROW.matches ? "table" : "curves");
+NARROW.addEventListener("change", () => { if (!NARROW.matches && $(".main").dataset.show === "side") showP("curves"); });
+
+/* Schnellregler unter dem Bild (schmales Fenster): Kopien der wichtigsten Bedienelemente, mit dem Original verbunden */
+const QUICK = {
+  magnet: ["#mIn", "#mOut", "#mSpeed"],
+  ring: ["#rSwitch", "#rI"],
+  leiter: ["#lGo", "#lBack", "#lIon", "#lV", "#lB", "#lI"],
+};
+const quickItems = [];
+function buildQuick() {
+  const q = $("#quick"); q.innerHTML = ""; quickItems.length = 0;
+  const btns = document.createElement("div"); btns.className = "q-btns";
+  for (const id of QUICK[mode]) {
+    const src = $(id);
+    if (src.tagName === "BUTTON") {
+      const b = document.createElement("button"); b.type = "button";
+      b.addEventListener("click", () => src.click());
+      btns.appendChild(b); quickItems.push({ src, el: b, kind: "btn" });
+    } else {
+      const ctl = src.closest(".ctl"), head = src.previousElementSibling;
+      const w = document.createElement("label"); w.className = "q-range";
+      const name = head.querySelector("span").textContent.replace(/ \(.*\)$/, "").replace(" in der Spule", "");
+      w.innerHTML = `<span class="q-name"></span><output></output>`;
+      w.querySelector(".q-name").textContent = name;
+      const r = src.cloneNode(); r.removeAttribute("id");
+      r.addEventListener("input", () => { src.value = r.value; src.dispatchEvent(new Event("input", { bubbles: true })); });
+      w.appendChild(r);
+      q.appendChild(w); quickItems.push({ src, el: w, r, out: w.querySelector("output"), srcOut: head.querySelector("output"), kind: "range" });
+    }
+  }
+  q.prepend(btns);
+  syncQuick();
+}
+function syncQuick() {
+  for (const it of quickItems) {
+    it.el.hidden = !!it.src.closest("[hidden], [data-off]");
+    if (it.kind === "btn") {
+      if (it.el.innerHTML !== it.src.innerHTML) it.el.innerHTML = it.src.innerHTML;
+      const cls = "btn " + (it.src.classList.contains("go") ? "go " : "") + (it.src.classList.contains("on") ? "on" : "");
+      if (it.el.className !== cls) it.el.className = cls;
+    } else {
+      if (document.activeElement !== it.r && it.r.value !== it.src.value) it.r.value = it.src.value;
+      if (it.out.textContent !== it.srcOut.textContent) it.out.textContent = it.srcOut.textContent;
+    }
+  }
+}
 $("#btnFull").addEventListener("click", toggleFull);
 function applyTheme() {
   refreshColors();
@@ -329,7 +382,10 @@ $("#btnTheme").addEventListener("click", () => {
 });
 if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
 applyTheme();
-const guide = (open) => { $("#drawer").hidden = !open; $("#btnGuide").setAttribute("aria-pressed", String(open)); };
+const guide = (open) => {
+  $("#drawer").hidden = !open; $("#btnGuide").setAttribute("aria-pressed", String(open));
+  if (open && NARROW.matches) showP("side");
+};
 $("#btnGuide").addEventListener("click", () => guide($("#drawer").hidden));
 $("#drawerClose").addEventListener("click", () => guide(false));
 
@@ -380,7 +436,7 @@ const MCFG = {
 };
 function renderTable() {
   const cfg = MCFG[mode], list = MEAS[mode];
-  $("#pCurvesTitle").innerHTML = $("#miniTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc();
+  $("#pCurvesTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc();
   $("#fitWrap").hidden = !cfg.fit; $("#xWrap").hidden = mode !== "leiter";
   $("#measEmpty").textContent = list.length ? "" : cfg.empty; $("#measEmpty").hidden = !!list.length;
   const t = $("#mtable");
@@ -437,22 +493,37 @@ function axes(g, w, h, x0, x1, y0, y1, xl, yl) {
 }
 // Skalen der Messkurven nur vergrößern, nicht bei jedem Bild neu (sonst springt die Achse)
 const curveScale = { magnet: null, ring: null, leiter: null };
-// Ist die Messkurven-Tafel gerade nicht zu sehen (Hochformat mit anderem Reiter, schmales Fenster),
-// läuft eine kleine Kurve direkt im 3D-Bild mit – so sieht man Regler, Aufbau und Kurve zugleich.
-let curvesSeen = true;
-function checkCurvesSeen() {
-  const r = $("#pCurves").getBoundingClientRect(), v = view.getBoundingClientRect();
-  // Das 3D-Bild kann (schmales Fenster) oben stehen bleiben und die Tafel verdecken
-  const top = Math.max(r.top, 0, getComputedStyle(view).position === "sticky" ? v.bottom : 0), bot = Math.min(r.bottom, innerHeight);
-  const seen = r.height > 20 && (bot - top) > 0.6 * r.height;
-  if (seen !== curvesSeen) { curvesSeen = seen; $("#mini").hidden = seen; view.classList.toggle("with-mini", !seen); }
-}
 function drawPlots() {
   const cfg = MCFG[mode], list = MEAS[mode];
-  checkCurvesSeen();
-  if (curvesSeen) drawCurves($("#pCurves"), cfg, list, true);
-  else drawCurves($("#miniCurves"), cfg, list, false);
+  drawCurves($("#pCurves"), cfg, list, true);
   drawScatter(cfg, list);
+  drawScope(cfg, list);
+}
+/* Oszilloskop im Messgerät: laufende Messung hell, letzte Messung schwächer, gleiche Skala wie die Messkurven */
+function drawScope(cfg, list) {
+  const tex = SC[mode].scope;
+  if (!tex) return;
+  const cs = curveScale[mode] || { t: 1, y: 5 };
+  const live = cfg.live(), prev = list.length ? list[list.length - 1].curve : null;
+  redraw(tex, (g, w, h) => {
+    g.fillStyle = "#0c1712"; g.fillRect(0, 0, w, h);
+    const L = 10, R = 10, T = 34, B = 10, px = (t) => L + t / cs.t * (w - L - R), py = (y) => T + (h - T - B) / 2 - y / cs.y * (h - T - B) / 2;
+    g.strokeStyle = "rgba(120,220,160,0.16)"; g.lineWidth = 2;
+    for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(px(cs.t * i / 10), T); g.lineTo(px(cs.t * i / 10), h - B); g.stroke(); }
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(L, py(cs.y * i / 2)); g.lineTo(w - R, py(cs.y * i / 2)); g.stroke(); }
+    g.strokeStyle = "rgba(120,220,160,0.4)"; g.beginPath(); g.moveTo(L, py(0)); g.lineTo(w - R, py(0)); g.stroke();
+    const trace = (c, col, lw) => {
+      if (!c || c.length < 2) return;
+      g.strokeStyle = col; g.lineWidth = lw; g.shadowColor = col; g.shadowBlur = 10; g.beginPath();
+      c.forEach(([t, y], k) => { const X = px(t), Y = py(clamp(y * cfg.cyScale, -cs.y, cs.y)); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+      g.stroke(); g.shadowBlur = 0;
+    };
+    trace(prev, "rgba(110,200,140,0.45)", 3);
+    trace(live, "#8dffb8", 5);
+    g.fillStyle = "#8dffb8"; g.font = `600 24px ${C.mono}`; g.textBaseline = "top";
+    g.textAlign = "left"; g.fillText("U(t)", L + 4, 5);
+    g.textAlign = "right"; g.fillText(`${fmt(cs.y / 2, cs.y < 4 ? 1 : 0)} mV/Div · ${fmt(cs.t / 10, 2)} s/Div`, w - R - 4, 5);
+  });
 }
 function drawCurves(cv, cfg, list, legend) {
   const cols = [C.F, C.v, C.B, C.E, C.north, C.muted];
@@ -540,6 +611,7 @@ function frame(now) {
     updateHud();
     const st = status(); if ($("#status").textContent !== st) $("#status").textContent = st;
     drawPlots();
+    syncQuick();
   }
   requestAnimationFrame(frame);
 }

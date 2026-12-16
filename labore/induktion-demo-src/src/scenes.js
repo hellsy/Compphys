@@ -98,7 +98,8 @@ export function sceneMagnet() {
   let cabled = false, lastN = M1.N;
   const S = {
     group: grp,
-    view: { pos: V(-0.03, 0.3, 0.56), target: V(0.04, 0.1, -0.06) },
+    view: { pos: V(-0.02, 0.33, 0.62), target: V(0.05, 0.125, -0.07) },
+    scope: mtr.userData.scope, narrowZoom: 0.85,
     drag: [{ obj: mag, axis: "x", get: () => M1.xm, set: (x) => { M1.target = clamp(x, M1.xmin, M1.xmax); }, start: () => { M1.drag = true; M1.osc = false; M1.auto = null; M1.touched = true; M1.Umax = 0; }, end: () => { M1.drag = false; } }],
     click: [],
     update(opt) {
@@ -217,6 +218,7 @@ export function sceneRing() {
     view: { pos: V(0.52, 0.46, 1.08), target: V(0.13, 0.3, 0.04) },
     drag: [],
     click: [{ obj: sup.userData.hit, fn: () => S.onSwitch && S.onSwitch() }],
+    narrowZoom: 0.85,
     ringWorld: () => V(0, coilTop + R2.z + 0.0065, 0),
     update(opt) {
       if (!cabled) {
@@ -341,6 +343,7 @@ export function sceneRails() {
   const S = {
     group: grp,
     view: { pos: V(-0.2, 0.52, 1.02), target: V(-0.2, 0.06, -0.03) },
+    scope: mtr.userData.scope,
     drag: [{ obj: gripHit, axis: "x", get: () => M3.x, set: (x) => { M3.target = clamp(x, M3.xmin, M3.xmax); }, start: () => { M3.drag = true; M3.auto = null; M3.touched = true; }, end: () => { M3.drag = false; } }],
     click: [{ obj: sup.userData.hit, fn: () => S.onSwitch && S.onSwitch() }],
     update(opt) {
