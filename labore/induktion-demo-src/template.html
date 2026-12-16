@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Induktion · Demonstrationsversuche</title>
+<style>
+/* Induktion – Demonstrationsversuche (3D). Quellcode: labore/induktion-demo-src (npm run build).
+   Alles auf einem Bildschirm: links 3D-Aufbau und darunter die Messreihe, rechts das Steuerpult.
+   Keine nachgeladenen Schriften und Zahlen in fester Breite, damit beim Messen nichts springt. */
+:root {
+  --bg: #eceff3; --surface: #ffffff; --stage: #f3f5f8; --ink: #18202d; --muted: #5a6476;
+  --line: #d4d9e2; --grid: #e3e7ee; --grid-strong: #cfd5df; --accent: #2b52c4;
+  --c-v: #2b52c4; --c-b: #18865a; --c-f: #e0561b; --c-e: #b07f00; --north: #c42f3c; --south: #2c8653;
+  --good: #1d7f4e; --bad: #c0392b; --scene: #e9ecf1;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a; --surface: #171d26; --stage: #11161e; --ink: #e6eaf1; --muted: #98a2b4;
+  --line: #29313e; --grid: #1b222c; --grid-strong: #252e3b; --accent: #7f9cff;
+  --c-v: #7f9cff; --c-b: #42cf8f; --c-f: #ff8a4a; --c-e: #efc246; --north: #ff5c68; --south: #4cc484;
+  --good: #4cc484; --bad: #ff6b5e; --scene: #1a2029; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden], [data-off] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); font-variant-numeric: tabular-nums; }
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 12px 12px; }
+/* Kopfzeile */
+.top { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+h1 { font-size: 19px; line-height: 1.1; margin: 0; font-weight: 750; letter-spacing: -0.01em; white-space: nowrap; }
+h1 .f { color: var(--c-f); }
+.tabs { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.tab { font: 600 14px/1.15 var(--font); color: var(--ink); background: var(--surface); cursor: pointer; text-align: left;
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 9px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .num { font-family: var(--mono); opacity: 0.7; margin-right: 6px; font-size: 12px; }
+.tab:hover { border-color: var(--accent); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.top-btns { display: flex; gap: 6px; }
+/* Hauptbereich */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) minmax(200px, 33%); gap: 10px; min-height: 0; }
+.view { grid-column: 1; grid-row: 1; position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--scene); min-height: 0; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hud { position: absolute; left: 10px; top: 10px; margin: 0; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line);
+  border-radius: 10px; padding: 6px 4px; display: flex; pointer-events: none; }
+.hud div { padding: 0 12px; border-left: 1px solid var(--line); }
+.hud div:first-child { border-left: 0; }
+.hud dt { color: var(--muted); font-size: 12px; }
+.hud dd { margin: 0; font: 600 20px/1.2 var(--mono); white-space: pre; }
+.hud .formula-row { padding: 0 12px; border-left: 1px solid var(--line); color: var(--c-f); }
+.view-btns { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.offscreen { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: var(--c-f); color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 8px; white-space: pre; font-family: var(--mono); }
+.status { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.status b { color: var(--ink); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.status .keys { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+/* Messreihe unten */
+.bottom { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 10px; min-height: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 26px; }
+.ph h2 { font-size: 13px; margin: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph h2 small { font-weight: 400; color: var(--muted); }
+.panel canvas { flex: 1; min-height: 0; width: 100%; display: block; }
+.tbl { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.mtable { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.mtable th, .mtable td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: right; white-space: nowrap; }
+.mtable td { font-family: var(--mono); }
+.mtable th { background: var(--bg); font-weight: 600; position: sticky; top: 0; }
+.mtable .l { text-align: left; font-family: var(--font); }
+.mtable tr.new td { background: color-mix(in srgb, var(--c-f) 15%, transparent); }
+.empty { color: var(--muted); font-size: 13px; margin: 6px; }
+/* Steuerpult */
+.side { grid-column: 2; grid-row: 1 / span 2; position: relative; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; overflow: auto; min-height: 0; flex: 1; }
+.card h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 4px 0 -2px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.ctl-head output { font: 500 13px var(--mono); white-space: pre; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { flex: 1; text-align: center; padding: 6px 3px; font-size: 12.5px; cursor: pointer; color: var(--muted); border-left: 1px solid var(--line); user-select: none; line-height: 1.2; }
+.seg label:first-of-type { border-left: 0; }
+.seg label small { display: block; font-size: 11px; opacity: 0.85; }
+.seg input:checked + label { background: var(--accent); color: var(--surface); font-weight: 600; }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
+.check { display: flex; gap: 7px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+button.btn { font: 600 12.5px/1 var(--font); padding: 8px 11px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); white-space: nowrap; }
+button.btn:hover { border-color: var(--muted); }
+button.btn.big { font-size: 15px; padding: 12px 12px; }
+.row > .big { flex: 1; }
+button.btn.go { background: var(--c-f); border-color: var(--c-f); color: #fff; }
+button.btn.on { background: var(--good); border-color: var(--good); color: #fff; }
+button.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+button.btn.sm { padding: 5px 8px; font-size: 12px; }
+button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+kbd { font: 500 11.5px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--stage); color: var(--ink); }
+/* Ablauf als Schublade über dem Steuerpult */
+.drawer { position: absolute; inset: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; box-shadow: 0 8px 30px rgba(0,0,0,0.18); }
+.drawer h2 { font-size: 16px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }
+.steps li::marker { font-weight: 700; color: var(--accent); }
+.steps p { margin: 0; }
+.q { font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 12.5px; }
+details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8px; background: var(--bg); border-radius: 0 6px 6px 0; }
+.merke { border-left: 4px solid var(--c-f); background: var(--bg); border-radius: 0 8px 8px 0; padding: 7px 10px; font-size: 13.5px; margin: 10px 0 6px; }
+.formula { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border-radius: 6px; padding: 6px 8px; line-height: 1.7; margin-top: 4px; }
+@media (max-width: 1250px) { .status .keys { display: none; } }
+/* Vollbild: Kopfzeile bleibt, sonst gleich */
+.app:fullscreen { background: var(--bg); }
+/* Schmale Bildschirme: untereinander und scrollen */
+@media (max-width: 980px), (max-height: 560px) {
+  .app { height: auto; }
+  .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .view { grid-column: 1; grid-row: auto; height: 62vh; min-height: 360px; }
+  .side { grid-column: 1; grid-row: auto; }
+  .card { flex: none; overflow: visible; }
+  .bottom { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr); }
+  .panel { height: 280px; }
+  .top { flex-wrap: wrap; }
+  .tabs { flex-basis: 100%; order: 3; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <h1>Induktion <span class="f">·</span> Demonstrationsversuche</h1>
+    <nav class="tabs" role="tablist" aria-label="Versuche">
+      <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span>Magnet in die Spule</button>
+      <button class="tab" role="tab" data-mode="ring" type="button"><span class="num">2</span>Thomsonscher Ringversuch</button>
+      <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span>Leiter im Magnetfeld</button>
+    </nav>
+    <div class="top-btns">
+      <button class="btn" id="btnGuide" type="button" aria-pressed="false">Ablauf</button>
+      <button class="btn" id="btnTheme" type="button">Dunkel</button>
+      <button class="btn" id="btnFull" type="button">Vollbild <kbd>F</kbd></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="view" id="view">
+      <canvas id="gl" aria-label="3D-Aufbau des Versuchs"></canvas>
+      <dl class="hud" id="hud"></dl>
+      <div class="view-btns"><button class="btn sm" id="btnCam" type="button">Ansicht zurücksetzen</button></div>
+      <div class="offscreen" id="offscreen" hidden></div>
+      <div class="status"><b id="status">–</b><span class="keys" id="keys"></span></div>
+    </div>
+
+    <div class="bottom">
+      <div class="panel">
+        <div class="ph"><h2 id="pCurvesTitle"></h2></div>
+        <canvas id="pCurves"></canvas>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2 id="pScTitle"></h2>
+          <span class="row" style="flex-wrap:nowrap;align-items:center">
+            <span class="seg" id="xWrap"><input type="radio" name="xVar" id="xV" value="v" checked><label for="xV">&nbsp;v&nbsp;</label><input type="radio" name="xVar" id="xB" value="B"><label for="xB">&nbsp;B&nbsp;</label><input type="radio" name="xVar" id="xL" value="l"><label for="xL">&nbsp;l&nbsp;</label></span>
+            <label class="check" id="fitWrap" title="Ausgleichsgerade durch den Ursprung"><input type="checkbox" id="fitLine" checked>Gerade</label>
+          </span>
+        </div>
+        <canvas id="pScatter"></canvas>
+      </div>
+      <div class="panel">
+        <div class="ph"><h2>Messtabelle <small>· automatisch</small></h2>
+          <span class="row" style="flex-wrap:nowrap">
+            <button class="btn sm" id="measUndo" type="button" title="Letzte Zeile löschen">↶ Zeile</button>
+            <button class="btn sm" id="measClear" type="button">Löschen</button>
+            <button class="btn sm" id="measCopy" type="button">Kopieren</button>
+          </span>
+        </div>
+        <div class="tbl"><table class="mtable" id="mtable"></table><p class="empty" id="measEmpty"></p></div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <!-- Versuch 1 -->
+      <div class="card" data-for="magnet">
+        <div class="row">
+          <button class="btn big go" id="mIn" type="button">Einstecken</button>
+          <button class="btn big" id="mOut" type="button">Herausziehen</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="mOsc" type="button" aria-pressed="false">Hin und her</button>
+          <button class="btn" id="mFlip" type="button">Magnet umdrehen</button>
+        </div>
+        <p class="hint">Den Magneten kann man auch direkt im Bild ziehen.</p>
+        <div class="ctl">
+          <div class="ctl-head"><span>Tempo</span><output id="mSpeedOut"></output></div>
+          <input type="range" id="mSpeed" min="5" max="80" step="5" value="30">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Windungen der Spule</span></div>
+          <div class="seg">
+            <input type="radio" name="mN" id="mN300" value="300"><label for="mN300">300</label>
+            <input type="radio" name="mN" id="mN600" value="600" checked><label for="mN600">600</label>
+            <input type="radio" name="mN" id="mN1200" value="1200"><label for="mN1200">1200</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Messbereich</span></div>
+          <div class="seg">
+            <input type="radio" name="mR" id="mR30" value="0.03"><label for="mR30">±30 mV</label>
+            <input type="radio" name="mR" id="mR100" value="0.1" checked><label for="mR100">±100 mV</label>
+            <input type="radio" name="mR" id="mR300" value="0.3"><label for="mR300">±300 mV</label>
+          </div>
+        </div>
+        <h3>Anzeigen</h3>
+        <label class="check"><input type="checkbox" id="mDots">Strom in der Spule</label>
+        <label class="check"><input type="checkbox" id="mPoles">Pole der Spule (Lenz)</label>
+      </div>
+
+      <!-- Versuch 2 -->
+      <div class="card" data-for="ring">
+        <button class="btn big go" id="rSwitch" type="button">Einschalten</button>
+        <p class="hint">Auch der Schalter am Netzgerät im Bild lässt sich anklicken.</p>
+        <div class="ctl">
+          <div class="ctl-head"><span>Stromart</span></div>
+          <div class="seg">
+            <input type="radio" name="rMode" id="rDC" value="dc" checked><label for="rDC">Gleichstrom =</label>
+            <input type="radio" name="rMode" id="rAC" value="ac"><label for="rAC">Wechselstrom ~</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Ring</span></div>
+          <div class="seg">
+            <input type="radio" name="rMat" id="rAl" value="al" checked><label for="rAl">Alu</label>
+            <input type="radio" name="rMat" id="rCu" value="cu"><label for="rCu">Kupfer</label>
+            <input type="radio" name="rMat" id="rSlit" value="slit"><label for="rSlit">Schlitz</label>
+            <input type="radio" name="rMat" id="rCold" value="cold"><label for="rCold">kalt</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Stromstärke in der Spule</span><output id="rIOut"></output></div>
+          <input type="range" id="rI" min="2" max="10" step="0.5" value="8">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Zeitlupe</span></div>
+          <div class="seg">
+            <input type="radio" name="rSlow" id="rS1" value="1" checked><label for="rS1">aus</label>
+            <input type="radio" name="rSlow" id="rS5" value="0.2"><label for="rS5">5×</label>
+            <input type="radio" name="rSlow" id="rS20" value="0.05"><label for="rS20">20×</label>
+          </div>
+        </div>
+        <button class="btn" id="rReset" type="button">Ring zurücklegen</button>
+        <h3>Anzeigen</h3>
+        <label class="check"><input type="checkbox" id="rArrows">Magnetfelder von Spule und Ring</label>
+      </div>
+
+      <!-- Versuch 3 -->
+      <div class="card" data-for="leiter">
+        <div class="ctl">
+          <div class="seg">
+            <input type="radio" name="lSetup" id="lSetMotor" value="motor"><label for="lSetMotor">Netzgerät<small>Strom → Bewegung</small></label>
+            <input type="radio" name="lSetup" id="lSetMess" value="mess" checked><label for="lSetMess">Messgerät<small>Bewegung → Spannung</small></label>
+          </div>
+        </div>
+        <div class="ctl" data-setup="motor">
+          <button class="btn big go" id="lIon" type="button">Strom einschalten</button>
+          <div class="row" style="margin-top:6px"><button class="btn" id="lIflip" type="button">Strom umpolen</button><button class="btn" id="lPark" type="button">Stab zurück</button></div>
+          <div class="ctl-head" style="margin-top:6px"><span>Stromstärke I</span><output id="lIOut"></output></div>
+          <input type="range" id="lI" min="1" max="10" step="1" value="5">
+        </div>
+        <div class="ctl" data-setup="mess">
+          <div class="row">
+            <button class="btn big go" id="lGo" type="button">Durchziehen →</button>
+            <button class="btn big" id="lBack" type="button">← Zurück</button>
+          </div>
+          <p class="hint" style="margin-top:4px">Oder den Stab am schwarzen Griff im Bild ziehen.</p>
+          <div class="ctl-head" style="margin-top:4px"><span>Geschwindigkeit v</span><output id="lVOut"></output></div>
+          <input type="range" id="lV" min="10" max="200" step="10" value="50">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Magnetfeld B</span><output id="lBOut"></output></div>
+          <input type="range" id="lB" min="0.05" max="0.5" step="0.05" value="0.3">
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><span>Länge l (Schienenabstand)</span><output id="lLOut"></output></div>
+          <input type="range" id="lL" min="0.05" max="0.2" step="0.01" value="0.1">
+        </div>
+        <div class="ctl" data-setup="mess">
+          <div class="ctl-head"><span>Messbereich</span></div>
+          <div class="seg">
+            <input type="radio" name="lR" id="lR30" value="0.03"><label for="lR30">±30 mV</label>
+            <input type="radio" name="lR" id="lR100" value="0.1" checked><label for="lR100">±100 mV</label>
+            <input type="radio" name="lR" id="lR300" value="0.3"><label for="lR300">±300 mV</label>
+          </div>
+        </div>
+        <button class="btn" id="lFlipB" type="button">Magnetfeld umpolen</button>
+        <h3>Anzeigen</h3>
+        <label class="check"><input type="checkbox" id="lField" checked>Magnetfeld zwischen den Polen</label>
+        <label class="check" data-setup="mess"><input type="checkbox" id="lCharges" checked>Ladungstrennung im Stab</label>
+        <label class="check" data-setup="mess"><input type="checkbox" id="lFormula">Ergebnis U = B · l · v (erst am Schluss)</label>
+      </div>
+
+      <!-- Ablauf -->
+      <div class="drawer" id="drawer" hidden>
+        <h2>Ablauf an der Tafel <button class="btn sm" id="drawerClose" type="button">Schließen</button></h2>
+        <div data-for="magnet">
+          <ol class="steps">
+            <li><p class="q">Magnet liegt still vor der Spule. Zeigt das Messgerät etwas an?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Nein, der Zeiger steht auf null. Ein Magnetfeld allein erzeugt keine Spannung.</p></details></li>
+            <li><p class="q">Magnet einstecken. Was macht der Zeiger?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Er schlägt aus, solange sich der Magnet bewegt. Ruht der Magnet in der Spule, geht er zurück auf null. Nur wenn sich das Magnetfeld in der Spule ändert, entsteht eine Spannung.</p></details></li>
+            <li><p class="q">Magnet wieder herausziehen. Was ist anders?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Der Zeiger schlägt zur anderen Seite aus. Das Feld nimmt jetzt ab statt zu. Genauso beim Umdrehen des Magneten.</p></details></li>
+            <li><p class="q">Messreihe: mit verschiedenem Tempo einstecken, dann mehr Windungen.</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>U<sub>max</sub> wächst proportional zum Tempo (Ursprungsgerade). Doppelte Windungszahl gibt die doppelte Steigung. Die Fläche unter der Kurve (Spannungsstoß) bleibt beim Tempo gleich: schnell heißt hoch und schmal, langsam heißt niedrig und breit.</p></details></li>
+          </ol>
+          <p class="merke"><b>Merksatz:</b> In einer Spule wird eine Spannung induziert, wenn sich das Magnetfeld in ihr ändert.</p>
+        </div>
+        <div data-for="ring">
+          <ol class="steps">
+            <li><p class="q">Ein Alu-Ring liegt auf dem Eisenkern. Was passiert beim Einschalten? Vermutungen sammeln.</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Der Ring springt hoch und fällt zurück. Danach bleibt er liegen, obwohl der Strom weiter fließt.</p></details></li>
+            <li><p class="q">Warum springt er nur beim Einschalten?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Nur beim Einschalten ändert sich das Magnetfeld im Ring. Dann fließt im Ring ein Induktionsstrom. Sein Magnetfeld ist dem der Spule entgegengerichtet: Ring und Spule stoßen sich ab (Lenz).</p></details></li>
+            <li><p class="q">Ring mit Schlitz. Springt er auch?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Nein. Eine Spannung wird zwar induziert, aber der Stromkreis ist offen. Ohne Strom keine Kraft.</p></details></li>
+            <li><p class="q">Wechselstrom einschalten.</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Der Ring springt und schwebt dann. Das Feld ändert sich ständig, also fließt ständig ein Strom im Ring. Er wird dabei langsam warm.</p></details></li>
+            <li><p class="q">Messreihe: Stromstärke schrittweise erhöhen, Alu und Kupfer vergleichen.</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Die Sprunghöhe wächst stark mit der Stromstärke. Kupfer leitet besser, ist aber über dreimal so schwer und springt weniger hoch. Ein gekühlter Ring fliegt viel höher.</p></details></li>
+          </ol>
+          <p class="merke"><b>Lenzsche Regel:</b> Der induzierte Strom ist so gerichtet, dass sein Magnetfeld der Änderung entgegenwirkt.</p>
+        </div>
+        <div data-for="leiter">
+          <ol class="steps">
+            <li><p class="q">Rückblick, Aufbau „Netzgerät“: Strom durch den Stab im Magnetfeld. Was passiert?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Der Stab wird angetrieben und rollt los (Lorentzkraft). Strom + Magnetfeld ergibt Bewegung. Strom oder Feld umpolen dreht die Richtung um.</p></details></li>
+            <li><p class="q">Jetzt umgekehrt, Aufbau „Messgerät“: Wir bewegen den Stab selbst. Entsteht eine Spannung?</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Ja, aber nur solange sich der Stab zwischen den Polen bewegt. Bewegung + Magnetfeld ergibt Spannung: das umgekehrte Prinzip, so arbeitet ein Generator.</p></details></li>
+            <li><p class="q">Messreihe 1: B und l fest, nur v ändern (Auswertung „v“).</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Doppelte Geschwindigkeit, doppelte Spannung: Ursprungsgerade, U ~ v.</p></details></li>
+            <li><p class="q">Messreihe 2: v und l fest, nur B ändern (Auswertung „B“).</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Wieder eine Ursprungsgerade: U ~ B.</p></details></li>
+            <li><p class="q">Messreihe 3: v und B fest, nur l ändern (Auswertung „l“).</p>
+              <details><summary>Beobachtung und Erklärung</summary><p>Auch hier eine Ursprungsgerade: U ~ l. Zusammen: U ~ B · l · v. Erst jetzt das Ergebnis einblenden.</p></details></li>
+          </ol>
+          <p class="merke"><b>Merksatz:</b> Strom + Magnetfeld → Bewegung (Motor). Bewegung + Magnetfeld → Spannung (Generator). Die Spannung ist proportional zu v, B und l.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "induktion-demo",
+  "private": true,
+  "description": "Quellcode der Induktions-Demonstrationsversuche (3D). Bauen: npm install && npm run build -> ../induktion_demo.html",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "three": "0.171.0" },
+  "devDependencies": { "esbuild": "0.24.2" }
+}
