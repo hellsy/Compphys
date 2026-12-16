@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Induktion">
+<meta name="format-detection" content="telephone=no">
 <title>Induktion · Demonstrationsversuche</title>
 <style>
 /* Induktion – Demonstrationsversuche (3D). Quellcode: labore/induktion-demo-src (npm run build).
@@ -25,8 +30,10 @@
 * { box-sizing: border-box; }
 [hidden], [data-off] { display: none !important; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); font-variant-numeric: tabular-nums; }
-.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 12px 12px; }
+body { -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); font-variant-numeric: tabular-nums; }
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+button, label, .seg, .tab, h1, .hud, .status { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Kopfzeile */
 .top { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
 h1 { font-size: 19px; line-height: 1.1; margin: 0; font-weight: 750; letter-spacing: -0.01em; white-space: nowrap; }
@@ -113,28 +120,82 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
 @media (max-width: 1250px) { .status .keys { display: none; } }
 /* Vollbild: Kopfzeile bleibt, sonst gleich */
 .app:fullscreen { background: var(--bg); }
-/* Schmale Bildschirme: untereinander und scrollen */
-@media (max-width: 980px), (max-height: 560px) {
+/* Kurze Reitertexte, Reiter für die Messreihe (nur im Hochformat sichtbar) */
+.tab .sh { display: none; }
+@media (max-width: 1320px) { .tab .lg { display: none; } .tab .sh { display: inline; } h1 .x { display: none; } }
+.ptabs { display: none; }
+/* Hinweis für Touch-Geräte, blendet sich nach einigen Sekunden aus */
+.touch-hint { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); background: rgba(24,32,45,0.82); color: #fff;
+  padding: 7px 14px; border-radius: 999px; font-size: 13.5px; white-space: nowrap; pointer-events: none; transition: opacity 0.6s; }
+.touch-hint.off { opacity: 0; }
+
+/* ---------- Touch (iPad): größere Bedienelemente ---------- */
+@media (pointer: coarse) {
+  .tab { padding: 11px 12px; font-size: 15px; }
+  button.btn { padding: 11px 13px; font-size: 14px; }
+  button.btn.sm { padding: 9px 11px; font-size: 13px; }
+  button.btn.big { padding: 15px 12px; font-size: 16px; }
+  .seg label { padding: 11px 3px; font-size: 13.5px; }
+  .check { font-size: 14.5px; min-height: 36px; }
+  .check input { width: 22px; height: 22px; }
+  .ctl-head { font-size: 14.5px; }
+  input[type="range"] { height: 34px; }
+  input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+  .card { gap: 11px; }
+  .btn kbd, .status .keys { display: none; }
+  details summary { padding: 6px 0; }
+  .ptabs button { min-height: 40px; }
+  .ph h2 small { display: none; }
+  .ph h2.keep { flex-shrink: 0; }
+  .ph .nt { display: none; }
+  .bottom { grid-template-columns: 1fr 1fr 1.25fr; }
+  .ph button.btn.sm { padding: 8px 9px; font-size: 12.5px; }
+}
+
+/* ---------- Hochformat (iPad senkrecht): Bild oben, darunter Messreihe | Steuerpult ---------- */
+@media (orientation: portrait) and (min-width: 700px) {
+  h1 { font-size: 17px; }
+  .top { gap: 8px 10px; }
+  .tabs { flex-basis: 100%; order: 3; }
+  .top-btns { margin-left: auto; }
+  .main { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) minmax(0, 48%); }
+  .view { grid-column: 1 / span 2; grid-row: 1; }
+  .side { grid-column: 2; grid-row: 2; }
+  .bottom { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  .ptabs { display: flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--surface); }
+  .ptabs button { flex: 1; font: 600 14px var(--font); padding: 9px 4px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+  .ptabs button:first-child { border-left: 0; }
+  .ptabs button[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+  .bottom .panel { display: none; }
+  .bottom[data-show="curves"] .panel[data-p="curves"], .bottom[data-show="scatter"] .panel[data-p="scatter"], .bottom[data-show="table"] .panel[data-p="table"] { display: flex; }
+  .hud dd { font-size: 18px; }
+  .hud div { padding: 0 9px; }
+}
+
+/* ---------- Sehr schmal (Handy) oder sehr flach: untereinander und scrollen ---------- */
+@media (max-width: 699px), (max-height: 520px) {
   .app { height: auto; }
   .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-  .view { grid-column: 1; grid-row: auto; height: 62vh; min-height: 360px; }
+  .view { grid-column: 1; grid-row: auto; height: 62vh; min-height: 340px; }
   .side { grid-column: 1; grid-row: auto; }
   .card { flex: none; overflow: visible; }
-  .bottom { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr); }
-  .panel { height: 280px; }
+  .bottom { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .bottom .panel { display: flex !important; height: 280px; }
+  .ptabs { display: none !important; }
   .top { flex-wrap: wrap; }
   .tabs { flex-basis: 100%; order: 3; }
+  .hud { flex-wrap: wrap; right: 10px; }
 }
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div class="top">
-    <h1>Induktion <span class="f">·</span> Demonstrationsversuche</h1>
+    <h1>Induktion<span class="x"> <span class="f">·</span> Demonstrationsversuche</span></h1>
     <nav class="tabs" role="tablist" aria-label="Versuche">
-      <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span>Magnet in die Spule</button>
-      <button class="tab" role="tab" data-mode="ring" type="button"><span class="num">2</span>Thomsonscher Ringversuch</button>
-      <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span>Leiter im Magnetfeld</button>
+      <button class="tab" role="tab" data-mode="magnet" type="button"><span class="num">1</span><span class="lg">Magnet in die Spule</span><span class="sh">Magnet &amp; Spule</span></button>
+      <button class="tab" role="tab" data-mode="ring" type="button"><span class="num">2</span><span class="lg">Thomsonscher Ringversuch</span><span class="sh">Ringversuch</span></button>
+      <button class="tab" role="tab" data-mode="leiter" type="button"><span class="num">3</span><span class="lg">Leiter im Magnetfeld</span><span class="sh">Leiter im Feld</span></button>
     </nav>
     <div class="top-btns">
       <button class="btn" id="btnGuide" type="button" aria-pressed="false">Ablauf</button>
@@ -149,15 +210,21 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
       <dl class="hud" id="hud"></dl>
       <div class="view-btns"><button class="btn sm" id="btnCam" type="button">Ansicht zurücksetzen</button></div>
       <div class="offscreen" id="offscreen" hidden></div>
+      <div class="touch-hint off" id="touchHint"></div>
       <div class="status"><b id="status">–</b><span class="keys" id="keys"></span></div>
     </div>
 
-    <div class="bottom">
-      <div class="panel">
+    <div class="bottom" data-show="curves">
+      <nav class="ptabs" id="ptabs" role="tablist">
+        <button type="button" role="tab" data-p="curves" aria-selected="true">Messkurven</button>
+        <button type="button" role="tab" data-p="scatter" aria-selected="false">Auswertung</button>
+        <button type="button" role="tab" data-p="table" aria-selected="false">Tabelle</button>
+      </nav>
+      <div class="panel" data-p="curves">
         <div class="ph"><h2 id="pCurvesTitle"></h2></div>
         <canvas id="pCurves"></canvas>
       </div>
-      <div class="panel">
+      <div class="panel" data-p="scatter">
         <div class="ph"><h2 id="pScTitle"></h2>
           <span class="row" style="flex-wrap:nowrap;align-items:center">
             <span class="seg" id="xWrap"><input type="radio" name="xVar" id="xV" value="v" checked><label for="xV">&nbsp;v&nbsp;</label><input type="radio" name="xVar" id="xB" value="B"><label for="xB">&nbsp;B&nbsp;</label><input type="radio" name="xVar" id="xL" value="l"><label for="xL">&nbsp;l&nbsp;</label></span>
@@ -166,10 +233,10 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
         </div>
         <canvas id="pScatter"></canvas>
       </div>
-      <div class="panel">
-        <div class="ph"><h2>Messtabelle <small>· automatisch</small></h2>
+      <div class="panel" data-p="table">
+        <div class="ph"><h2 class="keep">Messtabelle <small>· automatisch</small></h2>
           <span class="row" style="flex-wrap:nowrap">
-            <button class="btn sm" id="measUndo" type="button" title="Letzte Zeile löschen">↶ Zeile</button>
+            <button class="btn sm" id="measUndo" type="button" title="Letzte Zeile löschen">↶<span class="nt"> Zeile</span></button>
             <button class="btn sm" id="measClear" type="button">Löschen</button>
             <button class="btn sm" id="measCopy" type="button">Kopieren</button>
           </span>

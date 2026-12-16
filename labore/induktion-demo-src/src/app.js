@@ -30,7 +30,9 @@ refreshColors();
 /* ---------- 3D-Grundgerüst ---------- */
 const canvas = $("#gl"), view = $("#view");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const TOUCH = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 1;
+// Tablets: etwas geringere Auflösung, damit es flüssig bleibt und der Akku hält
+renderer.setPixelRatio(Math.min(TOUCH ? 1.5 : 2, window.devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -78,6 +80,13 @@ const KEYS = {
   ring: "<kbd>Leertaste</kbd> ein/aus · <kbd>R</kbd> zurücklegen · <kbd>Z</kbd> Zeitlupe · Ziehen dreht die Ansicht",
   leiter: "<kbd>Leertaste</kbd> durchziehen bzw. Strom ein/aus · <kbd>U</kbd> Feld umpolen · Ziehen dreht die Ansicht",
 };
+if (TOUCH) {
+  const t = "Ein Finger dreht · zwei Finger zoomen und verschieben";
+  KEYS.magnet = "Magnet mit dem Finger ziehen · " + t;
+  KEYS.ring = "Schalter am Netzgerät antippen · " + t;
+  KEYS.leiter = "Stab am Griff ziehen · " + t;
+  document.documentElement.classList.add("touch");
+}
 function setMode(m) {
   if (mode && SC[mode]) camMem[mode] = { pos: camera.position.clone(), target: controls.target.clone() };
   mode = m;
@@ -85,6 +94,10 @@ function setMode(m) {
   $$("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== m; });
   for (const k in SC) SC[k].group.visible = k === m;
   $("#keys").innerHTML = KEYS[m];
+  if (TOUCH) {
+    const th = $("#touchHint"); th.textContent = KEYS[m].split(" · ")[0]; th.classList.remove("off");
+    clearTimeout(th._t); th._t = setTimeout(() => th.classList.add("off"), 5000);
+  }
   buildHud();
   applyView(m);
   renderTable();
@@ -228,7 +241,7 @@ canvas.addEventListener("pointerdown", (e) => {
   pointerRay(e);
   const S = SC[mode];
   const c = hitList(S.click);
-  if (c) { c.item.fn(); e.preventDefault(); return; }
+  if (c) { c.item.fn(); e.preventDefault(); e.stopImmediatePropagation(); return; }
   const d = hitList(S.drag);
   if (d) {
     // Zieh-Ebene: enthält die x-Achse durch den Treffpunkt, möglichst quer zur Blickrichtung
@@ -242,7 +255,9 @@ canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = "grabbing";
   }
-});
+  // Treffer: OrbitControls bekommt das Ereignis nicht, die Ansicht dreht sich also nicht mit
+  if (c || d) e.stopImmediatePropagation();
+}, { capture: true });
 canvas.addEventListener("pointermove", (e) => {
   pointerRay(e);
   if (drag) {
@@ -289,9 +304,19 @@ $$("button").forEach((b) => b.addEventListener("keydown", (e) => { if (e.key ===
 
 /* ---------- Vollbild, Farben, Ablauf ---------- */
 function toggleFull() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if ($("#app").requestFullscreen) $("#app").requestFullscreen().catch(() => {});
+  const app = $("#app"), cur = document.fullscreenElement || document.webkitFullscreenElement;
+  if (cur) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else if (app.requestFullscreen) app.requestFullscreen().catch(() => {});
+  else if (app.webkitRequestFullscreen) app.webkitRequestFullscreen();
 }
+// Ohne Vollbild-Unterstützung (z. B. iPhone, Web-App vom Home-Bildschirm) den Knopf ausblenden
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#btnFull").hidden = true;
+/* Hochformat: Messkurven, Auswertung und Tabelle über Reiter umschalten */
+$$("#ptabs button").forEach((b) => b.addEventListener("click", () => {
+  $$("#ptabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  $(".bottom").dataset.show = b.dataset.p;
+  drawPlots();
+}));
 $("#btnFull").addEventListener("click", toggleFull);
 function applyTheme() {
   refreshColors();
@@ -501,4 +526,4 @@ function frame(now) {
 resize();
 setMode(["#ring", "#leiter"].includes(location.hash) ? location.hash.slice(1) : "magnet");
 requestAnimationFrame(frame);
-window.__demo = { M1, R2, M3, MEAS, setMode, camera, controls };
+window.__demo = { M1, R2, M3, MEAS, SC, setMode, camera, controls };

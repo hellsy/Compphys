@@ -75,6 +75,8 @@ export function sceneMagnet() {
   const halfN = mkHalf("#c8202a", "N"), halfS = mkHalf("#1f8a4c", "S");
   halfN.castShadow = halfS.castShadow = true;
   mag.add(halfN, halfS);
+  // Unsichtbare, größere Greiffläche für den Finger
+  mag.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.06), new THREE.MeshBasicMaterial({ visible: false })));
   mag.position.y = yA;
   grp.add(mag);
   const hint = label("Magnet ziehen", { color: "#ffffff", bg: "rgba(24,32,45,0.78)", size: 0.024, weight: 600 });
