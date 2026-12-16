@@ -47,10 +47,12 @@ h1 .f { color: var(--c-f); }
 .top-btns { display: flex; gap: 6px; }
 /* Hauptbereich */
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) minmax(200px, 33%); gap: 10px; min-height: 0; }
-.view { grid-column: 1; grid-row: 1; position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--scene); min-height: 0; }
+.view { grid-column: 1; grid-row: 1; position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--scene); min-height: 0; }
+/* Messwerte als eigene Leiste über dem Bild, Statuszeile darunter: nichts liegt über dem Versuch */
+.stage { position: relative; flex: 1; min-height: 0; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.hud { position: absolute; left: 10px; top: 10px; margin: 0; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line);
-  border-radius: 10px; padding: 6px 4px; display: flex; pointer-events: none; }
+.hud { flex: none; margin: 0; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; row-gap: 4px;
+  padding: 6px 4px; display: flex; pointer-events: none; }
 .hud div { padding: 0 12px; border-left: 1px solid var(--line); }
 .hud div:first-child { border-left: 0; }
 .hud dt { color: var(--muted); font-size: 12px; }
@@ -58,7 +60,7 @@ h1 .f { color: var(--c-f); }
 .hud .formula-row { padding: 0 12px; border-left: 1px solid var(--line); color: var(--c-f); }
 .view-btns { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
 .offscreen { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: var(--c-f); color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 8px; white-space: pre; font-family: var(--mono); }
-.status { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+.status { flex: none; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 12px; background: color-mix(in srgb, var(--surface) 92%, transparent); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .status b { color: var(--ink); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .status .keys { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
@@ -127,7 +129,7 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
 @media (max-width: 1320px) { .tab .lg { display: none; } .tab .sh { display: inline; } h1 .x { display: none; } }
 .ptabs { display: none; }
 /* Hinweis für Touch-Geräte, blendet sich nach einigen Sekunden aus */
-.touch-hint { position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); background: rgba(24,32,45,0.82); color: #fff;
+.touch-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(24,32,45,0.82); color: #fff;
   padding: 7px 14px; border-radius: 999px; font-size: 13.5px; white-space: nowrap; pointer-events: none; transition: opacity 0.6s; }
 .touch-hint.off { opacity: 0; }
 
@@ -207,17 +209,16 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
   .ptabs .p-side { display: block; }
   .bottom .panel { display: none; }
   [data-show="curves"] .panel[data-p="curves"], [data-show="scatter"] .panel[data-p="scatter"], [data-show="table"] .panel[data-p="table"] { display: flex; }
-  .hud { left: 6px; top: 6px; padding: 3px 2px; border-radius: 8px; }
+  .hud { padding: 3px 2px; }
   .hud div, .hud .formula-row { padding: 0 7px; }
   .hud dt { font-size: 10.5px; }
   .hud dd { font-size: 14px; }
   .view-btns { right: 6px; top: 6px; }
   .view-btns .btn { padding: 5px 8px; font-size: 13px; }
   .view-btns .vl { display: none; }
-  .hud { flex-wrap: wrap; right: 44px; }
   .status { height: 26px; font-size: 12px; padding: 0 8px; }
   .status b { font-size: 12.5px; }
-  .touch-hint { bottom: 32px; font-size: 12px; }
+  .touch-hint { bottom: 8px; font-size: 12px; }
 }
 /* Sehr flach (Handy quer): untereinander und scrollen */
 @media (max-height: 520px) and (min-width: 700px) {
@@ -250,11 +251,13 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
 
   <div class="main" data-show="curves">
     <div class="view" id="view">
-      <canvas id="gl" aria-label="3D-Aufbau des Versuchs"></canvas>
       <dl class="hud" id="hud"></dl>
+      <div class="stage">
+      <canvas id="gl" aria-label="3D-Aufbau des Versuchs"></canvas>
       <div class="view-btns"><button class="btn sm" id="btnCam" type="button" title="Ansicht zurücksetzen">↺<span class="vl"> Ansicht zurücksetzen</span></button></div>
       <div class="offscreen" id="offscreen" hidden></div>
       <div class="touch-hint off" id="touchHint"></div>
+      </div>
       <div class="status"><b id="status">–</b><span class="keys" id="keys"></span></div>
     </div>
 
