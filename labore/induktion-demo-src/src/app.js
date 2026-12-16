@@ -63,7 +63,7 @@ function applyView(m, reset) {
   camera.position.copy(v.pos); controls.target.copy(v.target); controls.update();
 }
 function resize() {
-  const r = view.getBoundingClientRect();
+  const r = canvas.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height);
   // Der waagerechte Bildwinkel bleibt erhalten: auf schmaleren Ansichten wird der senkrechte größer
@@ -71,7 +71,7 @@ function resize() {
   camera.fov = Math.max(38, Math.min(70, 2 * Math.atan(Math.tan(hHalf) / camera.aspect) * 180 / Math.PI));
   camera.updateProjectionMatrix();
 }
-new ResizeObserver(resize).observe(view);
+new ResizeObserver(resize).observe(canvas);
 
 /* ---------- Modus ---------- */
 let mode = null;
@@ -380,7 +380,7 @@ const MCFG = {
 };
 function renderTable() {
   const cfg = MCFG[mode], list = MEAS[mode];
-  $("#pCurvesTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc();
+  $("#pCurvesTitle").innerHTML = $("#miniTitle").innerHTML = cfg.curves; $("#pScTitle").innerHTML = cfg.sc();
   $("#fitWrap").hidden = !cfg.fit; $("#xWrap").hidden = mode !== "leiter";
   $("#measEmpty").textContent = list.length ? "" : cfg.empty; $("#measEmpty").hidden = !!list.length;
   const t = $("#mtable");
@@ -437,10 +437,26 @@ function axes(g, w, h, x0, x1, y0, y1, xl, yl) {
 }
 // Skalen der Messkurven nur vergrößern, nicht bei jedem Bild neu (sonst springt die Achse)
 const curveScale = { magnet: null, ring: null, leiter: null };
+// Ist die Messkurven-Tafel gerade nicht zu sehen (Hochformat mit anderem Reiter, schmales Fenster),
+// läuft eine kleine Kurve direkt im 3D-Bild mit – so sieht man Regler, Aufbau und Kurve zugleich.
+let curvesSeen = true;
+function checkCurvesSeen() {
+  const r = $("#pCurves").getBoundingClientRect(), v = view.getBoundingClientRect();
+  // Das 3D-Bild kann (schmales Fenster) oben stehen bleiben und die Tafel verdecken
+  const top = Math.max(r.top, 0, getComputedStyle(view).position === "sticky" ? v.bottom : 0), bot = Math.min(r.bottom, innerHeight);
+  const seen = r.height > 20 && (bot - top) > 0.6 * r.height;
+  if (seen !== curvesSeen) { curvesSeen = seen; $("#mini").hidden = seen; view.classList.toggle("with-mini", !seen); }
+}
 function drawPlots() {
-  const cfg = MCFG[mode], list = MEAS[mode], cols = [C.F, C.v, C.B, C.E, C.north, C.muted];
-  // Messkurven
-  let [g, w, h] = fitCanvas($("#pCurves"));
+  const cfg = MCFG[mode], list = MEAS[mode];
+  checkCurvesSeen();
+  if (curvesSeen) drawCurves($("#pCurves"), cfg, list, true);
+  else drawCurves($("#miniCurves"), cfg, list, false);
+  drawScatter(cfg, list);
+}
+function drawCurves(cv, cfg, list, legend) {
+  const cols = [C.F, C.v, C.B, C.E, C.north, C.muted];
+  let [g, w, h] = fitCanvas(cv);
   g.clearRect(0, 0, w, h);
   const live = cfg.live();
   const last = list.slice(live ? -3 : -4);
@@ -462,12 +478,16 @@ function drawPlots() {
     g.stroke(); g.globalAlpha = 1;
   });
   g.font = `600 11px ${C.font}`; g.textAlign = "right"; g.textBaseline = "top";
-  if (sets.length) {
+  if (legend && sets.length) {
     const lw = Math.max(...sets.map((s) => g.measureText(s.lab).width)) + 10;
     g.globalAlpha = 0.85; g.fillStyle = C.surface; g.fillRect(w - 14 - lw + 4, 7, lw, sets.length * 14 + 4); g.globalAlpha = 1;
   }
+  if (!legend) return;
   sets.forEach((s, i) => { g.fillStyle = s.col; g.fillText(s.lab, w - 14, 10 + i * 14); });
-  // Auswertung
+}
+function drawScatter(cfg, list) {
+  const cols = [C.F, C.v, C.B, C.E, C.north, C.muted];
+  let g, w, h, A;
   [g, w, h] = fitCanvas($("#pScatter"));
   g.clearRect(0, 0, w, h);
   const x0m = typeof cfg.xmax0 === "function" ? cfg.xmax0() : cfg.xmax0;
