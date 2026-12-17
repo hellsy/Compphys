@@ -512,8 +512,9 @@ function niceStep(range, n) {
   const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
 }
-function axes(g, w, h, x0, x1, y0, y1, xl, yl) {
-  const L = 48, R = 10, T = 8, B = 30;
+// T: oberer Rand; darüber stehen Legende bzw. Steigungen, damit nichts über den Kurven liegt
+function axes(g, w, h, x0, x1, y0, y1, xl, yl, T = 8) {
+  const L = 48, R = 10, B = 30;
   const px = (x) => L + (x - x0) / (x1 - x0) * (w - L - R), py = (y) => h - B - (y - y0) / (y1 - y0) * (h - T - B);
   g.font = `500 11px ${C.mono}`; g.lineWidth = 1;
   const sx = niceStep(x1 - x0, Math.max(3, Math.floor((w - L) / 70))), sy = niceStep(y1 - y0, Math.max(3, Math.floor((h - B) / 34)));
@@ -561,8 +562,10 @@ function drawScope(cfg, list) {
       c.forEach(([t, y], k) => { const X = px(t), Y = py(clamp(y * cfg.cyScale, -cs.y, cs.y)); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
       g.stroke(); g.shadowBlur = 0;
     };
-    trace(prev, "rgba(110,200,140,0.45)", 3);
+    // Speicher-Oszilloskop: die letzte Messung bleibt hell stehen, bis die nächste beginnt
+    trace(prev, live ? "rgba(110,200,140,0.4)" : "#8dffb8", live ? 3 : 5);
     trace(live, "#8dffb8", 5);
+    if (!live && prev) { g.fillStyle = "rgba(141,255,184,0.75)"; g.font = `600 22px ${C.mono}`; g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText(`gespeichert: Nr. ${list.length}`, L + 4, h - B - 2); }
     g.fillStyle = "#8dffb8"; g.font = `600 24px ${C.mono}`; g.textBaseline = "top";
     g.textAlign = "left"; g.fillText("U(t)", L + 4, 5);
     g.textAlign = "right"; g.fillText(`${fmt(cs.y / 2, cs.y < 4 ? 1 : 0)} mV/Div · ${fmt(cs.t / 10, 2)} s/Div`, w - R - 4, 5);
@@ -585,19 +588,15 @@ function drawCurves(cv, cfg, list, legend) {
   if (needY > cs.y || (!live && needY < cs.y * 0.35)) cs.y = niceStep(needY, 4) * Math.ceil(needY / niceStep(needY, 4));
   curveScale[mode] = cs;
   const yMin = cfg.sym ? -cs.y : 0;
-  let A = axes(g, w, h, 0, cs.t, yMin, cs.y, "t in s", cfg.cy);
+  let A = axes(g, w, h, 0, cs.t, yMin, cs.y, "t in s", cfg.cy, legend && sets.length ? 10 + sets.length * 14 : 8);
   sets.forEach((s) => {
     g.strokeStyle = s.col; g.lineWidth = s.bold ? 2.8 : 1.6; g.globalAlpha = s.bold ? 1 : 0.75; g.beginPath();
     s.curve.forEach(([t, y], k) => { const X = A.px(t), Y = A.py(y * cfg.cyScale); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
     g.stroke(); g.globalAlpha = 1;
   });
   g.font = `600 11px ${C.font}`; g.textAlign = "right"; g.textBaseline = "top";
-  if (legend && sets.length) {
-    const lw = Math.max(...sets.map((s) => g.measureText(s.lab).width)) + 10;
-    g.globalAlpha = 0.85; g.fillStyle = C.surface; g.fillRect(w - 14 - lw + 4, 7, lw, sets.length * 14 + 4); g.globalAlpha = 1;
-  }
   if (!legend) return;
-  sets.forEach((s, i) => { g.fillStyle = s.col; g.fillText(s.lab, w - 14, 10 + i * 14); });
+  sets.forEach((s, i) => { g.fillStyle = s.col; g.fillText(s.lab, w - 10, 2 + i * 14); });
 }
 function drawScatter(cfg, list) {
   const cols = [C.F, C.v, C.B, C.E, C.north, C.muted];
@@ -609,7 +608,8 @@ function drawScatter(cfg, list) {
   for (const m of list) { xM = Math.max(xM, cfg.x(m)); yM = Math.max(yM, cfg.y(m)); }
   const xS = niceStep(xM * 1.1, 4) * Math.ceil(xM * 1.1 / niceStep(xM * 1.1, 4));
   const yS = niceStep(yM * 1.15, 4) * Math.ceil(yM * 1.15 / niceStep(yM * 1.15, 4));
-  A = axes(g, w, h, 0, xS, 0, yS, cfg.xl(), cfg.yl);
+  const nKeys = new Set(list.map(cfg.key)).size;
+  A = axes(g, w, h, 0, xS, 0, yS, cfg.xl(), cfg.yl, nKeys ? 10 + nKeys * 14 : 8);
   const keys = [...new Set(list.map(cfg.key))];
   keys.forEach((k, ki) => {
     const col = cols[ki % cols.length], pts = list.filter((m) => cfg.key(m) === k);
@@ -624,7 +624,7 @@ function drawScatter(cfg, list) {
       if (mode === "ring" && m.ac) { g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); } else { g.fillStyle = col; g.fill(); }
     }
     g.fillStyle = col; g.font = `600 11px ${C.font}`; g.textAlign = "left"; g.textBaseline = "top";
-    g.fillText(k + (kk !== undefined ? `: Steigung ${fmt(kk, kk < 10 ? 2 : 1)} ${cfg.unit()}` : ""), 56, 10 + ki * 14);
+    g.fillText(k + (kk !== undefined ? `: Steigung ${fmt(kk, kk < 10 ? 2 : 1)} ${cfg.unit()}` : ""), 56, 2 + ki * 14);
   });
 }
 

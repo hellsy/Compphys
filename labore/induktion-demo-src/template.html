@@ -163,6 +163,19 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
   .ph button.btn.sm { padding: 8px 9px; font-size: 12.5px; }
 }
 
+/* ---------- Mittelgroße Fenster quer (z. B. Seitenleiste, kleiner Laptop): unten Reiter statt drei schmaler Tafeln ---------- */
+@media (orientation: landscape) and (min-width: 700px) and (max-width: 1499px) {
+  .main { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) minmax(230px, 42%); }
+  .bottom { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+  .ptabs { display: flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--surface); }
+  .ptabs button { flex: 1; font: 600 13.5px var(--font); padding: 8px 4px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+  .ptabs button:first-child { border-left: 0; }
+  .ptabs button[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+  .p-side { display: none; }
+  .bottom .panel { display: none; }
+  [data-show="curves"] .panel[data-p="curves"], [data-show="scatter"] .panel[data-p="scatter"], [data-show="table"] .panel[data-p="table"] { display: flex; }
+}
+
 /* ---------- Hochformat (iPad senkrecht): Bild oben, darunter Messreihe | Steuerpult ---------- */
 @media (orientation: portrait) and (min-width: 700px) {
   h1 { font-size: 17px; }
