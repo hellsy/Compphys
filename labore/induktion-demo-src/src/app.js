@@ -274,6 +274,39 @@ canvas.addEventListener("pointermove", (e) => {
 const endDrag = () => { if (drag) { drag.item.end(); drag = null; controls.enabled = true; canvas.style.cursor = "default"; } };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
+/* Tafel groß: jede Tafel unten bekommt einen Knopf, der sie über das ganze Fenster legt */
+let pmax = null;
+const backdrop = document.createElement("div"); backdrop.className = "pmax-backdrop"; backdrop.hidden = true; document.body.appendChild(backdrop);
+function setPmax(panel) {
+  if (pmax) { pmax.classList.remove("pmax"); pmax.querySelector(".pbig").innerHTML = "⤢"; pmax.querySelector(".pbig").title = "Groß anzeigen"; }
+  pmax = panel;
+  if (pmax) { pmax.classList.add("pmax"); pmax.querySelector(".pbig").innerHTML = "✕ Schließen"; pmax.querySelector(".pbig").title = "Schließen (Esc)"; }
+  backdrop.hidden = !pmax;
+  drawPlots();
+}
+backdrop.addEventListener("click", () => setPmax(null));
+$$(".bottom .panel").forEach((p) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn sm pbig"; b.innerHTML = "⤢"; b.title = "Groß anzeigen";
+  b.addEventListener("click", () => setPmax(pmax === p ? null : p));
+  const ph = p.querySelector(".ph"); (ph.querySelector(".row") || ph).appendChild(b);
+});
+/* Griff zwischen Bild und unterem Bereich (schmales Fenster): Höhe ziehen, wird gemerkt */
+{
+  const sp = $("#split"), main = $(".main");
+  const saved = +localStorage.getItem("induktionDemoLower");
+  if (saved) main.style.setProperty("--lower", saved + "px");
+  let drag = null;
+  sp.addEventListener("pointerdown", (e) => { drag = { y: e.clientY, h: $(".bottom").getBoundingClientRect().height }; sp.setPointerCapture(e.pointerId); sp.classList.add("on"); e.preventDefault(); });
+  sp.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const max = main.getBoundingClientRect().height - 200;
+    const h = clamp(drag.h + drag.y - e.clientY, 150, Math.max(150, max));
+    main.style.setProperty("--lower", Math.round(h) + "px");
+  });
+  const up = () => { if (!drag) return; drag = null; sp.classList.remove("on"); localStorage.setItem("induktionDemoLower", parseInt(main.style.getPropertyValue("--lower")) || 0); };
+  sp.addEventListener("pointerup", up); sp.addEventListener("pointercancel", up);
+  sp.addEventListener("dblclick", () => { main.style.removeProperty("--lower"); localStorage.removeItem("induktionDemoLower"); });
+}
 /* Bild groß: alles außer dem Versuch ausblenden */
 function toggleBig(on = !$("#app").classList.contains("big")) {
   $("#app").classList.toggle("big", on);
@@ -289,6 +322,7 @@ document.addEventListener("keydown", (e) => {
   const k = e.key;
   if (k === "f" || k === "F") { toggleFull(); return; }
   if (k === "b" || k === "B") { toggleBig(); return; }
+  if (k === "Escape" && pmax) { setPmax(null); return; }
   if (k === "Escape" && $("#app").classList.contains("big")) { toggleBig(false); return; }
   if (k === "1") return setMode("magnet");
   if (k === "2") return setMode("ring");
