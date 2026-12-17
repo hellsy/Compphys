@@ -69,7 +69,7 @@ function resize() {
   // Der waagerechte Bildwinkel bleibt erhalten: auf schmaleren Ansichten wird der senkrechte größer
   // Schmale Ansicht: etwas enger, damit Messgerät und Oszilloskop nicht winzig werden
   const hHalf = Math.atan(Math.tan(19 * Math.PI / 180) * 1.95 * (camera.aspect < 1.5 && mode ? SC[mode].narrowZoom || 1 : 1));
-  camera.fov = Math.max(38, Math.min(70, 2 * Math.atan(Math.tan(hHalf) / camera.aspect) * 180 / Math.PI));
+  camera.fov = Math.max(38, Math.min(82, 2 * Math.atan(Math.tan(hHalf) / camera.aspect) * 180 / Math.PI));
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(canvas);
@@ -274,6 +274,13 @@ canvas.addEventListener("pointermove", (e) => {
 const endDrag = () => { if (drag) { drag.item.end(); drag = null; controls.enabled = true; canvas.style.cursor = "default"; } };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
+/* Bild groß: alles außer dem Versuch ausblenden */
+function toggleBig(on = !$("#app").classList.contains("big")) {
+  $("#app").classList.toggle("big", on);
+  $("#btnBig").innerHTML = on ? '⤡<span class="vl"> Verkleinern</span>' : '⤢<span class="vl"> Bild groß</span>';
+  $("#btnBig").title = on ? "Zurück zur normalen Ansicht (Taste B oder Esc)" : "Nur das Bild zeigen (Taste B)";
+}
+$("#btnBig").addEventListener("click", () => toggleBig());
 $("#btnCam").addEventListener("click", () => { delete camMem[mode]; applyView(mode, true); });
 
 /* ---------- Tastatur ---------- */
@@ -281,6 +288,8 @@ document.addEventListener("keydown", (e) => {
   if (e.target.closest && e.target.closest("input[type=range]") && e.key.startsWith("Arrow")) return;
   const k = e.key;
   if (k === "f" || k === "F") { toggleFull(); return; }
+  if (k === "b" || k === "B") { toggleBig(); return; }
+  if (k === "Escape" && $("#app").classList.contains("big")) { toggleBig(false); return; }
   if (k === "1") return setMode("magnet");
   if (k === "2") return setMode("ring");
   if (k === "3") return setMode("leiter");

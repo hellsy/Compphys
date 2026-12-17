@@ -231,6 +231,21 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
   .bottom .panel { display: flex !important; height: 280px; }
   .ptabs { display: none !important; }
 }
+/* ---------- „Bild groß“: nur der Versuch, darunter eine Leiste mit den Schnellreglern ---------- */
+.app.big { height: 100vh; height: 100dvh; grid-template-rows: minmax(0, 1fr); }
+.app.big .top, .app.big .bottom, .app.big .side { display: none !important; }
+.app.big .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.app.big .view { grid-column: 1; grid-row: 1; height: auto; min-height: 0; }
+.app.big .quick { grid-column: 1; grid-row: 2; display: flex; flex-flow: row wrap; align-items: center; gap: 8px 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.app.big .q-btns { display: flex; gap: 6px; }
+.app.big .q-btns:empty { display: none; }
+.app.big .q-btns .btn { padding: 10px 16px; font-size: 15px; }
+.app.big .q-range { display: grid; grid-template-columns: auto minmax(140px, 1fr) 6.2em; align-items: center; gap: 8px; font-size: 14px; flex: 1 1 300px; max-width: 460px; }
+.app.big .q-range output { font: 500 13px var(--mono); white-space: pre; text-align: right; order: 3; }
+.app.big .q-range input { order: 2; margin: 0; }
+@media (min-width: 900px) { .app.big .hud dd { font-size: 24px; } }
+@media (max-width: 699px) { .app.big .quick { flex-direction: column; align-items: stretch; gap: 6px; } .app.big .q-range { max-width: none; flex: none; grid-template-columns: 9.5em minmax(0, 1fr) 6.2em; } }
 </style>
 </head>
 <body>
@@ -254,7 +269,7 @@ details p { margin: 4px 0 0; border-left: 3px solid var(--good); padding: 4px 8p
       <dl class="hud" id="hud"></dl>
       <div class="stage">
       <canvas id="gl" aria-label="3D-Aufbau des Versuchs"></canvas>
-      <div class="view-btns"><button class="btn sm" id="btnCam" type="button" title="Ansicht zurücksetzen">↺<span class="vl"> Ansicht zurücksetzen</span></button></div>
+      <div class="view-btns"><button class="btn sm" id="btnBig" type="button" title="Nur das Bild zeigen (Taste B)">⤢<span class="vl"> Bild groß</span></button><button class="btn sm" id="btnCam" type="button" title="Ansicht zurücksetzen">↺<span class="vl"> Ansicht zurücksetzen</span></button></div>
       <div class="offscreen" id="offscreen" hidden></div>
       <div class="touch-hint off" id="touchHint"></div>
       </div>
