@@ -185,6 +185,24 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
 }
 #plot { display: block; width: 100%; height: 150px; border-radius: 8px; background: var(--stage); }
 .answers.three { grid-template-columns: repeat(3, 1fr); }
+/* „Bild groß“: nur Simulation und Steuerpult, Aufgaben ausgeblendet (Taste B, Esc) */
+.stage { position: relative; }
+.stage-bar { padding-right: 140px; }
+.big-btn { position: absolute; right: 10px; bottom: 6px; z-index: 3; font: 600 13px/1 var(--font-body, system-ui); padding: 8px 11px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+.big-btn:hover { border-color: var(--muted); }
+body.big { overflow: hidden; }
+body.big .layout { position: fixed; inset: 0; z-index: 100; background: var(--bg); padding: 10px; gap: 10px; margin: 0;
+  grid-template-columns: minmax(0, 1fr) 350px; align-items: stretch; max-width: none; }
+body.big .main-col { display: flex; flex-direction: column; min-height: 0; }
+body.big .main-col > :not(.stage) { display: none !important; }
+body.big .stage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+body.big #sim { flex: 1; height: auto !important; min-height: 0; }
+body.big .panel { overflow: auto; min-height: 0; }
+@media (max-width: 920px) {
+  body.big .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 64%) minmax(0, 1fr); }
+  body.big .main-col { display: contents; }
+}
 </style>
 <style>html { color-scheme: light; } body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }</style>
 </head>
@@ -1220,6 +1238,25 @@ function frame(t) {
 }
 setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "magnet");
 requestAnimationFrame(frame);
+})();
+
+/* ---------- Bild groß ---------- */
+(() => {
+  const stage = document.querySelector(".stage"), b = document.createElement("button");
+  b.type = "button"; b.className = "big-btn";
+  const set = (on) => {
+    document.body.classList.toggle("big", on);
+    b.textContent = on ? "⤡ Verkleinern" : "⤢ Bild groß";
+    b.title = on ? "Zurück zur normalen Ansicht (Taste B oder Esc)" : "Nur Simulation und Steuerpult zeigen (Taste B)";
+    window.dispatchEvent(new Event("resize"));
+  };
+  b.addEventListener("click", () => set(!document.body.classList.contains("big")));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "b" || e.key === "B") set(!document.body.classList.contains("big"));
+    else if (e.key === "Escape" && document.body.classList.contains("big")) set(false);
+  });
+  stage.appendChild(b); set(false);
 })();
 </script>
 

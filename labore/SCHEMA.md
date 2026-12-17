@@ -16,6 +16,8 @@ Vorlage zum Kopieren: `induktion_labor.html` (neuestes Labor, enthält alle Baus
 2. **Vier Reiter (Stationen)**: 1 und 2 Pflicht, 3 „Zusatz“ für Schnelle, 4 „Übung“ (Quiz mit Stufe 1 und Stufe 2, Zähler und Serie).
 3. Links die Simulationsfläche (Canvas) mit Statusleiste darunter, rechts das Steuerpult (Einstellungen, Anzeigen).
    Ziehen mit Maus und Finger wo sinnvoll.
+   Knopf **„Bild groß“** rechts in der Leiste unter der Simulation (Taste B, Esc): zeigt nur Simulation und Steuerpult,
+   die Aufgaben werden ausgeblendet (CSS- und Skriptblock „Bild groß“ aus der Vorlage übernehmen).
 4. Unter der Simulation die **Arbeitsaufträge** der aktiven Station als nummerierte Liste.
    Jede Aufgabe beginnt mit einem Etikett: Aufbau, Beobachten, Verändern, Messen, Regel, Erklären, Zusatz, Knobeln …
    Antwortformen: Textfeld, Tabelle, Lückentext mit Auswahl. Zu jeder Aufgabe eine Musterlösung (`<p class="sol">`).

@@ -38,5 +38,6 @@
 - Neue Physik-Labore (interaktive Simulationen mit Arbeitsaufträgen) immer nach `labore/SCHEMA.md` bauen:
   gleiches Aussehen und gleicher Ablauf wie Induktions-, Elektromotor- und Lorentzkraft-Labor, mit Arbeitsblatt,
   Lösungsblatt, eigenem Repo `hellsy/<name>-labor` und allen Einträgen. Den Lehrer-Code nie im Klartext ins Repo schreiben.
+- Jede Simulation bekommt einen Knopf **„Bild groß“**, der nur die Simulation (mit Reglern) zeigt, damit die Animation genug Fläche hat.
 - Die Webseite zeigt nur das Aktuelle: pro Thema nur die neueste Fassung des Videos und die englische Lernsimulation,
   keine älteren Versionen. Ältere Videos bleiben im Repo, werden aber nicht in `website/themen.json` eingetragen.
