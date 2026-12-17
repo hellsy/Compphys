@@ -132,6 +132,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); grid-column: 1 /
 footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
 @media (max-width: 600px) { .subs { bottom: 3%; width: 94%; } .subs span { font-size: 11px; line-height: 1.45; } .bigplay { width: 56px; height: 56px; box-shadow: 0 0 0 6px rgba(242,193,78,0.18); } .bigplay svg { width: 22px; height: 22px; } }
 @media (prefers-reduced-motion: reduce) { .bigplay { transition: none; } }
+.app-big { overflow: hidden; }
+/* Big picture: only the player, as large as the window allows (key B, Esc) */
+.app-big .player { position: fixed; inset: 0; z-index: 100; border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
+.app-big .stage { width: min(100%, calc((100dvh - 120px) * 16 / 9)); margin: 0 auto; }
+.app-big .bar, .app-big .controls { width: min(100%, calc((100dvh - 120px) * 16 / 9)); margin-left: auto; margin-right: auto; }
 </style>
 
 <div class="wrap" lang="en">
@@ -181,6 +186,7 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
           <button class="tog" id="tSubs" aria-pressed="true">Subtitles</button>
           <button class="tog" id="tVoice" aria-pressed="false">Narrator</button>
           <button class="tog" id="tQuiz" aria-pressed="true">Quiz</button>
+          <button class="tog" id="tBig" aria-pressed="false" title="B">Big picture</button>
           <select class="tog" id="speed" aria-label="Speed">
             <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
           </select>
@@ -1168,4 +1174,9 @@ requestAnimationFrame(frame);
 startCompute();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
 
+
+// Big picture
+const setBig = (on) => { document.body.classList.toggle('app-big', on); const b = document.getElementById('tBig'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Smaller' : 'Big picture'; window.dispatchEvent(new Event('resize')); };
+document.getElementById('tBig').addEventListener('click', () => setBig(!document.body.classList.contains('app-big')));
+document.addEventListener('keydown', e => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'b' || e.key === 'B') setBig(!document.body.classList.contains('app-big')); else if (e.key === 'Escape' && document.body.classList.contains('app-big')) setBig(false); });
 </script>
