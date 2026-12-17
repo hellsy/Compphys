@@ -184,6 +184,14 @@ kbd { font: 500 12px var(--font-mono); border: 1px solid var(--line); border-bot
   #sim { height: clamp(380px, 52vh, 560px); }
 }
 #plot { display: block; width: 100%; height: 150px; border-radius: 8px; background: var(--stage); }
+/* Spannungsverlauf: Knöpfe Anhalten und Groß, Großansicht über dem ganzen Fenster */
+.plotbox { position: relative; }
+.plot-btns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.plot-btns .btn { padding: 5px 9px; font-size: 12.5px; }
+.plotbox.pmax { position: fixed; inset: 14px; z-index: 200; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; display: flex; flex-direction: column; box-shadow: 0 10px 50px rgba(0,0,0,0.35); }
+.plotbox.pmax #plot { flex: 1; height: auto; }
+.plot-backdrop { position: fixed; inset: 0; z-index: 199; background: rgba(10,14,20,0.45); }
 .answers.three { grid-template-columns: repeat(3, 1fr); }
 /* „Bild groß“: nur Simulation und Steuerpult, Aufgaben ausgeblendet (Taste B, Esc) */
 .stage { position: relative; }
@@ -453,7 +461,7 @@ body.big .panel { overflow: auto; min-height: 0; }
             <input type="radio" name="range" id="range-2" value="2"><label for="range-2">± 2 V</label>
           </div>
         </div>
-        <canvas id="plot" aria-label="Verlauf der induzierten Spannung in den letzten Sekunden"></canvas>
+        <div class="plotbox" id="plotbox"><canvas id="plot" aria-label="Verlauf der induzierten Spannung in den letzten Sekunden"></canvas><div class="plot-btns"><button class="btn" id="plot-hold" type="button" aria-pressed="false" title="Kurve anhalten">⏸ Anhalten</button><button class="btn" id="plot-big" type="button" title="Kurve groß anzeigen">⤢</button></div></div>
         <dl class="readouts">
           <dt>Spannung U</dt><dd id="ro-u"></dd>
           <dt>Höchstwert U<sub>max</sub></dt><dd id="ro-umax"></dd>
@@ -724,7 +732,7 @@ function fieldLines(ctx, poles, n, col, alpha, w, h, r0 = 6) {
 }
 
 /* ================= Gemeinsames Messgerät ================= */
-const G = { range: 0.2, U: 0, needle: 0, Umax: 0, hist: [], t: 0 };
+const G = { range: 0.2, U: 0, needle: 0, Umax: 0, hist: [], t: 0, cur: null, pulse: null, hold: null };
 function meter(dt, Uraw) {
   // kleine Glättung (Trägheit der Messung), dann Zeiger mit eigener Trägheit
   G.U += (Uraw - G.U) * (1 - Math.exp(-dt / 0.008));
@@ -733,8 +741,16 @@ function meter(dt, Uraw) {
   G.t += dt;
   G.hist.push([G.t, G.U]);
   while (G.hist.length && G.hist[0][0] < G.t - 6.5) G.hist.shift();
+  // Speicher: jeden Ausschlag aufzeichnen; die letzte Aufzeichnung bleibt stehen, wenn der Verlauf schon weitergelaufen ist
+  const thr = 0.02 * G.range;
+  if (Math.abs(G.U) > thr && !G.cur) G.cur = { pts: G.hist.filter((p) => p[0] > G.t - 0.4), quiet: 0 };
+  if (G.cur) {
+    G.cur.pts.push([G.t, G.U]);
+    G.cur.quiet = Math.abs(G.U) > thr ? 0 : G.cur.quiet + dt;
+    if (G.cur.quiet > 0.5 || G.cur.pts.length > 3000) { G.pulse = G.cur.pts; G.cur = null; }
+  }
 }
-function meterReset() { G.U = 0; G.needle = 0; G.Umax = 0; G.hist = []; }
+function meterReset() { G.U = 0; G.needle = 0; G.Umax = 0; G.hist = []; G.cur = null; G.pulse = null; }
 const rangeLabel = () => (G.range < 1 ? "mV" : "V");
 
 /* ================= Station 1: Magnet und Spule ================= */
@@ -1197,16 +1213,40 @@ function drawPlot() {
   ctx.strokeStyle = C.gridStrong; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   ctx.strokeStyle = C.F; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+  const hist = G.hold ? G.hold.hist : G.hist, tNow = G.hold ? G.hold.t : G.t;
+  const thr = 0.02 * G.range;
+  // Ist im laufenden Verlauf gerade kein Ausschlag zu sehen, zeigt der Speicher den letzten Ausschlag
+  const showPulse = !G.hold && G.pulse && !G.cur && !hist.some(([t, u]) => Math.abs(u) > thr && tNow - t < T);
   let first = true;
-  for (const [t, u] of G.hist) {
-    const x = w - (G.t - t) / T * w, y = y0 - clamp(u, -G.range * 1.05, G.range * 1.05) * ys;
+  if (showPulse) {
+    const t0 = G.pulse[0][0], span = Math.max(1, G.pulse[G.pulse.length - 1][0] - t0), sx = Math.min(w / T, (w - 20) / span);
+    for (const [t, u] of G.pulse) {
+      const x = 10 + (t - t0) * sx, y = y0 - clamp(u, -G.range * 1.05, G.range * 1.05) * ys;
+      if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+    }
+  } else for (const [t, u] of hist) {
+    const x = w - (tNow - t) / T * w, y = y0 - clamp(u, -G.range * 1.05, G.range * 1.05) * ys;
     if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
   }
   ctx.stroke(); ctx.restore();
+  if (showPulse) text(ctx, "gespeichert: letzter Ausschlag", w - 6, 12, C.F, 11, "right", 600);
+  if (G.hold) text(ctx, "angehalten", w - 6, 12, C.F, 11, "right", 600);
   const lab = G.range < 1 ? "200 mV" : "2 V";
   text(ctx, "+" + lab, 6, 12, C.muted, 11, "left", 500, C.mono);
   text(ctx, "−" + lab, 6, h - 12, C.muted, 11, "left", 500, C.mono);
-  text(ctx, "letzte 6 s", w - 6, h - 12, C.muted, 11, "right", 500);
+  text(ctx, showPulse ? "" : "letzte 6 s", w - 6, h - 12, C.muted, 11, "right", 500);
+}
+{
+  const hold = $("#plot-hold"), big = $("#plot-big"), box = $("#plotbox");
+  hold.addEventListener("click", () => {
+    G.hold = G.hold ? null : { hist: G.hist.slice(), t: G.t };
+    hold.setAttribute("aria-pressed", String(!!G.hold)); hold.textContent = G.hold ? "▶ Weiter" : "⏸ Anhalten";
+  });
+  const back = document.createElement("div"); back.className = "plot-backdrop"; back.hidden = true; document.body.appendChild(back);
+  const setBig = (on) => { box.classList.toggle("pmax", on); back.hidden = !on; big.textContent = on ? "✕ Schließen" : "⤢"; };
+  big.addEventListener("click", () => setBig(!box.classList.contains("pmax")));
+  back.addEventListener("click", () => setBig(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("pmax")) setBig(false); });
 }
 
 /* ================= Hauptschleife ================= */
