@@ -541,34 +541,38 @@ function drawPlots() {
   const cfg = MCFG[mode], list = MEAS[mode];
   drawCurves($("#pCurves"), cfg, list, true);
   drawScatter(cfg, list);
-  drawScope(cfg, list);
+  drawScope(cfg);
 }
-/* Oszilloskop im Messgerät: laufende Messung hell, letzte Messung schwächer, gleiche Skala wie die Messkurven */
-function drawScope(cfg, list) {
+/* Oszilloskop im Messgerät: läuft wie ein echtes Oszilloskop über die letzten 4 s.
+   Speicher: hört das Signal auf, bleiben die letzten 4 s (mehrere Ausschläge) stehen, bis das nächste Signal kommt. */
+const OSZ = { T: 4, hist: [], t: 0, snap: null, quiet: 0, sig: false, mode: null };
+function oszStep(dt) {
+  if (OSZ.mode !== mode) { OSZ.mode = mode; OSZ.hist = []; OSZ.snap = null; OSZ.sig = false; }
+  const U = mode === "magnet" ? M1.U : mode === "leiter" ? M3.U : 0;
+  OSZ.t += dt; OSZ.hist.push([OSZ.t, U]);
+  while (OSZ.hist.length && OSZ.hist[0][0] < OSZ.t - OSZ.T - 0.2) OSZ.hist.shift();
+  if (Math.abs(U) > 0.0005) { OSZ.sig = true; OSZ.quiet = 0; OSZ.snap = null; }
+  else if (OSZ.sig && (OSZ.quiet += dt) > 0.6) { OSZ.snap = { hist: OSZ.hist.slice(), t: OSZ.t }; OSZ.sig = false; }
+}
+function drawScope(cfg) {
   const tex = SC[mode].scope;
   if (!tex) return;
   const cs = curveScale[mode] || { t: 1, y: 5 };
-  const live = cfg.live(), prev = list.length ? list[list.length - 1].curve : null;
+  const src = OSZ.snap || { hist: OSZ.hist, t: OSZ.t };
   redraw(tex, (g, w, h) => {
     g.fillStyle = "#0c1712"; g.fillRect(0, 0, w, h);
-    const L = 10, R = 10, T = 34, B = 10, px = (t) => L + t / cs.t * (w - L - R), py = (y) => T + (h - T - B) / 2 - y / cs.y * (h - T - B) / 2;
+    const L = 10, R = 10, T = 34, B = 10, px = (t) => w - R - (src.t - t) / OSZ.T * (w - L - R), py = (y) => T + (h - T - B) / 2 - y / cs.y * (h - T - B) / 2;
     g.strokeStyle = "rgba(120,220,160,0.16)"; g.lineWidth = 2;
-    for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(px(cs.t * i / 10), T); g.lineTo(px(cs.t * i / 10), h - B); g.stroke(); }
+    for (let i = 0; i <= 10; i++) { const x = L + (w - L - R) * i / 10; g.beginPath(); g.moveTo(x, T); g.lineTo(x, h - B); g.stroke(); }
     for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(L, py(cs.y * i / 2)); g.lineTo(w - R, py(cs.y * i / 2)); g.stroke(); }
     g.strokeStyle = "rgba(120,220,160,0.4)"; g.beginPath(); g.moveTo(L, py(0)); g.lineTo(w - R, py(0)); g.stroke();
-    const trace = (c, col, lw) => {
-      if (!c || c.length < 2) return;
-      g.strokeStyle = col; g.lineWidth = lw; g.shadowColor = col; g.shadowBlur = 10; g.beginPath();
-      c.forEach(([t, y], k) => { const X = px(t), Y = py(clamp(y * cfg.cyScale, -cs.y, cs.y)); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
-      g.stroke(); g.shadowBlur = 0;
-    };
-    // Speicher-Oszilloskop: die letzte Messung bleibt hell stehen, bis die nächste beginnt
-    trace(prev, live ? "rgba(110,200,140,0.4)" : "#8dffb8", live ? 3 : 5);
-    trace(live, "#8dffb8", 5);
-    if (!live && prev) { g.fillStyle = "rgba(141,255,184,0.75)"; g.font = `600 22px ${C.mono}`; g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText(`gespeichert: Nr. ${list.length}`, L + 4, h - B - 2); }
+    g.save(); g.beginPath(); g.rect(L, T - 4, w - L - R, h - T - B + 8); g.clip();
+    g.strokeStyle = "#8dffb8"; g.lineWidth = 5; g.shadowColor = "#8dffb8"; g.shadowBlur = 10; g.lineJoin = "round"; g.beginPath();
+    src.hist.forEach(([t, y], k) => { const X = px(t), Y = py(clamp(y * cfg.cyScale, -cs.y, cs.y)); k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+    g.stroke(); g.restore();
     g.fillStyle = "#8dffb8"; g.font = `600 24px ${C.mono}`; g.textBaseline = "top";
-    g.textAlign = "left"; g.fillText("U(t)", L + 4, 5);
-    g.textAlign = "right"; g.fillText(`${fmt(cs.y / 2, cs.y < 4 ? 1 : 0)} mV/Div · ${fmt(cs.t / 10, 2)} s/Div`, w - R - 4, 5);
+    g.textAlign = "left"; g.fillText(OSZ.snap ? "U(t) · gespeichert" : "U(t)", L + 4, 5);
+    g.textAlign = "right"; g.fillText(`${fmt(cs.y / 2, cs.y < 4 ? 1 : 0)} mV/Div · ${fmt(OSZ.T / 10, 1)} s/Div`, w - R - 4, 5);
   });
 }
 function drawCurves(cv, cfg, list, legend) {
@@ -634,6 +638,7 @@ const proj = new THREE.Vector3();
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
   m1Step(dt); m3Step(dt); r2Step(dt * R2.slow);
+  oszStep(dt);
   const opt = mode === "magnet" ? { dots: $("#mDots").checked, poles: $("#mPoles").checked }
     : mode === "ring" ? { arrows: $("#rArrows").checked }
     : { field: $("#lField").checked, charges: $("#lCharges").checked };
