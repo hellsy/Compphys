@@ -43,8 +43,8 @@ header.top h1 em { font-style: italic; font-weight: 500; color: var(--gold); }
 header.top p { margin: 0; color: var(--muted); max-width: 52ch; }
 .eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
-.main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
-@media (max-width: 980px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+@media (max-width: 1099px) { .main { grid-template-columns: minmax(0, 1fr); } }
 
 .player { background: var(--stage); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px -24px rgba(10, 16, 40, 0.55); min-width: 0; }
 .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; cursor: pointer; user-select: none; touch-action: pan-y; }
@@ -107,8 +107,7 @@ aside.chapters h2 { margin: 0 0 6px; font-size: 13px; }
 .chap .q.ok { color: var(--good); }
 .score { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
-.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
-@media (max-width: 860px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+.lower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
 .panel h2 { margin: 0; font-family: var(--f-disp); font-weight: 600; font-size: 21px; text-wrap: balance; }
 .panel p { margin: 0; max-width: 65ch; }
@@ -132,11 +131,86 @@ input[type="range"] { width: 100%; accent-color: var(--accent); grid-column: 1 /
 footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
 @media (max-width: 600px) { .subs { bottom: 3%; width: 94%; } .subs span { font-size: 11px; line-height: 1.45; } .bigplay { width: 56px; height: 56px; box-shadow: 0 0 0 6px rgba(242,193,78,0.18); } .bigplay svg { width: 22px; height: 22px; } }
 @media (prefers-reduced-motion: reduce) { .bigplay { transition: none; } }
+
+/* ---------- Activity panel next to (or below) the video: Try it | Quiz | Games | Chapters ---------- */
+.side { position: sticky; top: 12px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+@media (max-width: 1099px) { .side { position: static; max-height: none; } }
+.atabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); flex: none; }
+.atabs button { position: relative; font: 600 14px var(--f-sans); color: var(--muted); background: none; border: 0; border-left: 1px solid var(--line);
+  padding: 12px 4px; cursor: pointer; min-height: 46px; }
+.atabs button:first-child { border-left: 0; }
+.atabs button[aria-selected="true"] { color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 -3px 0 var(--accent); }
+.atabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.atabs .dot { position: absolute; top: 8px; margin-left: 4px; width: 9px; height: 9px; border-radius: 50%; background: #e0561b; }
+.apane { padding: 16px 18px 18px; overflow: auto; display: grid; gap: 12px; align-content: start; min-height: 0; }
+.apane h2 { margin: 0; font-family: var(--f-disp); font-weight: 600; font-size: 21px; text-wrap: balance; }
+.apane p { margin: 0; }
+.side.attn { animation: attn 1.2s ease-out 2; }
+@keyframes attn { 0% { box-shadow: 0 0 0 0 rgba(242,193,78,0.9); } 100% { box-shadow: 0 0 0 14px rgba(242,193,78,0); } }
+/* Quiz inside the panel (light, readable; not on top of the video) */
+.side .qcard { background: color-mix(in srgb, var(--gold) 9%, var(--surface)); color: var(--ink); border: 2px solid var(--gold); border-radius: 12px; padding: 16px; width: auto; max-height: none; }
+.side .qcard .eyebrow { color: var(--gold); }
+.side .qcard h3 { font-size: 19px; }
+.side .qopt { color: var(--ink); background: var(--surface); border: 1px solid var(--line); font-size: 15px; padding: 12px 14px; }
+.side .qopt:hover:not(:disabled) { border-color: var(--accent); }
+.side .qopt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.side .qopt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.side .qfeed { color: var(--ink); font-size: 14.5px; }
+.side .btn.ghost { color: var(--muted); border-color: var(--line); }
+.qlist { display: grid; gap: 6px; }
+.qitem { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; font: inherit; color: var(--ink);
+  background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; cursor: pointer; }
+.qitem:hover { border-color: var(--accent); }
+.qitem .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.qitem .st { font-size: 12.5px; color: var(--muted); }
+.qitem .st.ok { color: var(--good); font-weight: 600; }
+.qitem .st.no { color: var(--bad); }
+/* Games */
+.gsel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.gsel button { font: 600 13.5px var(--f-sans); color: var(--muted); background: none; border: 0; border-left: 1px solid var(--line); padding: 10px 4px; cursor: pointer; min-height: 44px; }
+.gsel button:first-child { border-left: 0; }
+.gsel button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.game { display: grid; gap: 12px; }
+.game .big { font-family: var(--f-disp); font-size: 54px; font-weight: 600; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.game .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.gbtn { font: 600 16px var(--f-sans); border-radius: 10px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 48px; min-width: 56px; }
+.gbtn:hover:not(:disabled) { border-color: var(--accent); }
+.gbtn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.gbtn:disabled { opacity: 0.4; cursor: default; }
+.gfeed { min-height: 2.9em; text-align: center; font-size: 15px; }
+.gfeed.ok { color: var(--good); } .gfeed.no { color: var(--bad); }
+.gstat { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--muted); font-family: var(--f-mono); }
+.gplot { width: 100%; height: 130px; display: block; border-radius: 8px; background: var(--bg); }
+.zsign { height: 14px; border-radius: 7px; background: var(--line); position: relative; overflow: hidden; }
+.zsign i { position: absolute; top: 0; bottom: 0; left: 50%; }
+/* Big-picture button on the video */
+.stage-big { position: absolute; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: rgba(5,8,18,0.6); color: #fff;
+  display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.stage-big:hover { background: rgba(5,8,18,0.85); }
+.stage-big svg { width: 22px; height: 22px; }
+/* iPad and touch: larger targets */
+@media (pointer: coarse) {
+  .cbtn { width: 46px; height: 46px; }
+  .tog { font-size: 14px; padding: 9px 14px; }
+  .bar { height: 30px; padding: 12px 14px 8px; }
+  .seg { height: 8px; }
+  input[type="range"] { height: 36px; }
+  .chap { padding: 11px 8px; }
+}
+/* ---------- Big picture: video and activity panel fill the window (key B, Esc) ---------- */
 .app-big { overflow: hidden; }
-/* Big picture: only the player, as large as the window allows (key B, Esc) */
-.app-big .player { position: fixed; inset: 0; z-index: 100; border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
-.app-big .stage { width: min(100%, calc((100dvh - 120px) * 16 / 9)); margin: 0 auto; }
-.app-big .bar, .app-big .controls { width: min(100%, calc((100dvh - 120px) * 16 / 9)); margin-left: auto; margin-right: auto; }
+.app-big .main { position: fixed; inset: 0; z-index: 100; background: var(--bg); padding: 10px; gap: 10px; margin: 0;
+  grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.app-big .player { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.app-big .stage { width: min(100%, calc((100dvh - 150px) * 16 / 9)); margin: 0 auto; }
+.app-big .bar, .app-big .controls { width: min(100%, calc((100dvh - 150px) * 16 / 9)); margin-left: auto; margin-right: auto; }
+.app-big .side { position: static; max-height: none; min-height: 0; }
+@media (max-width: 1099px), (orientation: portrait) {
+  .app-big .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app-big .stage, .app-big .bar, .app-big .controls { width: 100%; }
+  .app-big .stage { max-height: 58dvh; }
+}
 </style>
 
 <div class="wrap" lang="en">
@@ -154,18 +228,6 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
         <canvas id="cv" aria-label="Animation about the Riemann hypothesis"></canvas>
         <div class="subs" id="subs" aria-live="polite"></div>
         <button class="bigplay" id="bigplay" aria-label="Play video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg></button>
-        <div class="overlay" id="quiz" hidden>
-          <div class="qcard" role="dialog" aria-labelledby="qq">
-            <div class="eyebrow" id="qeye">Quick question</div>
-            <h3 id="qq"></h3>
-            <div class="qopts" id="qopts"></div>
-            <p class="qfeed" id="qfeed"></p>
-            <div class="qrow">
-              <button class="btn ghost" id="qskip">Skip</button>
-              <button class="btn gold" id="qnext" hidden>Continue</button>
-            </div>
-          </div>
-        </div>
         <div class="overlay" id="endcard" hidden>
           <div class="qcard">
             <div class="eyebrow">End of the video</div>
@@ -186,7 +248,7 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
           <button class="tog" id="tSubs" aria-pressed="true">Subtitles</button>
           <button class="tog" id="tVoice" aria-pressed="false">Narrator</button>
           <button class="tog" id="tQuiz" aria-pressed="true">Quiz</button>
-          <button class="tog" id="tBig" aria-pressed="false" title="B">Big picture</button>
+          <button class="tog" id="tBig" aria-pressed="false" title="Big picture (B)">⤢ Big picture</button>
           <select class="tog" id="speed" aria-label="Speed">
             <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
           </select>
@@ -194,25 +256,56 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
       </div>
     </section>
 
-    <aside class="chapters" aria-label="Chapters">
-      <h2 class="eyebrow">Chapters</h2>
-      <div id="chaplist" style="display:grid;gap:2px"></div>
-      <div class="score" id="score">Quiz: no answers yet</div>
+    <aside class="side" id="side" aria-label="Activities">
+      <nav class="atabs" role="tablist" aria-label="Activities">
+        <button type="button" role="tab" data-tab="try" aria-selected="true">Try it</button>
+        <button type="button" role="tab" data-tab="quiz" aria-selected="false">Quiz<span class="dot" id="quizDot" hidden></span></button>
+        <button type="button" role="tab" data-tab="games" aria-selected="false">Games</button>
+        <button type="button" role="tab" data-tab="chapters" aria-selected="false">Chapters</button>
+      </nav>
+      <section class="apane" data-tab="try" id="trypanel" aria-live="polite">
+        <h2 id="tryTitle"></h2>
+        <p class="hint" id="tryHint"></p>
+        <div class="try-row" id="tryRow">
+          <label for="trySlider" id="tryLabel"></label>
+          <span class="try-val" id="tryVal"></span>
+          <input type="range" id="trySlider" min="0" max="1000" step="1" value="0">
+        </div>
+        <div class="facts" id="facts"></div>
+      </section>
+      <section class="apane" data-tab="quiz" hidden>
+        <div class="qcard" id="quiz" hidden role="group" aria-labelledby="qq">
+          <div class="eyebrow" id="qeye">Quick question</div>
+          <h3 id="qq"></h3>
+          <div class="qopts" id="qopts"></div>
+          <p class="qfeed" id="qfeed"></p>
+          <div class="qrow">
+            <button class="btn ghost" id="qskip">Skip</button>
+            <button class="btn gold" id="qnext" hidden>Continue</button>
+          </div>
+        </div>
+        <div id="quizIntro">
+          <h2>Quiz</h2>
+          <p class="hint">At the end of each chapter the video stops and the question appears here. You can also answer any question at any time:</p>
+        </div>
+        <div class="qlist" id="quizList"></div>
+        <div class="score" id="score">Quiz: no answers yet</div>
+      </section>
+      <section class="apane" data-tab="games" hidden>
+        <div class="gsel" id="gameSel" role="radiogroup" aria-label="Game">
+          <button type="button" data-g="prime" aria-pressed="true">Prime or not?</button>
+          <button type="button" data-g="factor" aria-pressed="false">Factor it</button>
+          <button type="button" data-g="zero" aria-pressed="false">Zero hunter</button>
+        </div>
+        <div class="game" id="game"></div>
+      </section>
+      <section class="apane" data-tab="chapters" hidden>
+        <div id="chaplist" style="display:grid;gap:2px"></div>
+      </section>
     </aside>
   </div>
 
   <div class="lower">
-    <section class="panel" id="trypanel" aria-live="polite">
-      <div class="eyebrow">Try it yourself</div>
-      <h2 id="tryTitle"></h2>
-      <p class="hint" id="tryHint"></p>
-      <div class="try-row" id="tryRow">
-        <label for="trySlider" id="tryLabel"></label>
-        <span class="try-val" id="tryVal"></span>
-        <input type="range" id="trySlider" min="0" max="1000" step="1" value="0">
-      </div>
-      <div class="facts" id="facts"></div>
-    </section>
     <section class="panel">
       <div class="eyebrow">Transcript · click to jump</div>
       <div class="transcript" id="transcript"></div>
@@ -955,7 +1048,7 @@ CH.forEach((ch, ci) => {
 const beatAt = T => { let i = BEATS.length - 1; while (i > 0 && BEATS[i].start > T) i--; return i; };
 
 // ------------------------------------------------------------ Zustand
-const S = { T: 0, playing: false, speed: 1, subs: true, voice: false, quizOn: true, user: {}, answered: {}, correct: {}, holdSince: 0, speaking: false, ended: false, lastBeat: -1, quizShown: -1 };
+const S = { T: 0, playing: false, speed: 1, subs: true, voice: false, quizOn: true, user: {}, answered: {}, correct: {}, holdSince: 0, speaking: false, ended: false, lastBeat: -1, quizShown: -1, practice: false };
 try { const v = JSON.parse(localStorage.getItem('rh-prefs') || '{}'); if (typeof v.subs === 'boolean') S.subs = v.subs; if (typeof v.quizOn === 'boolean') S.quizOn = v.quizOn; } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem('rh-prefs', JSON.stringify({ subs: S.subs, quizOn: S.quizOn })); } catch (e) {} };
 
@@ -1005,7 +1098,7 @@ function hush() { try { speechSynthesis.cancel(); } catch (e) {} S.speaking = fa
 function setPlaying(p) {
   if (p && S.ended) { S.T = 0; S.ended = false; $('endcard').hidden = true; }
   S.playing = p;
-  $('bigplay').hidden = p || !$('quiz').hidden || !$('endcard').hidden;
+  $('bigplay').hidden = p || S.quizShown >= 0 || !$('endcard').hidden;
   $('playicon').innerHTML = p ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
   $('play').setAttribute('aria-label', p ? 'Pause' : 'Play');
   if (p) {
@@ -1015,15 +1108,27 @@ function setPlaying(p) {
   } else hush();
 }
 function seek(T) {
-  S.T = clamp(T, 0, total - 0.001); S.ended = false; $('endcard').hidden = true; $('quiz').hidden = true;
+  S.T = clamp(T, 0, total - 0.001); S.ended = false; $('endcard').hidden = true; if (!S.practice) closeQuizCard();
   S.quizShown = -1; S.lastBeat = beatAt(S.T); hush();
   if (S.playing && S.voice) speak(BEATS[S.lastBeat].text);
   if (!S.playing) $('bigplay').hidden = false;
 }
-function showQuiz(ci) {
-  const q = CH[ci].quiz; S.quizShown = ci; setPlaying(false); $('bigplay').hidden = true;
-  $('qeye').textContent = 'Quick question on chapter ' + ci + ' · ' + CH[ci].title;
+function setTab(name) {
+  document.querySelectorAll('.atabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('.apane').forEach(p => { p.hidden = p.dataset.tab !== name; });
+  if (name === 'quiz') $('quizDot').hidden = true;
+  if (name === 'games' && !$('game').firstChild) startGame(GAME.kind);
+}
+document.querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+function closeQuizCard() { $('quiz').hidden = true; $('quizIntro').hidden = false; $('quizList').hidden = false; }
+// practice = opened from the quiz list (video keeps its position)
+function showQuiz(ci, practice) {
+  const q = CH[ci].quiz; S.practice = !!practice;
+  if (!practice) { S.quizShown = ci; setPlaying(false); $('bigplay').hidden = true; }
+  $('qeye').textContent = (practice ? 'Chapter ' : 'End of chapter ') + ci + ' · ' + CH[ci].title;
   $('qq').textContent = q.q; $('qfeed').textContent = ''; $('qnext').hidden = true; $('qskip').hidden = false;
+  $('qskip').textContent = practice ? 'Close' : 'Skip';
+  $('qnext').textContent = practice ? 'Back to the list' : 'Continue the video';
   const box = $('qopts'); box.innerHTML = '';
   q.opts.forEach((o, i) => {
     const b = document.createElement('button'); b.className = 'qopt'; b.textContent = o; b.id = 'qopt' + i;
@@ -1031,15 +1136,29 @@ function showQuiz(ci) {
       [...box.children].forEach((c, j) => { c.disabled = true; if (j === q.a) c.classList.add('right'); else if (j === i) c.classList.add('wrong'); });
       S.answered[ci] = true; S.correct[ci] = i === q.a;
       $('qfeed').textContent = (i === q.a ? 'Correct. ' : 'Not quite. ') + q.why;
-      $('qnext').hidden = false; $('qskip').hidden = true; $('qnext').focus(); updateChapters();
+      $('qnext').hidden = false; $('qskip').hidden = true; $('qnext').focus({ preventScroll: true }); updateChapters();
     };
     box.appendChild(b);
   });
-  $('quiz').hidden = false; setTimeout(() => box.firstChild && box.firstChild.focus(), 30);
+  $('quizIntro').hidden = true; $('quizList').hidden = true; $('quiz').hidden = false;
+  setTab('quiz');
+  const side = $('side');
+  if (!practice) {
+    side.classList.remove('attn'); void side.offsetWidth; side.classList.add('attn');
+    const r = side.getBoundingClientRect();
+    if (!document.body.classList.contains('app-big') && (r.top > innerHeight - 120 || r.bottom < 60)) side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('chapname').textContent = 'Quiz – answer in the panel ' + (innerWidth >= 1100 ? 'on the right' : 'below the video');
+  }
+  setTimeout(() => box.firstChild && box.firstChild.focus({ preventScroll: true }), 30);
 }
-function leaveQuiz() { $('quiz').hidden = true; const ci = S.quizShown; S.quizShown = -1; S.T = CH[ci].end + 0.0005; if (S.T >= total) { endVideo(); return; } S.lastBeat = beatAt(S.T); setPlaying(true); }
+function leaveQuiz() {
+  closeQuizCard();
+  if (S.practice) { S.practice = false; return; }
+  const ci = S.quizShown; S.quizShown = -1; if (ci < 0) return;
+  S.T = CH[ci].end + 0.0005; if (S.T >= total) { endVideo(); return; } S.lastBeat = beatAt(S.T); setPlaying(true);
+}
 $('qnext').onclick = leaveQuiz;
-$('qskip').onclick = () => { S.answered[S.quizShown] = S.answered[S.quizShown] || false; leaveQuiz(); };
+$('qskip').onclick = () => { if (!S.practice && S.quizShown >= 0) S.answered[S.quizShown] = S.answered[S.quizShown] || false; leaveQuiz(); };
 function endVideo() {
   S.playing = false; S.ended = true; hush(); S.T = total - 0.001;
   const n = Object.values(S.correct).filter(Boolean).length, q = CH.filter(c => c.quiz).length;
@@ -1050,7 +1169,7 @@ function endVideo() {
 $('replay').onclick = () => { S.answered = {}; S.correct = {}; S.user = {}; updateChapters(); S.ended = true; setPlaying(true); };
 $('bigplay').onclick = e => { e.stopPropagation(); setPlaying(true); };
 $('play').onclick = () => setPlaying(!S.playing);
-stage.addEventListener('click', e => { if (dragMoved) return; if (e.target === cv && $('quiz').hidden && $('endcard').hidden) setPlaying(!S.playing); });
+stage.addEventListener('click', e => { if (dragMoved) return; if (e.target === cv && S.quizShown < 0 && $('endcard').hidden) setPlaying(!S.playing); });
 $('prev').onclick = () => { const ci = CH.findIndex(c => S.T < c.end); const tgt = S.T - CH[ci].start > 3 ? ci : Math.max(0, ci - 1); seek(CH[tgt].start); };
 $('next').onclick = () => { const ci = CH.findIndex(c => S.T < c.end); if (ci < CH.length - 1) seek(CH[ci + 1].start); };
 function tog(id, key, after) { const b = $(id); b.setAttribute('aria-pressed', String(S[key])); b.onclick = () => { S[key] = !S[key]; b.setAttribute('aria-pressed', String(S[key])); after && after(); savePrefs(); }; }
@@ -1058,7 +1177,7 @@ tog('tSubs', 'subs'); tog('tQuiz', 'quizOn');
 tog('tVoice', 'voice', () => { if (S.voice) { if (!('speechSynthesis' in window)) { S.voice = false; $('tVoice').setAttribute('aria-pressed', 'false'); $('tVoice').textContent = 'Narrator unavailable'; return; } if (S.playing) { const b = BEATS[beatAt(S.T)]; S.T = b.start; speak(b.text); } } else hush(); });
 $('speed').onchange = e => { S.speed = +e.target.value; };
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input,select,textarea') || !$('quiz').hidden) return;
+  if (e.target.closest('input,select,textarea') || S.quizShown >= 0 || e.target.closest('.side')) return;
   if (e.code === 'Space' && !e.target.closest('button')) { e.preventDefault(); setPlaying(!S.playing); }
   if (e.key === 'ArrowRight' && !e.target.closest('[role=slider]')) seek(S.T + 5);
   if (e.key === 'ArrowLeft' && !e.target.closest('[role=slider]')) seek(S.T - 5);
@@ -1085,6 +1204,12 @@ const chapEls = CH.map((ch, i) => {
 function updateChapters() {
   CH.forEach((ch, i) => { const q = chapEls[i].querySelector('.q'); if (!ch.quiz) { q.textContent = 'Introduction'; q.className = 'q'; return; } if (S.correct[i]) { q.textContent = 'Quiz correct'; q.className = 'q ok'; } else if (S.answered[i] === true) { q.textContent = 'Quiz answered'; q.className = 'q'; } else { q.textContent = 'Quiz at the end'; q.className = 'q'; } });
   const n = Object.keys(S.answered).filter(k => S.answered[k] === true).length, c = Object.values(S.correct).filter(Boolean).length;
+  const ql = $('quizList'); ql.innerHTML = '';
+  CH.forEach((ch, i) => { if (!ch.quiz) return;
+    const it = document.createElement('button'); it.type = 'button'; it.className = 'qitem';
+    const st = S.correct[i] ? ['ok', '✓ correct'] : S.answered[i] === true ? ['no', 'try again'] : ['', 'open'];
+    it.innerHTML = `<span class="n">${String(i).padStart(2, '0')}</span><span class="t"></span><span class="st ${st[0]}">${st[1]}</span>`;
+    it.querySelector('.t').textContent = ch.title; it.onclick = () => showQuiz(i, true); ql.appendChild(it); });
   $('score').textContent = n ? `Quiz: ${c} of ${n} answered questions correct (${CH.filter(c => c.quiz).length} in total)` : 'Quiz: no answers yet';
 }
 updateChapters();
@@ -1155,10 +1280,10 @@ function frame(now) {
     lastUI = now;
     const b = BEATS[beatAt(S.T)];
     const subs = $('subs');
-    const want = S.subs && (S.playing || S.T > 0.05) && $('quiz').hidden && $('endcard').hidden ? b.text : '';
+    const want = S.subs && (S.playing || S.T > 0.05) && S.quizShown < 0 && $('endcard').hidden ? b.text : '';
     if (subs.dataset.t !== want) { subs.dataset.t = want; subs.innerHTML = want ? '<span></span>' : ''; if (want) subs.firstChild.textContent = want; }
     $('time').textContent = mmss(S.T) + ' / ' + mmss(total);
-    $('chapname').textContent = st.ci + ' · ' + CH[st.ci].title;
+    if (S.quizShown < 0) $('chapname').textContent = st.ci + ' · ' + CH[st.ci].title;
     [...bar.children].forEach((s, i) => { s.firstChild.style.width = (100 * clamp((S.T - CH[i].start) / CH[i].dur, 0, 1)) + '%'; });
     bar.setAttribute('aria-valuenow', String(Math.round(100 * S.T / total)));
     bar.setAttribute('aria-valuetext', mmss(S.T) + ' of ' + mmss(total));
@@ -1176,7 +1301,101 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rend
 
 
 // Big picture
-const setBig = (on) => { document.body.classList.toggle('app-big', on); const b = document.getElementById('tBig'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Smaller' : 'Big picture'; window.dispatchEvent(new Event('resize')); };
+const setBig = (on) => { document.body.classList.toggle('app-big', on); const b = document.getElementById('tBig'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '⤡ Smaller' : '⤢ Big picture';
+  const sb = document.getElementById('stageBig'); if (sb) { sb.title = on ? 'Smaller (Esc)' : 'Big picture (B)'; sb.setAttribute('aria-label', on ? 'Smaller' : 'Big picture');
+  sb.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; }
+  window.dispatchEvent(new Event('resize')); };
 document.getElementById('tBig').addEventListener('click', () => setBig(!document.body.classList.contains('app-big')));
 document.addEventListener('keydown', e => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'b' || e.key === 'B') setBig(!document.body.classList.contains('app-big')); else if (e.key === 'Escape' && document.body.classList.contains('app-big')) setBig(false); });
+
+// ------------------------------------------------------------ Games (below/next to the video)
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const factorize = n => { const f = []; for (let d = 2; d * d <= n; d++) while (n % d === 0) { f.push(d); n /= d; } if (n > 1) f.push(n); return f; };
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const GAME = { kind: 'prime', score: 0, tries: 0, streak: 0 };
+const gEl = (html) => { const g = $('game'); g.innerHTML = html; return g; };
+function gStat() { return `<div class="gstat"><span>score ${GAME.score}/${GAME.tries}</span><span>streak ${GAME.streak}</span></div>`; }
+function startGame(kind) {
+  if (kind !== GAME.kind) { GAME.score = 0; GAME.tries = 0; GAME.streak = 0; }
+  GAME.kind = kind;
+  document.querySelectorAll('#gameSel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === kind)));
+  ({ prime: gPrime, factor: gFactor, zero: gZero })[kind]();
+}
+document.querySelectorAll('#gameSel button').forEach(b => b.addEventListener('click', () => startGame(b.dataset.g)));
+function score(ok) { GAME.tries++; if (ok) { GAME.score++; GAME.streak++; } else GAME.streak = 0; }
+
+function gPrime() {
+  let n; do { n = rint(2, 200); } while ((Math.random() < 0.4) !== isPrime(n) && Math.random() < 0.85);
+  const g = gEl(`<p class="hint">Is this number a prime?</p><div class="big">${n}</div>
+    <div class="row"><button class="gbtn go" data-a="1">Prime</button><button class="gbtn" data-a="0">Not prime</button></div>
+    <div class="gfeed" id="gfeed" aria-live="polite"></div>${gStat()}`);
+  g.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const ok = (b.dataset.a === '1') === isPrime(n); score(ok);
+    g.querySelectorAll('[data-a]').forEach(x => x.disabled = true);
+    const f = $('gfeed'); f.className = 'gfeed ' + (ok ? 'ok' : 'no');
+    f.textContent = (ok ? 'Right! ' : 'Not quite. ') + (isPrime(n) ? n + ' is prime.' : n + ' = ' + factorize(n).join(' × '));
+    g.querySelector('.gstat').outerHTML = gStat();
+    setTimeout(() => { if (GAME.kind === 'prime' && $('game').contains(f)) gPrime(); }, ok ? 1300 : 2600);
+  });
+}
+
+function gFactor() {
+  let n; do { n = rint(12, 300); } while (isPrime(n) || factorize(n).some(p => p > 23));
+  let rest = n; const used = [];
+  const PR = [2, 3, 5, 7, 11, 13, 17, 19, 23];
+  const g = gEl(`<p class="hint">Split the number into primes: tap a prime that divides what is left.</p>
+    <div class="big" id="frest">${n}</div><div class="hint" id="fprod" style="text-align:center;font-family:var(--f-mono)">${n} =</div>
+    <div class="row" id="fbtns">${PR.map(p => `<button class="gbtn" data-p="${p}">${p}</button>`).join('')}</div>
+    <div class="row"><button class="gbtn" id="fundo">Undo</button><button class="gbtn" id="fnew">New number</button></div>
+    <div class="gfeed" id="gfeed" aria-live="polite"></div>${gStat()}`);
+  const f = $('gfeed'), upd = () => { $('frest').textContent = rest; $('fprod').textContent = n + ' = ' + (used.length ? used.join(' × ') + (rest > 1 ? ' × ' + rest : '') : ''); };
+  let miss = 0;
+  g.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const p = +b.dataset.p;
+    if (rest % p) { miss++; f.className = 'gfeed no'; f.textContent = p + ' does not divide ' + rest + '.'; return; }
+    rest /= p; used.push(p); f.textContent = ''; upd();
+    if (rest === 1) { score(miss === 0); f.className = 'gfeed ok'; f.textContent = 'Done! Every number splits into primes in exactly one way.';
+      g.querySelectorAll('[data-p]').forEach(x => x.disabled = true); g.querySelector('.gstat').outerHTML = gStat(); }
+  });
+  $('fundo').onclick = () => { if (!used.length || rest === 1) return; rest *= used.pop(); upd(); };
+  $('fnew').onclick = gFactor;
+}
+
+function gZero() {
+  const z = ZEROS30[rint(0, 9)], lo = Math.max(10, z - rint(15, 45) / 10), hi = lo + 6;
+  const g = gEl(`<p class="hint">Somewhere between t = ${lo.toFixed(1)} and ${hi.toFixed(1)} the zeta function is zero on the critical line. Move t until Z(t) changes sign, then lock in.</p>
+    <div class="try-row"><label for="zt">t</label><span class="try-val" id="ztv"></span><input type="range" id="zt" min="0" max="1000" step="1" value="500"></div>
+    <div class="zsign" aria-hidden="true"><i id="zbar"></i></div>
+    <div class="hint" style="text-align:center;font-family:var(--f-mono)" id="zval"></div>
+    <div class="row"><button class="gbtn go" id="zlock">Lock in</button><button class="gbtn" id="znew">New window</button></div>
+    <canvas class="gplot" id="zplot" hidden></canvas>
+    <div class="gfeed" id="gfeed" aria-live="polite"></div>${gStat()}`);
+  const sl = $('zt'), tv = () => lo + (hi - lo) * sl.value / 1000;
+  const upd = () => { const t = tv(), v = M.Z(t), w = Math.min(50, Math.abs(v) * 25);
+    $('ztv').textContent = t.toFixed(2); $('zval').textContent = 'Z(t) = ' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3);
+    const bar = $('zbar'); bar.style.background = v >= 0 ? 'var(--good)' : 'var(--bad)'; bar.style.left = (v >= 0 ? 50 : 50 - w) + '%'; bar.style.width = w + '%'; };
+  sl.oninput = upd; upd();
+  $('znew').onclick = gZero;
+  $('zlock').onclick = () => {
+    const t = tv(), ok = Math.abs(t - z) < 0.15; score(ok);
+    const f = $('gfeed'); f.className = 'gfeed ' + (ok ? 'ok' : 'no');
+    f.textContent = (ok ? 'Found it! ' : 'Missed by ' + Math.abs(t - z).toFixed(2) + '. ') + 'The zero is at t ≈ ' + z.toFixed(3) + '.';
+    $('zlock').disabled = true; sl.disabled = true; g.querySelector('.gstat').outerHTML = gStat();
+    const c = $('zplot'); c.hidden = false; const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+    c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+    const cs = getComputedStyle(document.documentElement), N = 300, vals = []; let mx = 0.5;
+    for (let i = 0; i <= N; i++) { const v = M.Z(lo + (hi - lo) * i / N); vals.push(v); mx = Math.max(mx, Math.abs(v)); }
+    const X = t => 8 + (W - 16) * (t - lo) / (hi - lo), Y = v => H / 2 - (H / 2 - 10) * v / mx;
+    x.strokeStyle = cs.getPropertyValue('--line'); x.beginPath(); x.moveTo(8, H / 2); x.lineTo(W - 8, H / 2); x.stroke();
+    x.strokeStyle = cs.getPropertyValue('--accent'); x.lineWidth = 2; x.beginPath(); vals.forEach((v, i) => { const px = X(lo + (hi - lo) * i / N); i ? x.lineTo(px, Y(v)) : x.moveTo(px, Y(v)); }); x.stroke();
+    x.fillStyle = cs.getPropertyValue('--good'); x.beginPath(); x.arc(X(z), H / 2, 5, 0, 7); x.fill();
+    x.strokeStyle = ok ? cs.getPropertyValue('--good') : cs.getPropertyValue('--bad'); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(t), 6); x.lineTo(X(t), H - 6); x.stroke();
+  };
+}
+// suggest a game that fits the current chapter
+let lastGameCh = -1;
+setInterval(() => { const ci = stateFor(S.T).ci; if (ci === lastGameCh) return; lastGameCh = ci;
+  const want = ci <= 1 ? 'prime' : ci <= 3 ? 'factor' : 'zero';
+  if (want !== GAME.kind && $('game').closest('.apane').hidden) { GAME.kind = want; GAME.score = GAME.tries = GAME.streak = 0; $('game').innerHTML = ''; document.querySelectorAll('#gameSel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === want))); }
+}, 500);
 </script>
