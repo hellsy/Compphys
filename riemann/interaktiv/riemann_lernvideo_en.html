@@ -120,7 +120,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); grid-column: 1 /
 .fact { border-top: 2px solid var(--line); padding-top: 8px; }
 .fact b { display: block; font-family: var(--f-disp); font-size: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .fact span { font-size: 13px; color: var(--muted); }
-.transcript { max-height: 560px; overflow: auto; }
+.transcript { max-height: 420px; overflow: auto; }
+.script { padding: 0; gap: 0; }
+.script summary { cursor: pointer; padding: 14px 20px; font-weight: 600; list-style: none; min-height: 48px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.script summary::-webkit-details-marker { display: none; }
+.script summary::before { content: '▸'; color: var(--muted); transition: transform .2s; }
+.script[open] summary::before { transform: rotate(90deg); }
+.script summary .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.script .transcript { padding: 0 20px 18px; }
 .transcript h3 { margin: 14px 0 4px; font-size: 13px; font-family: var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .transcript h3:first-child { margin-top: 0; }
 .line { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-left: 2px solid transparent; padding: 6px 10px; cursor: pointer; border-radius: 0 6px 6px 0; }
@@ -246,7 +253,7 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
         <span class="chapname" id="chapname"></span>
         <div class="toggles">
           <button class="tog" id="tSubs" aria-pressed="true">Subtitles</button>
-          <button class="tog" id="tVoice" aria-pressed="false">Narrator</button>
+          <button class="tog" id="tVoice" aria-pressed="false">🔊 Narrator</button>
           <button class="tog" id="tQuiz" aria-pressed="true">Quiz</button>
           <button class="tog" id="tBig" aria-pressed="false" title="Big picture (B)">⤢ Big picture</button>
           <select class="tog" id="speed" aria-label="Speed">
@@ -306,10 +313,10 @@ footer.note { color: var(--muted); font-size: 13px; max-width: 80ch; }
   </div>
 
   <div class="lower">
-    <section class="panel">
-      <div class="eyebrow">Transcript · click to jump</div>
+    <details class="panel script">
+      <summary>Read the full script <span class="hint">· what the narrator says, tap a line to jump there</span></summary>
       <div class="transcript" id="transcript"></div>
-    </section>
+    </details>
   </div>
 
   <footer class="note">Computation: ζ(s) via Borwein’s method for the eta function and Riemann’s functional equation, zeros via sign changes of the Riemann–Siegel function Z(t). Primes by sieve up to 100,000. The narrator uses your browser’s English voice, if available.</footer>
@@ -1048,9 +1055,9 @@ CH.forEach((ch, ci) => {
 const beatAt = T => { let i = BEATS.length - 1; while (i > 0 && BEATS[i].start > T) i--; return i; };
 
 // ------------------------------------------------------------ Zustand
-const S = { T: 0, playing: false, speed: 1, subs: true, voice: false, quizOn: true, user: {}, answered: {}, correct: {}, holdSince: 0, speaking: false, ended: false, lastBeat: -1, quizShown: -1, practice: false };
-try { const v = JSON.parse(localStorage.getItem('rh-prefs') || '{}'); if (typeof v.subs === 'boolean') S.subs = v.subs; if (typeof v.quizOn === 'boolean') S.quizOn = v.quizOn; } catch (e) {}
-const savePrefs = () => { try { localStorage.setItem('rh-prefs', JSON.stringify({ subs: S.subs, quizOn: S.quizOn })); } catch (e) {} };
+const S = { T: 0, playing: false, speed: 1, subs: true, voice: 'speechSynthesis' in window, quizOn: true, user: {}, answered: {}, correct: {}, holdSince: 0, speaking: false, ended: false, lastBeat: -1, quizShown: -1, practice: false };
+try { const v = JSON.parse(localStorage.getItem('rh-prefs') || '{}'); if (typeof v.subs === 'boolean') S.subs = v.subs; if (typeof v.quizOn === 'boolean') S.quizOn = v.quizOn; if (typeof v.voice === 'boolean' && 'speechSynthesis' in window) S.voice = v.voice; } catch (e) {}
+const savePrefs = () => { try { localStorage.setItem('rh-prefs', JSON.stringify({ subs: S.subs, quizOn: S.quizOn, voice: S.voice })); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
