@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Binär-Labor · Probe Restverfahren</title>
+<style>
+  :root { --bg:#f3f1ec; --ink:#23221f; --muted:#7a7468; --line:#e6e0d4; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  body { display:flex; flex-direction:column; gap:10px;
+    padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); }
+  header { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header p { margin:0; color:var(--muted); font-size:15px; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns:1fr 360px; gap:12px; }
+  .panel { position:relative; border-radius:18px; overflow:hidden; background:#fbfaf7; box-shadow:0 0 0 1px var(--line) inset; min-height:0; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .tag { position:absolute; left:18px; top:14px; font-size:14px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#5f9c7f; pointer-events:none; }
+  aside { display:flex; flex-direction:column; gap:10px; min-height:0; overflow:auto; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 0 0 1px var(--line) inset; padding:14px 16px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  label { font-weight:700; }
+  input[type=number] { font:inherit; font-size:22px; font-weight:800; width:96px; min-height:44px; padding:0 10px; border-radius:12px; border:1px solid #d8d2c6; }
+  button { font:inherit; font-size:16px; font-weight:700; min-height:44px; padding:0 14px; border-radius:12px; border:1px solid #d8d2c6; background:#fff; color:var(--ink); cursor:pointer; }
+  button:disabled { opacity:.4; }
+  button:active { transform:scale(.97); }
+  #play { flex:1; background:#2b2a28; color:#fff; border-color:#2b2a28; }
+  .tablewrap { position:relative; }
+  table { border-collapse:collapse; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  td { padding:5px 6px; text-align:right; }
+  td.op, td.pl { color:var(--muted); font-weight:600; font-size:16px; }
+  td.pl { text-align:left; }
+  td.r { text-align:center; color:#d9d2c4; transition:color .3s, transform .3s; }
+  td.r.set { color:var(--c); transform:scale(1.25); }
+  tr.cur { background:#fff8e6; }
+  .tbl { position:relative; display:inline-block; padding-right:26px; }
+  #arrow { position:absolute; right:4px; top:10px; bottom:4px; width:4px; border-radius:2px; background:#5b8cff; opacity:0; transition:opacity .4s; }
+  #arrow::before { content:""; position:absolute; top:-8px; left:-6px; border:8px solid transparent; border-bottom:10px solid #5b8cff; border-top:0; }
+  #arrow.show { opacity:1; }
+  #readline { color:#5b8cff; font-size:16px; margin-top:6px; }
+  #say { font-size:17px; line-height:1.45; margin:0; min-height:5.8em; }
+  #stepno { font-size:13px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+  #dots { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  #dots i { width:10px; height:10px; border-radius:50%; background:#e6e0d4; }
+  #dots i.done { background:#a9d9bf; } #dots i.cur { background:#2b2a28; }
+  .hint { color:var(--muted); font-size:15px; }
+  input[type=range] { flex:1; }
+  @media (max-width: 920px), (orientation: portrait) {
+    main { grid-template-columns:1fr; grid-template-rows:minmax(300px, 52vh) auto; }
+    aside { overflow:visible; }
+    body { height:auto; min-height:100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Binär-Labor · Probe: Restverfahren</h1>
+  <p>Dezimalzahl → Dualzahl, mit Probe durch den Strom</p>
+</header>
+<main>
+  <section class="panel" id="mix"><div class="stage" style="position:absolute;inset:0"><canvas></canvas></div><div class="tag">Wie geht das nochmal?</div></section>
+  <aside>
+    <div class="card row">
+      <label for="num">Zahl</label>
+      <input id="num" type="number" min="1" max="255" value="42" inputmode="numeric">
+      <button id="rand">🎲</button>
+      <button id="sound">🔊 Ton an</button>
+    </div>
+    <div class="card">
+      <div id="stepno"></div>
+      <p id="say"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="prev">◀</button><button id="play">▶ Abspielen</button><button id="next">▶|</button>
+      </div>
+      <div class="row" style="margin-top:10px"><span class="hint">Tempo</span>
+        <input id="speed" type="range" min="0.5" max="2" step="0.25" value="1"><span id="speedv" class="hint">1,0×</span></div>
+      <div id="dots"></div>
+    </div>
+    <div class="card tablewrap">
+      <div class="tbl"><table><tbody id="tbody"></tbody></table><div id="arrow"></div></div>
+      <div id="tablehint" class="hint">Hier entsteht die Rechnung.</div>
+      <div id="readline"></div>
+    </div>
+  </aside>
+</main>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

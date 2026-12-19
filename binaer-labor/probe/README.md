@@ -1,7 +1,10 @@
-# Look-Probe Binär-Labor
+# Proben Binär-Labor
 
-Wegwerf-Probe zum Vergleich der zwei Looks (A Neon-Rechenwerk, B Spielzeug-Klötze).
-`look_probe.html` (A und B) bzw. `look_probe_misch.html` (C Mischform) im Browser öffnen (läuft offline, auch auf dem iPad).
+Wegwerf-Proben, laufen offline im Browser (auch iPad):
 
-Neu bauen: `npm i three esbuild`, dann `npx esbuild main.js --bundle --minify --format=iife --outfile=bundle.js`
-und den Inhalt von `bundle.js` in `template.html` an der Stelle `/*BUNDLE*/` einsetzen.
+- `look_probe.html`: Look A (Neon-Rechenwerk) und B (Spielzeug-Klötze) im Vergleich
+- `look_probe_misch.html`: Look C, Mischform (Klötze auf Platine mit Strompunkten)
+- `probe_restverfahren.html`: Erklär-Animation Restverfahren (Dezimal → Dual) mit Probe „Strom addiert“
+
+Code: `common.js` (gemeinsam), `main.js` (Look-Proben), `rest.js` (Restverfahren), dazu die `template*.html`.
+Neu bauen: `npm i three esbuild`, dann `bash build.sh`.
