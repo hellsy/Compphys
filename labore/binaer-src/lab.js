@@ -587,14 +587,31 @@ $('#np-check').addEventListener('click', () => {
 // ---------- Belohnungen: ein Stern pro geschaffter Station (an Weihnachten eine Kugel am Baum) ----------
 const BKEY = 'bin-badges';
 let BG = {}; try { BG = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { BG = {}; }
-const B_TEXT = { bits: 'Station 1: Du hast eine Dualzahl gebaut!', rest: 'Station 2: Restverfahren geschafft!', tresor: 'Station 3: Tresor geknackt!',
-  uebung: 'Station 4: Drei richtige Antworten in Folge!', nordpol: 'Nordpol: Geheimbotschaft entschlüsselt!' };
+const B_TEXT = { bits: 'Level 1: Du hast eine Dualzahl gebaut!', rest: 'Level 2: Restverfahren geschafft!', tresor: 'Level 3: Tresor geknackt!',
+  uebung: 'Level 4: Drei richtige Antworten in Folge!', nordpol: 'Level 5: Geheimbotschaft entschlüsselt!' };
+// Level: jede Station wird erst frei, wenn die vorige geschafft ist (Lehrkräfte mit Code: alles frei)
+const GOAL = { bits: 'Schalte Klötze so, dass mindestens drei Einsen leuchten.',
+  rest: 'Drücke „Abspielen“ und tippe bei einer Zahl jeden Rest selbst (Mitmachen: an), bis zum Ende.',
+  tresor: 'Knacke einen Tresor.', uebung: 'Löse drei Aufgaben hintereinander richtig.', nordpol: 'Entschlüssle eine Geheimbotschaft.' };
+const levelOf = (m) => MODES.indexOf(m) + 1;
+const isUnlocked = (m) => { const i = MODES.indexOf(m); return i <= 0 || !!BG[MODES[i - 1]] || document.body.classList.contains('sol-on'); };
+function renderLevels() {
+  $$('.tab').forEach((t) => { const lk = !isUnlocked(t.dataset.mode); t.classList.toggle('locked', lk); t.setAttribute('aria-disabled', String(lk)); });
+  const g = $('#level-goal'); if (!g || !mode) return;
+  const nx = MODES[levelOf(mode)], hasNext = nx && (nx !== 'nordpol' || X.on);
+  g.innerHTML = BG[mode]
+    ? `<b>Level ${levelOf(mode)} geschafft ✓</b>` + (hasNext ? ` <button type="button" class="lg-next">Weiter zu Level ${levelOf(mode) + 1} →</button>` : ' · Alle Level geschafft!')
+    : `<b>Ziel Level ${levelOf(mode)}:</b> ${GOAL[mode]}`;
+  const b = g.querySelector('.lg-next'); if (b) b.addEventListener('click', () => setMode(nx));
+}
+new MutationObserver(() => renderLevels()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function renderBadges() {
   $$('#badges [data-b]').forEach((el) => el.classList.toggle('got', !!BG[el.dataset.b]));
   $$('.tab').forEach((t) => t.classList.toggle('done', !!BG[t.dataset.mode]));
   const keys = X.on ? Object.keys(B_TEXT) : Object.keys(B_TEXT).filter((k) => k !== 'nordpol'), n = keys.filter((k) => BG[k]).length;
   $('#b-label').textContent = X.on ? `${n} von ${keys.length} Kugeln am Baum` : `${n} von ${keys.length} Sternen`;
   $('.b-tree').classList.toggle('all', n === keys.length);
+  renderLevels();
 }
 let toastT = 0;
 function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
@@ -602,7 +619,9 @@ function award(k) {
   if (BG[k]) return;
   BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
   renderBadges();
-  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k]);
+  const nx = MODES[MODES.indexOf(k) + 1], open = nx && (nx !== 'nordpol' || X.on);
+  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k] + (open ? `<br>🔓 <b>Level ${levelOf(nx)} ist frei!</b>` : ''));
+  if (open) flash(nx, 'unlock');
   if (snd) tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1);
 }
 function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
@@ -649,14 +668,22 @@ function enter(m) {
   else if (m === 'nordpol') { nb = 5; if (!NP.word) npNew(); showCubes(NP.bits); npShow(); }
   else { qNew(); }
 }
+function flash(m, cls) { const t = $(`.tab[data-mode="${m}"]`); if (!t) return; t.classList.toggle(cls, false); void t.offsetWidth; t.classList.toggle(cls, true); }
 function setMode(m) {
   if (m === 'nordpol' && !X.on) m = 'bits';
+  if (!isUnlocked(m)) {
+    const prev = MODES[MODES.indexOf(m) - 1];
+    toast(`🔒 <b>Level ${levelOf(m)} ist noch gesperrt.</b><br>Schaffe erst Level ${levelOf(prev)}: ${GOAL[prev]}`);
+    flash(m, 'shake');
+    return;
+  }
   if (mode === 'bits' && !P.on) B.bits = S.bits.slice();
   if (mode === 'nordpol') NP.bits = S.bits.slice();
   pStop(); mode = m;
   $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
   $$('.mode-panel').forEach((p) => (p.hidden = p.dataset.mode !== m));
   $('#quiz-panel').hidden = m !== 'uebung';
+  renderLevels();
   try { history.replaceState(null, '', '#' + m); } catch (e) { /* z. B. in Vorschau-Fenstern ohne eigene Adresse */ }
   enter(m);
 }
@@ -695,5 +722,5 @@ function loop() {
 { let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
 renderBadges();
 window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
-setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'bits');
+{ const h = location.hash.slice(1); setMode(MODES.includes(h) && isUnlocked(h) ? h : MODES.filter((x) => isUnlocked(x) && (x !== 'nordpol' || X.on)).pop()); }
 loop();
