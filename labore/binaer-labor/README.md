@@ -10,4 +10,6 @@ Zum Ausdrucken: [Arbeitsblatt](arbeitsblatt_binaer.pdf) · [Lösungen](loesungen
 
 Weihnachts-Edition (im Dezember automatisch an, Knopf „🎄 Weihnachten“): Schnee, Geschenk-Klötze, Lichterkette, Geschenke-Tresor und Station „Nordpol“ (Geheimbotschaft in 5-Bit-Codes). Zum Ausdrucken: [Weihnachtsrätsel](weihnachtsraetsel_binaer.pdf) · [Lösungen](weihnachtsraetsel_loesungen.pdf)
 
-Quelle: Repository Compphys, labore/binaer_labor.html (Quellcode in labore/binaer-src, Weihnachtsrätsel mit binaer-src/weihnachtsraetsel.js, Arbeitsblätter erzeugt mit labore/arbeitsblatt.py)
+**Mission Nordpol-Orbit** (Weihnachts-Stationenlernen, 90 Minuten): Astronautentraining mit Eignungstest, Level 1–4 (Level werden über richtig gelöste Aufgaben freigeschaltet, jedes Level hängt eine Kugel an den Baum und zeigt einen Level-Code) und Countdown. Den Startcode liefert die Papier-Station: [Missionsbogen](missionsbogen_binaer.pdf) · [Lösungen](missionsbogen_loesungen.pdf) · [Urkunde](urkunde_binaer.pdf). Mit dem Lehrer-Code sind alle Level offen; „Alle Antworten löschen“ setzt ein iPad zurück.
+
+Quelle: Repository Compphys, labore/binaer_labor.html (Quellcode in labore/binaer-src, Weihnachtsrätsel mit binaer-src/weihnachtsraetsel.js, Missionsbogen und Urkunde mit binaer-src/missionsbogen.js, Arbeitsblätter erzeugt mit labore/arbeitsblatt.py)
