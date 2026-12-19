@@ -31,6 +31,32 @@ for gone in ("#sim {", "#sim{"):
     assert gone not in head.split("<style>")[1].replace("#sim { position", ""), "CSS-Ersetzung fehlgeschlagen"
 
 extra_css = """
+.xmas-btn { min-height: 34px; padding: 6px 12px; font-size: 13px; text-transform: none; letter-spacing: 0; }
+.xmas-btn.on { background: #b3202e; border-color: #b3202e; color: #fff; }
+.xmas-banner { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; color: #fff;
+  background: linear-gradient(100deg, #0b1630, #1d3557 60%, #b3202e); }
+.tabs:has(.tab.xmas-only:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 920px) { .tabs:has(.tab.xmas-only:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.np-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.np-item { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.np-code { font: 700 15px var(--font-mono); letter-spacing: .06em; padding: 8px 4px; min-height: 40px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--stage); color: var(--ink); cursor: pointer; }
+.np-code.sel { border-color: #5b8cff; background: color-mix(in srgb, #5b8cff 16%, var(--surface)); box-shadow: 0 0 0 2px #5b8cff inset; }
+.np-code.hit { border-color: var(--good); }
+.np-in { font: 800 22px var(--font-display); text-align: center; text-transform: uppercase; min-height: 44px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); width: 100%; }
+.np-in.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.np-in.no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.np-abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; font: 600 13px var(--font-mono); }
+.np-abc span { padding: 3px 5px; border-radius: 6px; background: var(--stage); text-align: center; }
+.np-abc b { font-family: var(--font-display); }
+.np-steps { margin: 6px 0 0; padding-left: 22px; line-height: 1.6; }
+.pult-btn { display: none; right: 150px !important; }
+body.big .pult-btn { display: block; }
+body.big.nopult .layout { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; }
+body.big.nopult .panel { display: none !important; }
+body.big .stage-bar { padding-right: 300px; }
+@media (min-width: 921px) { body.big .layout { grid-template-columns: minmax(0, 1fr) 300px; } }
 .nogl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 4px; font-size: 1.05rem; line-height: 1.6; color: var(--ink, #1f2733); }
 .nogl a { color: #2a56c6; font-weight: 600; }
 /* ---- Binär-Labor ---- */
@@ -62,7 +88,7 @@ extra_css = """
 .p-dots { display: flex; gap: 5px; flex-wrap: wrap; }
 .p-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .p-dots i.done { background: color-mix(in srgb, var(--good) 55%, var(--surface)); } .p-dots i.cur { background: var(--ink); }
-.p-tbl { position: relative; display: inline-block; padding-right: 24px; align-self: flex-start; }
+.p-tbl { position: relative; display: inline-block; align-self: flex-start; }
 .p-tbl table { border-collapse: collapse; font: 600 17px var(--font-mono); font-variant-numeric: tabular-nums; }
 .p-tbl td { padding: 3px 6px; text-align: right; }
 .p-tbl tr.th td { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: center; }
@@ -72,11 +98,21 @@ extra_css = """
 .p-tbl td.r.set { color: var(--c); transform: scale(1.2); }
 .p-tbl td.r.q { color: #5b8cff; }
 .p-tbl tr.cur { background: color-mix(in srgb, #fecb3e 18%, var(--surface)); }
-#p-arrow { position: absolute; right: 4px; top: 10px; bottom: 4px; width: 4px; border-radius: 2px; background: #5b8cff; opacity: 0; transition: opacity .4s; }
-#p-arrow::before { content: ""; position: absolute; top: -8px; left: -6px; border: 8px solid transparent; border-bottom: 10px solid #5b8cff; border-top: 0; }
-#p-arrow.show { opacity: 1; }
-.p-readline { color: #5b8cff; font-size: 14px; }
+.p-tbl td.arr { position: relative; width: 70px; padding: 0 0 0 6px; }
+.p-tbl td.arr i { position: absolute; left: 8px; top: 6px; bottom: 6px; width: 5px; border-radius: 3px; background: #5b8cff; animation: arrIn .5s both; }
+.p-tbl td.arr.up i::before, .p-tbl td.arr.down i::after { content: ""; position: absolute; left: -7px; border: 9px solid transparent; }
+.p-tbl td.arr.up i::before { top: -10px; border-bottom: 12px solid #5b8cff; border-top: 0; }
+.p-tbl td.arr.down i::after { bottom: -10px; border-top: 12px solid #5b8cff; border-bottom: 0; }
+.p-tbl td.arr span { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font: 700 13px var(--font-body); color: #5b8cff; white-space: nowrap; }
+@keyframes arrIn { from { opacity: 0; transform: scaleY(.3); } }
+.p-tbl td.r.rd { animation: rdPulse .7s both; border-radius: 6px; }
+@keyframes rdPulse { 0% { background: transparent; } 40% { background: color-mix(in srgb, #5b8cff 30%, transparent); transform: scale(1.45); } 100% { background: color-mix(in srgb, #5b8cff 10%, transparent); transform: scale(1.2); } }
+.p-readline { color: var(--ink); font-size: 14px; }
 .p-readline:empty { display: none; }
+.bxrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.bxrow .bx { width: 30px; height: 36px; display: grid; place-items: center; border-radius: 7px; font: 800 20px var(--font-mono); color: #fff; background: var(--c); animation: bxIn .4s both; }
+.bxrow .eq { font: 700 17px var(--font-mono); margin-left: 6px; color: #5b8cff; }
+@keyframes bxIn { from { opacity: 0; transform: translateY(-14px) scale(.6); } }
 .ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; } .score { color: #5b8cff; }
 .mtable input.wide { width: 13em; }
 details.pro summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }

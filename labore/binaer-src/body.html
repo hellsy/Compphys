@@ -8,14 +8,18 @@
       <span class="chip"><i style="background:linear-gradient(90deg,#ff6b6b,#fecb3e,#38c6f4,#9b6bff)"></i>Bit = 1</span>
       <span class="chip"><i style="background:#fffaf0;border:1px solid #c9bfae"></i>Bit = 0</span>
       <span class="chip"><i style="background:#e0b84f"></i>Leitung zum Chip</span>
+      <button class="btn xmas-btn" id="xmas-btn" type="button" title="Weihnachts-Modus an oder aus">🎄 Weihnachten</button>
     </div>
   </header>
+
+  <p class="xmas-banner" id="xmas-banner" hidden>🎄 <b>Weihnachts-Edition:</b> Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
 
   <nav class="tabs" role="tablist" aria-label="Stationen">
     <button class="tab" role="tab" data-mode="bits" type="button"><span class="num">1</span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
     <button class="tab" role="tab" data-mode="rest" type="button"><span class="num">2</span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
     <button class="tab" role="tab" data-mode="tresor" type="button"><span class="num">3</span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
     <button class="tab" role="tab" data-mode="uebung" type="button"><span class="num">4</span>Übung<small>Umrechnen in beide Richtungen</small></button>
+    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="num">🎄</span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
   </nav>
 
   <div class="layout">
@@ -129,6 +133,17 @@
         </ol>
       </section>
 
+      <section class="card np-info mode-panel" data-mode="nordpol" hidden>
+        <h2><span>Weihnachts-Station</span><span>Nordpol-Botschaft</span></h2>
+        <p class="lead">Die Wichtel vom Nordpol funken ihre Nachrichten in Binärcode. Jeder Code hat 5 Bit und steht für einen Buchstaben: A = 1, B = 2, C = 3 … Z = 26.</p>
+        <ol class="np-steps">
+          <li>Tippe rechts einen Code an. Er wird blau markiert.</li>
+          <li>Stelle den Code mit den fünf Klötzen ein. Der Chip zeigt dir die Zahl, die Lichterkette leuchtet mit.</li>
+          <li>Suche den Buchstaben in der Tabelle und trage ihn unter dem Code ein.</li>
+          <li>Wenn alle Buchstaben stehen, drücke „Prüfen“. Profis lösen ohne Klötze, nur im Kopf.</li>
+        </ol>
+      </section>
+
       <section class="card tasks mode-panel" data-mode="uebung" hidden>
         <h2><span>Arbeitsauftrag · Station 4</span><span>Übung</span></h2>
         <ol class="tasklist">
@@ -179,6 +194,17 @@
         <p class="hint">Ohne „Deine Zahl anzeigen“ verrät der Chip nur „zu groß“ oder „zu klein“.</p>
       </div>
 
+      <!-- Weihnachts-Station: Nordpol-Botschaft -->
+      <div class="card mode-panel" data-mode="nordpol" hidden>
+        <h2>Geheimbotschaft vom Nordpol</h2>
+        <p class="hint">Jeder Code ist ein Buchstabe: A = 1, B = 2 … Z = 26. Tippe einen Code an und stelle ihn mit den Klötzen ein.</p>
+        <div id="np-codes" class="np-codes"></div>
+        <div class="btn-row"><button class="btn primary" id="np-check" type="button">Prüfen</button><button class="btn" id="np-new" type="button">Neue Botschaft</button></div>
+        <p class="feedback" id="np-fb" aria-live="polite"></p>
+        <details class="pro" open><summary>Buchstaben-Tabelle</summary><div class="np-abc" id="np-abc"></div></details>
+        <dl class="readouts"><dt>Entschlüsselt</dt><dd id="ro-np-count">0</dd></dl>
+      </div>
+
       <!-- Erklärung (Station 2 immer, Station 1 und 3 nach „Wie geht das nochmal?“) -->
       <div class="card" id="player" hidden>
         <h2 class="p-head"><span id="p-title">Erklärung</span><button class="btn small" id="p-close" type="button">✕ Beenden</button></h2>
@@ -196,7 +222,7 @@
           <input type="range" id="p-speed" min="0.5" max="2" step="0.25" value="1">
         </div>
         <div id="p-dots" class="p-dots"></div>
-        <div class="p-tbl"><table><tbody id="p-tbody"></tbody></table><div id="p-arrow"></div></div>
+        <div class="p-tbl"><table><tbody id="p-tbody"></tbody></table></div>
         <div id="p-readline" class="p-readline"></div>
       </div>
 

@@ -8,4 +8,6 @@ QR-Code zur Seite: [qr.png](qr.png)
 
 Zum Ausdrucken: [Arbeitsblatt](arbeitsblatt_binaer.pdf) · [Lösungen](loesungen_binaer.pdf)
 
-Quelle: Repository Compphys, labore/binaer_labor.html (Quellcode in labore/binaer-src, Arbeitsblätter erzeugt mit labore/arbeitsblatt.py)
+Weihnachts-Edition (im Dezember automatisch an, Knopf „🎄 Weihnachten“): Schnee, Geschenk-Klötze, Lichterkette, Geschenke-Tresor und Station „Nordpol“ (Geheimbotschaft in 5-Bit-Codes). Zum Ausdrucken: [Weihnachtsrätsel](weihnachtsraetsel_binaer.pdf) · [Lösungen](weihnachtsraetsel_loesungen.pdf)
+
+Quelle: Repository Compphys, labore/binaer_labor.html (Quellcode in labore/binaer-src, Weihnachtsrätsel mit binaer-src/weihnachtsraetsel.js, Arbeitsblätter erzeugt mit labore/arbeitsblatt.py)

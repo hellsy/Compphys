@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { VALUES, xOf, audio, setSound, playBlock, canvasTex, rrect, ROUND, makeMix } from './common.js';
+import { makeXmas, jingleMelody, sleigh, bell } from './xmas.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const COLORS = ['#ff6b6b', '#ff9f43', '#fecb3e', '#2ed59a', '#38c6f4', '#5b8cff', '#9b6bff', '#ff73c3'];
@@ -22,11 +23,33 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // ---------- Szene ----------
 const S = makeMix($('#simwrap'), { onTap: (i) => onTap(i) }, { ambient: false });
 const scene = S.scene;
-Object.assign(S.opts, { halfWidth: 6.0, halfHeight: 3.2, tilt: 0.6 });
+Object.assign(S.opts, { halfWidth: 5.5, halfHeight: 3.0, tilt: 0.6 });
 S.opts.look = new THREE.Vector3(0, 0.85, 0.8);
+// Bei fast quadratischer Fläche (Bild groß, iPad hochkant) etwas mehr von oben schauen, damit die Höhe genutzt wird
+S.onResize = (w, h) => { S.opts.tilt = Math.min(0.82, Math.max(0.6, 0.6 + (1.6 - w / h) * 0.35)); };
 S.resize();
 S.setDark(isDark());
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { S.setDark(isDark()); });
+// Im großen Bild lässt sich das Steuerpult ausblenden: dann bekommt die Platine die ganze Breite
+{
+  const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'big-btn pult-btn';
+  const upd = () => { const off = document.body.classList.contains('nopult'); pb.textContent = off ? '☰ Pult zeigen' : '⇥ Pult ausblenden'; };
+  pb.addEventListener('click', () => { document.body.classList.toggle('nopult'); upd(); });
+  upd(); $('.stage').appendChild(pb);
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { S.setDark(isDark()); X.keepSky(); });
+// Weihnachts-Modus: im Dezember bis 6. Januar automatisch an, Wahl wird gespeichert
+const X = makeXmas(S);
+const XKEY = 'bin-xmas';
+const xmasDefault = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); };
+function setXmas(on, save = true) {
+  X.set(on);
+  if (save) try { localStorage.setItem(XKEY, on ? '1' : '0'); } catch (e) {}
+  $('#xmas-btn').classList.toggle('on', on); $('#xmas-btn').textContent = on ? '🎄 Weihnachten: an' : '🎄 Weihnachten: aus';
+  $('#xmas-banner').hidden = !on;
+  $$('.xmas-only').forEach((el) => (el.hidden = !on));
+  if (!on && typeof mode !== 'undefined' && mode === 'nordpol') setMode('bits');
+  else if (save && mode === 'tresor') enter('tresor');
+}
 
 // Tafel über den Klötzen. parts: Liste von [Text, Farbe]; Farbe 'm' = gedämpft, leer = Schriftfarbe
 const signCanvas = document.createElement('canvas'); signCanvas.width = 1400; signCanvas.height = 220;
@@ -106,21 +129,26 @@ function tone(freqs, type = 'sine', len = 0.18, vol = 0.16) {
     o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
   });
 }
-const chime = () => tone([660, 880, 1320], 'triangle', 0.22, 0.14);
+const chime = () => { if (X.on) { if (snd) { bell(1318.5, 0, 0.9, 0.09); bell(1760, 0.09, 1.1, 0.08); } } else tone([660, 880, 1320], 'triangle', 0.22, 0.14); };
+const fanfare = () => { if (!snd) return; if (X.on) jingleMelody(); else tone([523, 659, 784, 1047], 'triangle', 0.3, 0.12); };
 const buzz = () => tone([180, 140], 'square', 0.22, 0.06);
+$('#xmas-btn').addEventListener('click', () => { audio(); setXmas(!X.on); if (X.on && snd) jingleMelody(); });
 $('#snd').addEventListener('click', () => { snd = !snd; setSound(snd); if (snd) audio(); $('#snd').textContent = snd ? '🔊' : '🔈'; });
 
 // ---------- Klötze ----------
 let nb = 8, locked = false;
 const active = (p) => p >= 8 - nb;
 function showCubes(bits, decided = () => true) {
+  frame();
   S.cubes.forEach((c, p) => {
     const v = active(p) ? bits[p] : 0, d = active(p) && decided(p);
     S.bits[p] = d ? v : 0; c.setInstant(d ? v : 0);
     c.setAlpha(!active(p) ? 0.13 : d ? 1 : 0.28);
-    c.pad.material.color.set(active(p) && d ? '#fffaf0' : '#e4ded2');
+    c.padBase.set(active(p) && d ? '#fffaf0' : '#e4ded2');
   });
 }
+// Bildausschnitt: bei 4 Bit fährt die Kamera an die vier Klötze heran, damit alles gut lesbar bleibt
+function frame() { const four = nb === 4; S.focusXT = four ? 1.85 : nb === 5 ? 1.25 : 0; S.zoomT = four ? 0.74 : nb === 5 ? 0.84 : 1; }
 const value = () => S.bits.reduce((s, b, i) => s + (active(i) ? b * VALUES[i] : 0), 0);
 const curBin = () => S.bits.slice(8 - nb).join('');
 
@@ -229,8 +257,7 @@ function pPlay(i) {
     const b = P.steps.filter((s) => s.k === 'div').map((s) => s.r).reverse().join(''), full = b.padStart(8, '0');
     setSign([[`${N} = `], [spaced(full), BLUE], ['₂', 'm']]);
     say.innerHTML = `Bei 0 sind wir fertig. Die Reste <b>von unten nach oben</b> gelesen ergeben die Dualzahl <b>${b}</b>.` + (b.length < 8 ? ` Die Stellen davor bleiben 0: <b>${spaced(full)}</b>.` : '');
-    $('#p-arrow').classList.add('show'); $('#p-readline').innerHTML = `↑ Reste von unten nach oben lesen: <b>${b}</b>`;
-    at(0.4, () => S.cubes.forEach((c) => { if (c.alpha < 1) { c.setAlpha(1); c.pop = 1; c.pad.material.color.set('#fffaf0'); } }));
+    at(0.4, () => S.cubes.forEach((c) => { if (c.alpha < 1) { c.setAlpha(1); c.pop = 1; c.padBase.set('#fffaf0'); } }));
     st.dur = 3.4;
   } else if (st.k === 'cmp' && P.mitmach && !st.answered && st.rem > 0) {
     ask(st, `Passt ${st.v} in ${st.rem}?`, ['0 · nein', '1 · ja'],
@@ -256,7 +283,6 @@ function pPlay(i) {
     setSign([['Probe: ', 'm'], ['?']]);
     say.innerHTML = 'Probe mit Strom: Jede 1 schickt ihren Stellenwert zum Chip. Der Chip zählt alles zusammen.';
     S.setScreen('Σ 0', true);
-    if (P.method === 'rest') { $('#p-arrow').classList.add('show'); $('#p-readline').innerHTML = `↑ Reste von unten nach oben lesen: <b>${N.toString(2)}</b>`; }
     let sum = 0; const parts = [];
     ones.forEach((p, k) => at(0.6 + k * 0.75, () => S.spawnToChip(p, () => {
       sum += VALUES[p]; parts.push(p); parts.sort((x, y) => x - y);
@@ -277,7 +303,7 @@ function pPlay(i) {
 function landAt(bit, pos, i, t0, extra) {
   at(t0, () => flyToken(bit, pos, 1.1, () => {
     const c = S.cubes[pos];
-    c.setAlpha(1); c.pad.material.color.set('#fffaf0');
+    c.setAlpha(1); c.padBase.set('#fffaf0');
     if (bit) S.setBit(pos, 1, true); else { c.pop = 1; playBlock(pos, false); }
     $('#prow' + i)?.querySelector('.r')?.classList.add('set');
     extra?.();
@@ -339,23 +365,35 @@ function pTable(i) {
       const b = bitsOf(P.N)[p];
       rows.push(`<tr class="${P.steps[i].pos === p ? 'cur' : ''}"><td>${VALUES[p]}</td><td class="r set" style="--c:${b ? COLORS[p] : OFF}">${b}</td><td class="pl">${b ? (added.has(p) ? '+ ' + VALUES[p] : '…') : '–'}</td></tr>`);
     }
-  } else if (P.method === 'rest') {
-    P.steps.forEach((st, k) => {
-      if (st.k !== 'div' || k > i) return;
-      const q = k === i && P.waiting;
-      rows.push(`<tr id="prow${k}" class="${k === i ? 'cur' : ''}"><td>${st.n}</td><td class="op">: 2 =</td><td>${q ? '?' : st.q}</td>
-        <td class="r ${k < i ? 'set' : ''} ${q ? 'q' : ''}" style="--c:${st.r ? COLORS[st.pos] : OFF}">${q ? '?' : st.r}</td><td class="pl">→ ${VALUES[st.pos]}er</td></tr>`);
-    });
   } else {
-    P.steps.forEach((st, k) => {
-      if (st.k !== 'cmp' || k > i) return;
-      const q = k === i && P.waiting, b = st.fit ? 1 : 0;
-      rows.push(`<tr id="prow${k}" class="${k === i ? 'cur' : ''}"><td>${st.v}</td><td class="op">${q ? 'passt?' : st.fit ? 'passt' : 'passt nicht'}</td>
-        <td class="r ${k < i ? 'set' : ''} ${q ? 'q' : ''}" style="--c:${b ? COLORS[st.pos] : OFF}">${q ? '?' : b}</td><td class="pl">${q ? '' : 'Rest ' + st.after}</td></tr>`);
+    // Rest- bzw. Bit-Spalte; ab dem Ableseschritt zeigt ein Pfeil direkt daneben die Leserichtung
+    const rest = P.method === 'rest', kind = rest ? 'div' : 'cmp';
+    const list = P.steps.map((st, k) => [st, k]).filter(([st, k]) => st.k === kind && k <= i);
+    const reading = ['read', 'done', 'sum'].includes(P.steps[i].k), n = list.length;
+    rows.push(rest ? '<tr class="th"><td>Zahl</td><td></td><td>Ergebnis</td><td>Stelle</td><td>Rest</td><td></td></tr>'
+                   : '<tr class="th"><td>Stellenwert</td><td></td><td>Rest danach</td><td>Bit</td><td></td></tr>');
+    list.forEach(([st, k], j) => {
+      const q = k === i && P.waiting, delay = reading ? (rest ? n - 1 - j : j) * 0.35 : 0;
+      const arr = reading && j === 0 ? `<td class="arr ${rest ? 'up' : 'down'}" rowspan="${n}"><i></i><span>${rest ? 'lesen ↑' : 'lesen ↓'}</span></td>` : (j === 0 ? `<td rowspan="${n}"></td>` : '');
+      const rc = reading ? 'r set rd' : `r ${k < i ? 'set' : ''} ${q ? 'q' : ''}`;
+      if (rest) rows.push(`<tr id="prow${k}" class="${k === i ? 'cur' : ''}"><td>${st.n}</td><td class="op">: 2 =</td><td>${q ? '?' : st.q}</td><td class="pl">${VALUES[st.pos]}er</td>
+        <td class="${rc}" style="--c:${st.r ? COLORS[st.pos] : OFF};animation-delay:${delay}s">${q ? '?' : st.r}</td>${arr}</tr>`);
+      else { const b = st.fit ? 1 : 0;
+        rows.push(`<tr id="prow${k}" class="${k === i ? 'cur' : ''}"><td>${st.v}</td><td class="op">${q ? 'passt?' : st.fit ? 'passt' : 'passt nicht'}</td><td class="pl">${q ? '' : 'Rest ' + st.after}</td>
+        <td class="${rc}" style="--c:${b ? COLORS[st.pos] : OFF};animation-delay:${delay}s">${q ? '?' : b}</td>${arr}</tr>`); }
     });
+    if (reading) {
+      const digits = rest ? list.map(([st]) => [st.r, st.pos]).reverse() : list.map(([st]) => [st.fit ? 1 : 0, st.pos]);
+      const bx = digits.map(([d, pos], j) => `<span class="bx" style="--c:${d ? COLORS[pos] : OFF};animation-delay:${j * 0.35}s">${d}</span>`).join('');
+      const word = digits.map(([d]) => d).join('').replace(/^0+(?=.)/, '');
+      $('#p-tbody').innerHTML = rows.join('');
+      $('#p-readline').innerHTML = (rest ? 'Lies die Rest-Spalte <b>von unten nach oben</b>. Der letzte Rest ist die erste Ziffer:'
+                                         : 'Lies die Bit-Spalte <b>von oben nach unten</b>, also von 128 bis 1:') + `<div class="bxrow">${bx}<b class="eq">= ${word}₂</b></div>`;
+      return;
+    }
   }
   $('#p-tbody').innerHTML = rows.join('');
-  $('#p-arrow').classList.remove('show'); $('#p-readline').innerHTML = '';
+  $('#p-readline').innerHTML = '';
 }
 function pButtons() {
   const last = P.idx === P.steps.length - 1, finished = last && P.t >= (P.steps[P.idx].dur || 0) && !P.playing;
@@ -426,12 +464,12 @@ function tresorShow() {
   $('#ro-t-hint').textContent = T.open ? (T.shown ? 'gezeigt' : 'offen!') : d > 0 ? 'zu klein' : d < 0 ? 'zu groß' : '';
   $('#ro-t-count').textContent = T.count;
   if (T.open) return;
-  setSign([['🔒 Ziel: ', 'm'], [String(T.goal)], [d > 0 ? '   zu klein ↑' : d < 0 ? '   zu groß ↓' : '', d > 0 ? '#ff9f43' : '#ff6b6b']]);
+  setSign([[X.on ? '🎁 Ziel: ' : '🔒 Ziel: ', 'm'], [String(T.goal)], [d > 0 ? '   zu klein ↑' : d < 0 ? '   zu groß ↓' : '', d > 0 ? '#ff9f43' : '#ff6b6b']]);
   S.setScreen(showNow ? 'Σ ' + v : d > 0 ? 'zu klein' : d < 0 ? 'zu groß' : '', true);
   if (d === 0 && value() > 0) {
-    T.open = true; T.count++; chime();
-    setTimeout(() => tone([523, 659, 784, 1047], 'triangle', 0.3, 0.12), 250);
-    setSign([['🔓 Offen!  ', '#2ed59a'], ...eqSum(S.bits, T.goal)], true);
+    T.open = true; T.count++; chime(); setTimeout(fanfare, 250);
+    if (X.on) X.burst(0, 1.6, 0.4, 120);
+    setSign([[X.on ? '🎁 Geschenk offen!  ' : '🔓 Offen!  ', '#2ed59a'], ...eqSum(S.bits, T.goal)], true);
     S.setScreen('Σ ' + v, true); S.cubes.forEach((c) => (c.pop = 1)); S.chipPop = 1;
     tresorShow();
   }
@@ -477,7 +515,7 @@ function qCheck() {
   Q.done = true; locked = true; Q.all++; $('#q-check').disabled = true;
   const how = `${spaced(binStr(Q.n, nb))} = ${sumEq(Q.n)}`;
   if (right) {
-    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime();
+    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
     $('#q-feedback').className = 'feedback ok'; $('#q-feedback').innerHTML = `<strong>Richtig!</strong> ${how}`;
     setSign([...eqSum(bitsOf(Q.n), Q.n), [' ✓', '#2ed59a']], true);
     bitsOf(Q.n).forEach((b, p) => { if (b) setTimeout(() => S.spawnToChip(p), p * 120); });
@@ -499,28 +537,79 @@ $('#q-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preve
 $('#q-next').addEventListener('click', () => { audio(); qNew(); });
 $$('input[name="q-level"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { Q.level = +r.value; Q.streak = 0; qNew(); } }));
 
+// ---------- Weihnachts-Station: Nordpol-Botschaft ----------
+// Jeder Buchstabe ist eine 5-Bit-Zahl: A = 1 … Z = 26 (2⁵ = 32 Muster reichen für 26 Buchstaben)
+const WORDS = ['SCHNEE', 'STERN', 'ENGEL', 'KERZE', 'RENTIER', 'GESCHENK', 'WICHTEL', 'LEBKUCHEN', 'NIKOLAUS', 'ADVENT', 'SCHLITTEN', 'TANNE', 'GLOCKE', 'ZIMTSTERN', 'PUNSCH', 'KRIPPE'];
+const NP = { word: '', codes: [], sel: -1, count: 0, bits: Array(8).fill(0), order: [], hit: false };
+const code5 = (ch) => (ch.charCodeAt(0) - 64).toString(2).padStart(5, '0');
+$('#np-abc').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c, k) => `<span><b>${c}</b> ${k + 1}</span>`).join('');
+function npNew() {
+  if (!NP.order.length) NP.order = WORDS.slice().sort(() => Math.random() - 0.5);
+  let w; do { w = NP.order.pop() || WORDS[0]; } while (w === NP.word && NP.order.length);
+  Object.assign(NP, { word: w, codes: [...w].map(code5), sel: -1, bits: Array(8).fill(0) });
+  $('#np-codes').innerHTML = NP.codes.map((c, k) => `<div class="np-item"><button class="np-code" type="button" data-k="${k}">${c}</button><input class="np-in" maxlength="1" aria-label="Buchstabe ${k + 1}" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>`).join('');
+  $$('#np-codes .np-code').forEach((b) => b.addEventListener('click', () => { audio(); NP.sel = +b.dataset.k; NP.hit = false; npShow(); }));
+  $$('#np-codes .np-in').forEach((inp, k, all) => inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(-1); inp.classList.remove('ok', 'no');
+    if (inp.value && all[k + 1]) { all[k + 1].focus(); NP.sel = k + 1; NP.hit = false; npShow(); }
+  }));
+  $('#np-fb').innerHTML = ''; $('#np-fb').className = 'feedback';
+  if (mode === 'nordpol') { showCubes(NP.bits); npShow(); }
+}
+function npShow() {
+  $$('#np-codes .np-code').forEach((b, k) => b.classList.toggle('sel', k === NP.sel));
+  const v = value();
+  S.setScreen('Σ ' + v, true);
+  if (NP.sel < 0) { setSign([['🎄 Tippe einen Code an', 'm']]); return; }
+  const c = NP.codes[NP.sel], target = parseInt(c, 2);
+  if (curBin() === c) {
+    setSign([['Code ', 'm'], [c, BLUE], [' = ', 'm'], [String(target)], ['  → Tabelle!', '#2ed59a']], true);
+    if (!NP.hit) { NP.hit = true; chime(); $$('#np-codes .np-code')[NP.sel]?.classList.add('hit'); }
+  } else setSign([['Stelle ', 'm'], [c, BLUE], [' ein · jetzt: ', 'm'], [curBin()]]);
+}
+$('#np-new').addEventListener('click', () => { audio(); npNew(); });
+$('#np-check').addEventListener('click', () => {
+  audio();
+  const ins = $$('#np-codes .np-in'), got = ins.map((i) => i.value).join('');
+  let ok = 0;
+  ins.forEach((inp, k) => { const r = inp.value === NP.word[k]; inp.classList.toggle('ok', r); inp.classList.toggle('no', !!inp.value && !r); if (r) ok++; });
+  if (ok === NP.word.length) {
+    NP.count++; $('#ro-np-count').textContent = NP.count;
+    $('#np-fb').className = 'feedback ok'; $('#np-fb').innerHTML = `<strong>Entschlüsselt: ${NP.word}!</strong> 🎉 Frohe Weihnachten von den Wichteln. Weiter mit „Neue Botschaft“.`;
+    setSign([['🎄 ', 'm'], [NP.word, '#2ed59a'], [' ✓', '#2ed59a']], true); fanfare(); X.burst(0, 1.6, 0.4, 140);
+  } else {
+    buzz(); $('#np-fb').className = 'feedback no';
+    $('#np-fb').innerHTML = got.length < NP.word.length ? `Es fehlen noch Buchstaben (${ok} von ${NP.word.length} richtig).` : `${ok} von ${NP.word.length} Buchstaben stimmen. Die roten nochmal prüfen.`;
+  }
+});
+
 // ---------- Antippen ----------
 function onTap(i) {
   if (locked || !active(i)) return;
   audio();
   const v = S.bits[i] ? 0 : 1;
   S.setBit(i, v, true);
+  if (X.on && snd) sleigh();
   if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); }
   else if (mode === 'tresor') { if (!T.open) tresorShow(); }
+  else if (mode === 'nordpol') { if (v) S.spawnToChip(i); npShow(); }
 }
 
 // ---------- Stationen ----------
-const MODES = ['bits', 'rest', 'tresor', 'uebung'];
+const MODES = ['bits', 'rest', 'tresor', 'uebung', 'nordpol'];
 let mode = 'bits';
 function enter(m) {
   locked = false;
   if (m === 'bits') { nb = +$('input[name="nb"]:checked').value; showCubes(B.bits); bitsShow(); }
   else if (m === 'rest') { nb = 8; pStart('rest', P.method === 'rest' && P.N ? P.N : randN()); }
-  else if (m === 'tresor') { nb = 8; if (!T.goal) tresorNew(); else { showCubes(T.open ? bitsOf(T.goal) : S.bits); if (!T.open) tresorShow(); else { setSign([['🔓 Offen!  ', '#2ed59a'], ...eqSum(bitsOf(T.goal), T.goal)], true); tresorShow(); } } }
+  else if (m === 'tresor') { nb = 8; if (!T.goal) tresorNew(); else { showCubes(T.open ? bitsOf(T.goal) : S.bits); if (!T.open) tresorShow(); else { setSign([[X.on ? '🎁 Geschenk offen!  ' : '🔓 Offen!  ', '#2ed59a'], ...eqSum(bitsOf(T.goal), T.goal)], true); tresorShow(); } } }
+  else if (m === 'nordpol') { nb = 5; if (!NP.word) npNew(); showCubes(NP.bits); npShow(); }
   else { qNew(); }
 }
 function setMode(m) {
+  if (m === 'nordpol' && !X.on) m = 'bits';
   if (mode === 'bits' && !P.on) B.bits = S.bits.slice();
+  if (mode === 'nordpol') NP.bits = S.bits.slice();
   pStop(); mode = m;
   $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
   $$('.mode-panel').forEach((p) => (p.hidden = p.dataset.mode !== m));
@@ -536,6 +625,7 @@ const BAR = {
   bits: () => `Dualzahl <b>${spaced(curBin())}</b> · Dezimalzahl <b>${$('#b-hide').checked ? '?' : value()}</b> · <b>${nb}</b> Bit`,
   rest: () => `Zahl <b>${P.N}</b> · Schritt <b>${P.idx + 1}</b> von ${P.steps.length} · Tempo <b>${P.speed.toFixed(1).replace('.', ',')}×</b>`,
   tresor: () => `Zielzahl <b>${T.goal}</b> · Dualzahl <b>${spaced(curBin())}</b> · Geknackt <b>${T.count}</b>`,
+  nordpol: () => `Code <b>${NP.sel >= 0 ? NP.codes[NP.sel] : '–'}</b> · Klötze <b>${curBin()}</b> = <b>${value()}</b> · Entschlüsselt <b>${NP.count}</b>`,
   uebung: () => `Stufe <b>${Q.level}</b> · Aufgabe <b>${Q.num}</b> · Richtig <b>${Q.ok} / ${Q.all}</b> · Serie <b>${Q.streak}</b>`,
 };
 function readouts() {
@@ -553,10 +643,13 @@ function loop() {
   pUpdate(dt);
   const sdt = P.on && !P.playing ? 0 : P.waiting ? raw : dt;
   updateTokens(sdt); updateQ(raw, t);
-  S._dt = raw; S.update(sdt, t); S.updateCamera(t); S.render();
+  S._dt = raw; S.update(sdt, t); X.update(raw, t); S.updateCamera(t);
+  sign.position.x = S.focusX; sign.position.y = 2.55 - (1 - S.zoom) * 1.3; sign.scale.setScalar(S.zoom * 0.92 + 0.08);
+  S.render();
   roT -= raw; if (roT <= 0) { roT = 0.15; readouts(); }
   requestAnimationFrame(loop);
 }
-window.__lab = { S, P, Q, T, setMode, answer, get mode() { return mode; } };
+{ let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
+window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
 setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'bits');
 loop();

@@ -284,7 +284,7 @@ export function makeMix(panel, common, extra = {}) {
   const t0 = canvasTex(256, 256, (g, w) => {
     g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, w);
     g.font = `bold 160px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#c9bfae'; g.fillText('0', w / 2, w / 2 + 8);
+    g.fillStyle = '#9a8d76'; g.fillText('0', w / 2, w / 2 + 8);
   });
   for (let i = 0; i < 8; i++) {
     const col = new THREE.Color(COLORS[i]);
@@ -303,11 +303,11 @@ export function makeMix(panel, common, extra = {}) {
     cube.trace = new THREE.MeshStandardMaterial({ color: GOLD.clone(), metalness: 0.5, roughness: 0.35 });
     strip(xOf(i), BUSZ, xOf(i), 0.45, cube.trace);
     // Stellenwert auf einem kleinen Bauteil, durch das die Leitung läuft
-    const pad = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.1, 0.6, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.6 }));
-    pad.position.set(xOf(i), 0.05, 1.05); pad.castShadow = true; scene.add(pad); cube.pad = pad;
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.43),
-      new THREE.MeshBasicMaterial({ map: textTex(String(VALUES[i]), `800 150px ${ROUND}`), transparent: true, color: '#8a7f6c' }));
-    lab.rotation.x = -Math.PI / 2; lab.position.set(xOf(i), 0.104, 1.05); scene.add(lab); cube.label = lab;
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.1, 0.74, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.6 }));
+    pad.position.set(xOf(i), 0.05, 1.08); pad.castShadow = true; scene.add(pad); cube.pad = pad; cube.padBase = new THREE.Color('#fffaf0');
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.56),
+      new THREE.MeshBasicMaterial({ map: textTex(String(VALUES[i]), `900 ${VALUES[i] > 99 ? 150 : 172}px ${ROUND}`, 512, 240), transparent: true, color: '#4a4236' }));
+    lab.rotation.x = -Math.PI / 2; lab.position.set(xOf(i), 0.104, 1.08); scene.add(lab); cube.label = lab;
     scene.add(cube.pivot); s.cubes.push(cube);
   }
 
@@ -340,7 +340,7 @@ export function makeMix(panel, common, extra = {}) {
     for (const p of back) scene.remove(p.ball, p.tag); back.length = 0;
     for (const p of pulses) scene.remove(p.ball, p.halo); pulses.length = 0;
   };
-  const grey = new THREE.Color('#8a7f6c');
+  const grey = new THREE.Color('#4a4236'), white = new THREE.Color('#ffffff');
   s.update = (dt, t) => {
     let any = false;
     for (let k = back.length - 1; k >= 0; k--) {
@@ -358,7 +358,8 @@ export function makeMix(panel, common, extra = {}) {
       c.pop = Math.max(0, c.pop - dt * 4);
       c.pivot.scale.multiplyScalar(1 + 0.07 * Math.sin(Math.PI * c.pop));
       c.mats.side.color.copy(cream).lerp(c.col, c.on);
-      c.label.material.color.copy(grey).lerp(c.col, c.on);
+      c.label.material.color.copy(grey);
+      c.pad.material.color.copy(c.padBase).lerp(c.col, c.on * 0.7);
       c.trace.color.copy(GOLD).lerp(c.col, s.bits[i] ? 0.85 : 0);
       if (s.bits[i]) { any = true; if (ambient) { emit[i] -= dt; if (emit[i] <= 0) { spawn(i); emit[i] = 0.55; } } } else emit[i] = 0.15;
     });
