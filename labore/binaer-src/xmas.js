@@ -56,7 +56,7 @@ export function makeXmas(S) {
   for (let k = 0; k <= 60; k++) { const x = -5.6 + 11.2 * k / 60; wirePts.push(new THREE.Vector3(x, 1.45 + 0.16 * Math.cos(x / 1.3 * Math.PI * 2) - 0.1, -0.7)); }
   root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wirePts), new THREE.LineBasicMaterial({ color: '#1d4d2b' })));
   const wireY = (x) => 1.45 + 0.16 * Math.cos(x / 1.3 * Math.PI * 2) - 0.1;
-  const bulbs = [], glass = new THREE.Color('#c9d3de');
+  const bulbs = [], glass = new THREE.Color('#ffe2a8');
   const mkBulb = (x, r, big, i) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color: '#555' }));
     m.scale.y = 1.35; m.position.set(x, wireY(x) - r * 1.1, -0.7);
@@ -117,12 +117,15 @@ export function makeXmas(S) {
       }
       snowGeo.attributes.position.needsUpdate = true;
       for (const b of bulbs) {
-        let lit;
-        if (b.big) lit = S.bits[b.i] ? 1 : 0.45;
-        else lit = 0.45 + 0.55 * Math.max(0, Math.sin(t * 2.2 + b.ph));
-        const c = b.big && !S.bits[b.i] ? glass : b.col;
-        b.m.material.color.copy(c).multiplyScalar(0.35 + 0.65 * lit);
-        b.halo.material.color.copy(b.col); b.halo.material.opacity = (b.big ? 0.95 : 0.6) * lit * (b.big && !S.bits[b.i] ? 0 : 1);
+        const tw = Math.max(0, Math.sin(t * 2.2 + b.ph));
+        if (b.big && !S.bits[b.i]) {          // Bit 0: warmweiß, leise glimmend
+          b.m.material.color.copy(glass).multiplyScalar(0.55 + 0.2 * tw);
+          b.halo.material.color.copy(glass); b.halo.material.opacity = 0.18 + 0.12 * tw;
+        } else {
+          const lit = b.big ? 1 : 0.45 + 0.55 * tw;
+          b.m.material.color.copy(b.col).multiplyScalar(0.35 + 0.65 * lit);
+          b.halo.material.color.copy(b.col); b.halo.material.opacity = (b.big ? 0.95 : 0.6) * lit;
+        }
       }
       ribbons.forEach((r) => { const a = r.c.alpha ?? 1; r.mat.transparent = a < 0.999; r.mat.opacity = a; });
       trees.forEach((g, k) => { g.userData.star.rotation.y = t * 1.5 + k; g.userData.star.scale.setScalar(1 + 0.15 * Math.sin(t * 4 + k)); });
