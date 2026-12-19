@@ -80,7 +80,16 @@ export class BitScene {
   constructor(panel, opts) {
     this.panel = panel; this.opts = opts;
     this.canvas = panel.querySelector('canvas');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      // Kein WebGL (z. B. Vorschau-Fenster): Rest der Seite läuft weiter, Hinweis statt 3D-Bild.
+      this.noGL = true;
+      this.renderer = { setPixelRatio() {}, setSize() {}, render() {}, shadowMap: {} };
+      const n = document.createElement('div'); n.className = 'nogl';
+      n.innerHTML = '<b>Die 3D-Ansicht kann hier nicht angezeigt werden.</b><br>Bitte die Seite direkt in Safari oder Chrome öffnen:<br><a href="https://hellsy.github.io/binaer-labor/" target="_blank" rel="noopener">hellsy.github.io/binaer-labor</a>';
+      panel.appendChild(n);
+    }
     this.renderer.setPixelRatio(opts.pixelRatio ?? DPR);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100);

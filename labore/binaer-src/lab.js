@@ -525,7 +525,7 @@ function setMode(m) {
   $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
   $$('.mode-panel').forEach((p) => (p.hidden = p.dataset.mode !== m));
   $('#quiz-panel').hidden = m !== 'uebung';
-  if (history.replaceState) history.replaceState(null, '', '#' + m);
+  try { history.replaceState(null, '', '#' + m); } catch (e) { /* z. B. in Vorschau-Fenstern ohne eigene Adresse */ }
   enter(m);
 }
 $$('.tab').forEach((t) => t.addEventListener('click', (e) => { e.preventDefault(); setMode(t.dataset.mode); }));

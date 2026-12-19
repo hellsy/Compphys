@@ -31,6 +31,8 @@ for gone in ("#sim {", "#sim{"):
     assert gone not in head.split("<style>")[1].replace("#sim { position", ""), "CSS-Ersetzung fehlgeschlagen"
 
 extra_css = """
+.nogl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 4px; font-size: 1.05rem; line-height: 1.6; color: var(--ink, #1f2733); }
+.nogl a { color: #2a56c6; font-weight: 600; }
 /* ---- Binär-Labor ---- */
 .snd-btn { position: absolute; left: 10px; top: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--surface); font-size: 18px; cursor: pointer; }
