@@ -380,6 +380,129 @@ function makeBlocks(panel, common) {
   return s;
 }
 
+
+// ---------- C: Mischform (Klötze + Platine + Strompunkte) ----------
+function makeMix(panel, common) {
+  const COLORS = ['#ff6b6b', '#ff9f43', '#fecb3e', '#2ed59a', '#38c6f4', '#5b8cff', '#9b6bff', '#ff73c3'];
+  const s = new BitScene(panel, { ...common, halfWidth: 6.2, halfHeight: 2.9, tilt: 0.58, look: new THREE.Vector3(0, 0.35, 0.95),
+    colors: COLORS, sound: playBlock });
+  const { scene, renderer } = s;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  scene.background = new THREE.Color('#fbfaf7');
+  scene.add(new THREE.HemisphereLight('#ffffff', '#e1e8dc', 2.0));
+  const sun = new THREE.DirectionalLight('#fff6e8', 2.2);
+  sun.position.set(-4, 9, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; sun.shadow.bias = -0.0005;
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 30 });
+  scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.13 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor);
+
+  // Spielzeug-Platine: mintgrün mit Lötpunkten
+  const pcb = canvasTex(1024, 360, (g, w, h) => {
+    g.fillStyle = '#c4e6d3'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(60,120,90,0.13)';
+    for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 6; rrect(g, 10, 10, w - 20, h - 20, 22); g.stroke();
+  });
+  const board = new THREE.Mesh(new RoundedBoxGeometry(11.4, 0.2, 3.8, 4, 0.08), new THREE.MeshStandardMaterial({ map: pcb, roughness: 0.7 }));
+  board.position.set(0, -0.1, 1.0); board.receiveShadow = true; board.castShadow = true; scene.add(board);
+
+  // Leiterbahnen (gold), Bus vorne, Abzweig zu jedem Klotz
+  const GOLD = new THREE.Color('#e0b84f');
+  const BUSZ = 1.8, Y = 0.008;
+  const strip = (x1, z1, x2, z2, mat, wdt = 0.09) => {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len + wdt, wdt), mat);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
+    m.position.set((x1 + x2) / 2, Y, (z1 + z2) / 2); m.receiveShadow = true; scene.add(m); return m;
+  };
+  const busMat = new THREE.MeshStandardMaterial({ color: GOLD.clone(), metalness: 0.5, roughness: 0.35 });
+  strip(xOf(0), BUSZ, xOf(7), BUSZ, busMat); strip(0, 2.3, 0, BUSZ, busMat);
+  // Chip
+  const chip = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.3, 0.8, 4, 0.08), new THREE.MeshStandardMaterial({ color: '#3a3746', roughness: 0.45 }));
+  chip.position.set(0, 0.15, 2.45); chip.castShadow = true; scene.add(chip);
+  const chipLab = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshBasicMaterial({ map: textTex('BIT·CPU', `800 120px ${ROUND}`), transparent: true, color: '#f4efe6' }));
+  chipLab.rotation.x = -Math.PI / 2; chipLab.position.set(-0.15, 0.305, 2.45); scene.add(chipLab);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshBasicMaterial({ color: '#555' }));
+  led.position.set(0.95, 0.31, 2.45); scene.add(led);
+  for (let k = 0; k < 7; k++) for (const z of [2.0, 2.9]) {
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.16), new THREE.MeshStandardMaterial({ color: '#c9ccd3', metalness: 0.7, roughness: 0.3 }));
+    pin.position.set(-0.9 + k * 0.3, 0.03, z); pin.castShadow = true; scene.add(pin);
+  }
+
+  const cream = new THREE.Color('#fffaf0');
+  const t0 = canvasTex(256, 256, (g, w) => {
+    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, w);
+    g.font = `bold 160px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#c9bfae'; g.fillText('0', w / 2, w / 2 + 8);
+  });
+  for (let i = 0; i < 8; i++) {
+    const col = new THREE.Color(COLORS[i]);
+    const t1 = canvasTex(256, 256, (g, w) => {
+      g.fillStyle = COLORS[i]; g.fillRect(0, 0, w, w);
+      g.font = `bold 160px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillText('1', w / 2 + 4, w / 2 + 14);
+      g.fillStyle = '#ffffff'; g.fillText('1', w / 2, w / 2 + 8);
+    });
+    t1.center.set(0.5, 0.5); t1.rotation = Math.PI;
+    const side = new THREE.MeshStandardMaterial({ color: cream.clone(), roughness: 0.5 });
+    const front = new THREE.MeshStandardMaterial({ map: t0, roughness: 0.5 });
+    const back = new THREE.MeshStandardMaterial({ map: t1, roughness: 0.5 });
+    const cube = new Cube(i, { faces: [side, side, side, side, front, back], side }, 'blocks');
+    cube.col = col; cube.pop = 0;
+    cube.trace = new THREE.MeshStandardMaterial({ color: GOLD.clone(), metalness: 0.5, roughness: 0.35 });
+    strip(xOf(i), BUSZ, xOf(i), 0.45, cube.trace);
+    // Stellenwert auf einem kleinen Bauteil, durch das die Leitung läuft
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.1, 0.6, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.6 }));
+    pad.position.set(xOf(i), 0.05, 1.05); pad.castShadow = true; scene.add(pad);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.43),
+      new THREE.MeshBasicMaterial({ map: textTex(String(VALUES[i]), `800 150px ${ROUND}`), transparent: true, color: '#8a7f6c' }));
+    lab.rotation.x = -Math.PI / 2; lab.position.set(xOf(i), 0.104, 1.05); scene.add(lab); cube.label = lab;
+    scene.add(cube.pivot); s.cubes.push(cube);
+  }
+
+  // Strompunkte: kleine leuchtende Kugeln in der Farbe des Ziel-Klotzes
+  const pulses = [], emit = Array(8).fill(0.2);
+  const ballGeo = new THREE.SphereGeometry(0.1, 16, 12);
+  function spawn(i) {
+    const ball = new THREE.Mesh(ballGeo, new THREE.MeshBasicMaterial({ color: COLORS[i] }));
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({ map: glowTex, color: COLORS[i], transparent: true, opacity: 0.55, depthWrite: false, depthTest: false }));
+    halo.renderOrder = 2; halo.rotation.x = -Math.PI / 2; scene.add(ball, halo);
+    const pts = [[0, 2.3], [0, BUSZ], [xOf(i), BUSZ], [xOf(i), 0.5]];
+    const segs = []; let total = 0;
+    for (let k = 0; k < 3; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); segs.push(l); total += l; }
+    pulses.push({ i, ball, halo, pts, segs, total, d: 0 });
+  }
+  const grey = new THREE.Color('#8a7f6c');
+  s.update = (dt, t) => {
+    let any = false;
+    s.cubes.forEach((c, i) => {
+      c.update(dt);
+      c.pop = Math.max(0, c.pop - dt * 4);
+      c.pivot.scale.multiplyScalar(1 + 0.07 * Math.sin(Math.PI * c.pop));
+      c.mats.side.color.copy(cream).lerp(c.col, c.on);
+      c.label.material.color.copy(grey).lerp(c.col, c.on);
+      c.trace.color.copy(GOLD).lerp(c.col, s.bits[i] ? 0.85 : 0);
+      if (s.bits[i]) { any = true; emit[i] -= dt; if (emit[i] <= 0) { spawn(i); emit[i] = 0.55; } } else emit[i] = 0.15;
+    });
+    led.material.color.set(any ? (Math.sin(t * 8) > 0 ? '#5dff9a' : '#2bb865') : '#555');
+    for (let k = pulses.length - 1; k >= 0; k--) {
+      const p = pulses[k]; p.d += dt * 4.2;
+      if (p.d >= p.total || !s.bits[p.i]) {
+        if (p.d >= p.total) s.cubes[p.i].pop = 1;
+        scene.remove(p.ball, p.halo); p.ball.material.dispose(); p.halo.material.dispose(); pulses.splice(k, 1); continue;
+      }
+      let d = p.d, seg = 0; while (d > p.segs[seg]) { d -= p.segs[seg]; seg++; }
+      const a = p.pts[seg], b = p.pts[seg + 1], f = d / p.segs[seg];
+      const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+      p.ball.position.set(x, 0.2, z); p.halo.position.set(x, 0.12, z);
+    }
+  };
+  return s;
+}
+
 // ---------- Steuerung ----------
 let coupled = true;
 const scenes = [];
@@ -392,8 +515,10 @@ function setAll(bits, onlyScene, silent = false) {
   bits.forEach((b, i) => setTimeout(() => targets.forEach((s, k) => s.setBit(i, b, !silent && (k === 0 || !!onlyScene))), i * 70));
 }
 const common = { onTap: tap };
-scenes.push(makeNeon(document.getElementById('neon'), common));
-scenes.push(makeBlocks(document.getElementById('blocks'), common));
+const byId = id => document.getElementById(id);
+if (byId('neon')) scenes.push(makeNeon(byId('neon'), common));
+if (byId('blocks')) scenes.push(makeBlocks(byId('blocks'), common));
+if (byId('mix')) scenes.push(makeMix(byId('mix'), common));
 
 document.getElementById('random').onclick = () => {
   const n = 1 + Math.floor(Math.random() * 255);
@@ -403,7 +528,7 @@ document.getElementById('reset').onclick = () => setAll(Array(8).fill(0));
 const soundBtn = document.getElementById('sound');
 soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊 Ton an' : '🔈 Ton aus'; if (soundOn) audio(); };
 const coupleBtn = document.getElementById('couple');
-coupleBtn.onclick = () => {
+if (coupleBtn) coupleBtn.onclick = () => {
   coupled = !coupled; coupleBtn.textContent = coupled ? '🔗 Beide gekoppelt' : '⛓️‍💥 Getrennt';
   if (coupled) setAll(scenes[0].bits.slice(), scenes[1]);
 };
