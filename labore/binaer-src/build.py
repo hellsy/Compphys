@@ -18,7 +18,7 @@ bundle = (HERE / "bundle.js").read_text(encoding="utf8").replace("</script", "<\
 tpl = (LAB / "induktion_labor.html").read_text(encoding="utf8")
 head = tpl[: tpl.index("</style>")]
 head = head.replace("<title>Induktions-Labor</title>", "<title>Binär-Labor</title>")
-head = head.replace("family=Familjen+Grotesk:wght@500;700&", "family=Familjen+Grotesk:wght@500;700&family=Fredoka:wght@500;600;700&")
+head = head.replace("family=Familjen+Grotesk:wght@500;700&", "family=Familjen+Grotesk:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&")
 head = head.replace("/* Layout wie Elektromotor- und Lorentzkraft-Labor: Simulationsfläche links, Steuerpult + Messgerät rechts; auf dem Handy untereinander. */",
                     "/* Binär-Labor. Layout wie Induktions-, Elektromotor- und Lorentzkraft-Labor (labore/SCHEMA.md): 3D-Simulation links, Steuerpult rechts. */")
 # Die 3D-Fläche sitzt in .simwrap (fester Rahmen), die Leinwand füllt ihn aus

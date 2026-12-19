@@ -12,7 +12,7 @@ export function makeXmas(S) {
   // Nachthimmel mit Sternen
   const sky = canvasTex(512, 512, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#0b1630'); gr.addColorStop(0.65, '#1d3557'); gr.addColorStop(1, '#2c4a6e');
+    gr.addColorStop(0, '#081420'); gr.addColorStop(0.6, '#12293a'); gr.addColorStop(1, '#1a3d36');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let k = 0; k < 140; k++) {
       const x = Math.random() * w, y = Math.random() * h * 0.7, r = Math.random() * 1.3 + 0.3;

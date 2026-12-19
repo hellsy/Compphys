@@ -5,7 +5,7 @@
       <p class="kicker">Mathe · Informatik · Klasse 9</p>
       <h1>Binär-Labor <span class="f">·</span> Zahlen aus Nullen und Einsen</h1>
       <p class="sub">Acht Klötze auf einer Platine, ein Chip und Strom. Bits schalten, umrechnen und herausfinden, wie ein Computer Zahlen speichert.</p>
-      <p class="xmas-banner" id="xmas-banner" hidden>🎄 <b>Weihnachts-Edition:</b> Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
+      <p class="xmas-banner" id="xmas-banner" hidden><b>Weihnachts-Edition</b> · Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
       <div class="legend-chips" aria-label="Farbcode">
         <span class="chip"><i style="background:linear-gradient(90deg,#ff6b6b,#fecb3e,#38c6f4,#9b6bff)"></i>Bit = 1</span>
         <span class="chip"><i style="background:#fffaf0;border:1px solid #c9bfae"></i>Bit = 0</span>
@@ -16,12 +16,23 @@
     <div class="hero-side">
       <div class="counter" aria-hidden="true"><div class="hc-bits" id="hc-bits"></div><div class="hc-dec" id="hc-dec">0</div></div>
       <div class="badges" id="badges" title="Für jede geschaffte Station gibt es einen Stern (an Weihnachten eine Kugel am Baum)">
-        <svg class="b-tree" viewBox="0 0 120 130" aria-hidden="true">
-          <polygon points="60,74 114,122 6,122" class="lv"/><polygon points="60,52 104,100 16,100" class="lv"/><polygon points="60,30 92,72 28,72" class="lv"/>
-          <polygon points="60,8 66,22 81,22 69,31 74,45 60,36 46,45 51,31 39,22 54,22" class="star"/>
-          <circle cx="60" cy="58" r="6" class="ball" data-b="bits"/><circle cx="42" cy="88" r="6" class="ball" data-b="rest"/>
-          <circle cx="78" cy="86" r="6" class="ball" data-b="tresor"/><circle cx="32" cy="112" r="6" class="ball" data-b="uebung"/>
-          <circle cx="88" cy="112" r="6" class="ball" data-b="nordpol"/>
+        <svg class="b-tree" viewBox="0 0 120 142" aria-hidden="true">
+          <defs>
+            <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9b68"/><stop offset="1" stop-color="#155b39"/></linearGradient>
+            <radialGradient id="bs" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <filter id="sg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect x="54" y="124" width="12" height="13" rx="2" fill="#6b4226"/>
+          <path class="lv" d="M60 70 108 122 Q84 131 60 126 Q36 131 12 122Z"/>
+          <path class="lv" d="M60 46 96 94 Q78 101 60 97 Q42 101 24 94Z"/>
+          <path class="lv" d="M60 24 84 64 Q72 69 60 66 Q48 69 36 64Z"/>
+          <path class="gar" d="M37 60 Q60 72 83 58M25 90 Q60 106 95 88M14 119 Q60 136 106 117"/>
+          <path class="star" d="M60 6l3.6 7.6 8.3 1-6.1 5.8 1.6 8.2L60 24.6l-7.4 4 1.6-8.2-6.1-5.8 8.3-1z"/>
+          <g class="ball" data-b="bits" transform="translate(60 54)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="rest" transform="translate(45 82)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="tresor" transform="translate(76 86)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="uebung" transform="translate(35 114)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="nordpol" transform="translate(87 112)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
         </svg>
         <div class="b-stars"><span data-b="bits">★</span><span data-b="rest">★</span><span data-b="tresor">★</span><span data-b="uebung">★</span></div>
         <p class="b-label" id="b-label"></p>
@@ -30,11 +41,11 @@
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Stationen">
-    <button class="tab" role="tab" data-mode="bits" type="button"><span class="ico">💡<i>1</i></span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
-    <button class="tab" role="tab" data-mode="rest" type="button"><span class="ico">➗<i>2</i></span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
-    <button class="tab" role="tab" data-mode="tresor" type="button"><span class="ico">🔐<i>3</i></span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
-    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="ico">🎯<i>4</i></span>Übung<small>Umrechnen in beide Richtungen</small></button>
-    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="ico">🎄<i>5</i></span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
+    <button class="tab" role="tab" data-mode="bits" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.6"/></svg><i>1</i></span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
+    <button class="tab" role="tab" data-mode="rest" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.3"/><circle cx="12" cy="17.5" r="1.3"/></svg><i>2</i></span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
+    <button class="tab" role="tab" data-mode="tresor" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg><i>3</i></span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
+    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/></svg><i>4</i></span>Übung<small>Umrechnen in beide Richtungen</small></button>
+    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4M4.6 11.3l3.3.9-.9 3.3M19.4 12.7l-3.3-.9.9-3.3"/></svg><i>5</i></span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
   </nav>
 
   <div class="layout">

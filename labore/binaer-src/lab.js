@@ -44,7 +44,7 @@ const xmasDefault = () => { const d = new Date(); return d.getMonth() === 11 || 
 function setXmas(on, save = true) {
   X.set(on);
   if (save) try { localStorage.setItem(XKEY, on ? '1' : '0'); } catch (e) {}
-  $('#xmas-btn').classList.toggle('on', on); $('#xmas-btn').textContent = on ? '🎄 Weihnachten: an' : '🎄 Weihnachten: aus';
+  $('#xmas-btn').classList.toggle('on', on); $('#xmas-btn').textContent = on ? '❄ Weihnachten: an' : '❄ Weihnachten: aus';
   $('#xmas-banner').hidden = !on; document.body.classList.toggle('xmas', on); if (typeof renderBadges === 'function') renderBadges();
   $$('.xmas-only').forEach((el) => (el.hidden = !on));
   if (!on && typeof mode !== 'undefined' && mode === 'nordpol') setMode('bits');
@@ -602,7 +602,7 @@ function award(k) {
   if (BG[k]) return;
   BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
   renderBadges();
-  toast((X.on ? '🎄 Neue Kugel am Baum! ' : '⭐ Neuer Stern! ') + B_TEXT[k]);
+  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k]);
   if (snd) { if (X.on) { bell(1046.5, 0.05, 1, 0.08); bell(1568, 0.2, 1.2, 0.07); } else tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1); }
 }
 function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
