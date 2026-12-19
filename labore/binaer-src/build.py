@@ -137,7 +137,7 @@ std = page.replace("<title>Binär-Labor</title>\n<meta name=\"claude:viewport-fi
 std = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
        '<meta name="description" content="Interaktives 3D-Labor zum Dualsystem mit Arbeitsaufträgen: Bits und Stellenwerte, Restverfahren, Zweierpotenzen, Übung.">\n'
-       '<title>Binär-Labor</title>\n' + std.replace("</style>\n\n<div class=\"wrap\">", "</style>\n</head>\n<body>\n<div class=\"wrap\">", 1) +
+       '<title>Binär-Labor</title>\n' + std.replace("</style>\n\n", "</style>\n</head>\n<body>\n", 1) +
        "</body>\n</html>\n")
 out = LAB / "binaer-labor"
 out.mkdir(exist_ok=True)

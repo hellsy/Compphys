@@ -299,8 +299,11 @@ details.pro .formula { margin-top: 6px; }
 :root { --pop1: #13213b; --pop2: #1e3a63; --pop3: #2c5d86; --gold: #d9ad4a; --gold-2: #f3d58a; --pop-glow: rgba(19, 33, 59, .35);
   --font-fun: var(--font-display); }
 body.xmas { --pop1: #0c2a1e; --pop2: #164a33; --pop3: #7d1a29; --pop-glow: rgba(12, 42, 30, .4); }
-body.xmas:not([data-theme="dark"]) { --bg: #f2efe7; --stage: #fbf9f4; --line: #e1dbcd; }
-@media (prefers-color-scheme: dark) { body.xmas { --bg: #0e1411; --line: #27322c; } }
+/* helle Creme-Töne nur im hellen Modus; im dunklen Modus bleiben die dunklen Farben der Vorlage */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) body.xmas { --bg: #f2efe7; --stage: #fbf9f4; --line: #e1dbcd; } }
+:root[data-theme="light"] body.xmas { --bg: #f2efe7; --stage: #fbf9f4; --line: #e1dbcd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.xmas { --bg: #0d1310; --line: #27322c; } }
+:root[data-theme="dark"] body.xmas { --bg: #0d1310; --line: #27322c; }
 body { background:
     radial-gradient(1000px 520px at 0% -10%, color-mix(in srgb, var(--pop2) 10%, transparent), transparent 70%),
     radial-gradient(900px 520px at 100% 0%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 70%),
@@ -333,7 +336,7 @@ body.xmas .hero::before { opacity: .75; background-size: 260px 260px;
 .hero .xmas-banner { background: rgba(0,0,0,.16); border: 1px solid rgba(217,173,74,.3); margin-top: 12px; font-size: 14px; color: rgba(247,242,230,.92); }
 .hero .xmas-banner b { color: var(--gold-2); font-weight: 600; }
 .hero-side { display: flex; align-items: center; gap: 22px; }
-@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .hero-side { justify-content: space-between; } }
+
 
 /* Live-Zähler: acht Lämpchen zählen binär */
 .counter { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 14px 10px; border-radius: 16px;
@@ -437,6 +440,24 @@ body.xmas .hero { padding-top: 34px; }
 .toast b { color: var(--gold-2); font-weight: 600; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .2s; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; }
+  body.xmas .hero { padding-top: 32px; }
+  .hero-side { justify-content: space-between; gap: 12px; min-width: 0; }
+  .hero .xmas-banner { font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .hc-bits { gap: 2px; } .hc-bits span { width: 15px; height: 15px; font-size: 8.5px; } .hero-side { flex-wrap: wrap; justify-content: center; }
+  .counter { padding: 9px 10px 8px; } .hc-dec { font-size: 17px; }
+  .badges { min-width: 0; } .b-tree { width: 74px; height: 88px; } .b-label { font-size: 11px; max-width: 90px; }
+  .b-stars span { width: 18px; height: 18px; }
+  .hero h1 { font-size: 1.55rem; }
+}
+@media (max-width: 560px) {
+  .tabs, .tabs:has(.tab.xmas-only:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .tab { grid-template-rows: auto; column-gap: 9px; padding: 10px 10px; font-size: 14px; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
+  .tab .ico { width: 32px; height: 32px; } .tab .ico svg { width: 18px; height: 18px; }
+}
 </style>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
