@@ -19,9 +19,33 @@ let actx = null, soundOn = true;
 export const setSound = v => { soundOn = v; };
 export function audio() {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-  if (actx.state === 'suspended') actx.resume();
+  if (actx.state !== 'running') actx.resume?.();
   return actx;
 }
+// iPad/iPhone: Web Audio bleibt im Stumm-Modus still und startet erst nach einer Berührung.
+// Darum beim ersten Antippen: Wiedergabe-Modus anfordern, einen stummen Ton spielen
+// und eine stumme <audio>-Schleife starten (damit gilt die Seite als Medienwiedergabe).
+let unlocked = false, keepAlive = null;
+function silentWavUrl() {
+  const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+export function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const a = audio();
+  if (unlocked && a.state === 'running') return;
+  try {
+    const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0);
+    if (!keepAlive) { keepAlive = new Audio(silentWavUrl()); keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); }
+    keepAlive.play?.().catch(() => {});
+  } catch (e) {}
+  if (a.state === 'running') unlocked = true;
+}
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+  window.addEventListener(ev, () => { if (soundOn) unlockAudio(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && unlocked) actx.resume?.(); });
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
 export function playNeon(i, on) {
   if (!soundOn) return;
