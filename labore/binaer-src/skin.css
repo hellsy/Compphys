@@ -234,3 +234,36 @@ body.xmas .hero { padding-top: 30px; }
 @keyframes lvlIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lvl-msg.bad, :root:not([data-theme="light"]) .lvl-hint { color: #ff8a80; } }
 :root[data-theme="dark"] .lvl-msg.bad, :root[data-theme="dark"] .lvl-hint { color: #ff8a80; }
+
+/* ===== Mission Nordpol-Orbit: Eignungstest, Countdown, Geschichte ===== */
+.tabs, .tabs:has(.tab.xmas-only:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+@media (max-width: 1500px) { .tab small { display: none; } }
+.lg-story { display: block; font-style: italic; opacity: .85; margin-bottom: 2px; }
+.quiz0 .tasklist li p { margin-bottom: 6px; }
+.quiz0 select { min-width: 220px; max-width: 100%; }
+.brief-text { font-size: 14.5px; line-height: 1.5; }
+.brief-steps { padding-left: 20px; margin: 8px 0; font-size: 14px; line-height: 1.6; }
+.fin-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+.fin-row input { flex: 1 1 220px; font: 700 22px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; padding: 10px 14px; border-radius: 12px; }
+.fin-row .btn { font-size: 17px; padding: 10px 20px; }
+.feedback.bad { color: #b3261e; }
+input.shake { animation: tabShake .45s ease; }
+.fin-done { margin-top: 14px; padding: 18px 20px; border-radius: 16px; color: #f7f2e6; text-align: center;
+  background: radial-gradient(400px 200px at 50% 0%, rgba(217,173,74,.35), transparent 70%), linear-gradient(135deg, var(--pop1), var(--pop2));
+  box-shadow: inset 0 0 0 1px rgba(217,173,74,.5), 0 18px 40px -20px var(--pop-glow); animation: lvlIn .6s ease; }
+.fin-done p { margin: 6px 0; }
+.fin-big { font: 700 30px var(--font-display); color: var(--gold-2); }
+.fin-note { font-size: 13.5px; opacity: .85; }
+.fin-status { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.fin-status li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 14.5px; opacity: .6; }
+.fin-status li.ok { opacity: 1; border-color: color-mix(in srgb, var(--pop2) 45%, var(--line)); }
+.fin-status li span { width: 20px; text-align: center; font-weight: 700; color: var(--pop2); }
+.fin-status code { margin-left: auto; font: 700 13px var(--font-mono); letter-spacing: .1em; padding: 1px 7px; border-radius: 6px; background: var(--gold); color: #1d2a1f; }
+.launch-fx { position: fixed; left: -12vw; bottom: -10vh; z-index: 9999; pointer-events: none; font-size: 72px; display: flex; align-items: center;
+  animation: launchFly 4s cubic-bezier(.45,.05,.35,1) forwards; filter: drop-shadow(0 0 18px rgba(255,200,80,.8)); }
+.launch-fx .rocket { margin-left: -10px; font-size: 1.15em; }
+.launch-fx .sled { transform: rotate(8deg); }
+@keyframes launchFly { 0% { transform: translate(0,0) rotate(-12deg) scale(.7); } 100% { transform: translate(125vw,-125vh) rotate(-18deg) scale(1.4); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .feedback.bad { color: #ff8a80; } }
+:root[data-theme="dark"] .feedback.bad { color: #ff8a80; }
+@media (max-width: 1300px) { .tab { font-size: 14px; } }

@@ -586,32 +586,46 @@ $('#np-check').addEventListener('click', () => {
 // ---------- Belohnungen: ein Stern pro geschaffter Station (an Weihnachten eine Kugel am Baum) ----------
 const BKEY = 'bin-badges';
 let BG = {}; try { BG = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { BG = {}; }
-const B_TEXT = { bits: 'Level 1 geschafft!', rest: 'Level 2 geschafft!', tresor: 'Level 3 geschafft!',
-  uebung: 'Level 4 geschafft!', nordpol: 'Level 5: Geheimbotschaft entschlüsselt!' };
+const B_TEXT = { start: 'Eignungstest bestanden!', bits: 'Level 1 geschafft!', rest: 'Level 2 geschafft!', tresor: 'Level 3 geschafft!',
+  uebung: 'Level 4 geschafft!', finale: 'Der Schlitten ist gestartet!', nordpol: 'Bonus: Funkspruch vom Nordpol entschlüsselt!' };
+const BALLS = ['start', 'bits', 'rest', 'tresor', 'uebung'];
+const LNAME = { start: 'Eignungstest', bits: 'Level 1', rest: 'Level 2', tresor: 'Level 3', uebung: 'Level 4', finale: 'Countdown', nordpol: 'Bonus Nordpol' };
+// Funksprüche der Missionskontrolle (Geschichte „Mission Nordpol-Orbit“)
+const STORY = {
+  start: 'Willkommen zum Astronautentraining! Bevor ihr an den Bordcomputer dürft, kommt der Eignungstest.',
+  bits: 'Lernt den Bordcomputer kennen: Jeder Klotz ist ein Schalter, und jeder Schalter hat einen Wert.',
+  rest: 'Die Bodenstation funkt Dezimalzahlen. Übersetzt sie in Nullen und Einsen für den Bordcomputer.',
+  tresor: 'Die Ladeluke mit den Geschenken ist verriegelt. Knackt die Codes, sonst fliegt der Schlitten leer.',
+  uebung: 'Letzte Prüfung im Flugsimulator: schnell und sicher umrechnen.',
+  finale: 'Countdown! Den Startcode findet ihr nur im Missionsbogen auf Papier.',
+  nordpol: 'Bonus: Vom Nordpol kommt ein verschlüsselter Funkspruch.' };
 // Level: jede Station wird erst frei, wenn die vorige geschafft ist (Lehrkräfte mit Code: alles frei)
-const GOAL = { bits: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
+const GOAL = { start: 'Beantworte alle Fragen richtig und drücke „Antworten prüfen“.',
+  finale: 'Löst den Missionsbogen, gebt den Startcode ein und zündet die Triebwerke.',
+  bits: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
   rest: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
   tresor: 'Knacke drei Tresore, löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
   uebung: 'Löse 10 Aufgaben auf Stufe 1, fülle die Aufgaben darunter aus und drücke „Antworten prüfen“.',
-  nordpol: 'Entschlüssle eine Geheimbotschaft.' };
+  nordpol: 'Entschlüssle eine Geheimbotschaft vom Nordpol.' };
 const levelOf = (m) => MODES.indexOf(m) + 1;
 const isUnlocked = (m) => { const i = MODES.indexOf(m); return i <= 0 || !!BG[MODES[i - 1]] || document.body.classList.contains('sol-on'); };
 function renderLevels() {
   $$('.tab').forEach((t) => { const lk = !isUnlocked(t.dataset.mode); t.classList.toggle('locked', lk); t.setAttribute('aria-disabled', String(lk)); });
   const g = $('#level-goal'); if (!g || !mode) return;
   const nx = MODES[levelOf(mode)], hasNext = nx && (nx !== 'nordpol' || X.on);
-  g.innerHTML = BG[mode]
-    ? `<b>Level ${levelOf(mode)} geschafft ✓</b> · Level-Code: <span class="lg-code">${levelCode(mode)}</span>` + (hasNext ? ` <button type="button" class="lg-next">Weiter zu Level ${levelOf(mode) + 1} →</button>` : ' · Alle Level geschafft!')
-    : `<b>Ziel Level ${levelOf(mode)}:</b> ${GOAL[mode]}`;
+  g.innerHTML = `<span class="lg-story">📡 ${STORY[mode]}</span> ` + (BG[mode]
+    ? `<b>${mode === 'finale' ? 'Mission erfüllt 🚀' : LNAME[mode] + ' geschafft ✓'}</b>` + (LCODE[mode] ? ` · Level-Code: <span class="lg-code">${levelCode(mode)}</span>` : '') + (hasNext ? ` <button type="button" class="lg-next">Weiter: ${LNAME[nx]} →</button>` : '')
+    : `<b>Ziel:</b> ${GOAL[mode]}`);
   const b = g.querySelector('.lg-next'); if (b) b.addEventListener('click', () => setMode(nx));
 }
 new MutationObserver(() => renderLevels()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function renderBadges() {
   $$('#badges [data-b]').forEach((el) => el.classList.toggle('got', !!BG[el.dataset.b]));
   $$('.tab').forEach((t) => t.classList.toggle('done', !!BG[t.dataset.mode]));
-  const keys = X.on ? Object.keys(B_TEXT) : Object.keys(B_TEXT).filter((k) => k !== 'nordpol'), n = keys.filter((k) => BG[k]).length;
-  $('#b-label').textContent = X.on ? `${n} von ${keys.length} Kugeln am Baum` : `${n} von ${keys.length} Sternen`;
-  $('.b-tree').classList.toggle('all', n === keys.length);
+  const keys = BALLS, n = keys.filter((k) => BG[k]).length;
+  $('#b-label').textContent = BG.finale ? 'Mission erfüllt! 🚀' : X.on ? `${n} von ${keys.length} Kugeln am Baum` : `${n} von ${keys.length} Sternen`;
+  $('.b-tree').classList.toggle('all', !!BG.finale);
+  if (typeof renderFinale === 'function') renderFinale();
   renderLevels();
   if (typeof renderChecks === 'function' && document.querySelector('.lvl-check')) renderChecks();
 }
@@ -622,16 +636,21 @@ function award(k) {
   BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
   renderBadges();
   const nx = MODES[MODES.indexOf(k) + 1], open = nx && (nx !== 'nordpol' || X.on);
-  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k] + `<br>Level-Code: <b>${levelCode(k)}</b>` + (open ? ` · 🔓 <b>Level ${levelOf(nx)} ist frei!</b>` : ''));
+  const head = BALLS.includes(k) ? (X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') : '';
+  toast(head + B_TEXT[k] + (LCODE[k] ? `<br>Level-Code: <b>${levelCode(k)}</b>` : '') + (open ? `<br>🔓 <b>${LNAME[nx]} ist frei!</b>` : ''));
   if (open) flash(nx, 'unlock');
   if (snd) tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1);
 }
-function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
+function resetBadges() {
+  BG = {}; q1n = 0;
+  try { localStorage.setItem(BKEY, '{}'); localStorage.setItem('bin-q1n', '0'); localStorage.setItem('bin-finish', ''); localStorage.setItem('bin-t0', String(Date.now())); } catch (er) {}
+  renderBadges(); setMode('start');
+}
 $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent === 'Wirklich löschen?') resetBadges(); });
 
 // ---------- Aufgaben prüfen: ein Level ist geschafft, wenn alle Pflichtaufgaben stimmen ----------
 // Level-Codes für das Arbeitsblatt (leicht verschlüsselt, damit sie nicht direkt im Quelltext stehen)
-const LCODE = { bits: 'VEVNT0s=', rest: 'TEVYSVA=', tresor: 'VElCUk8=', uebung: 'UkVTQUw=', nordpol: 'VEhDSUxEUk9O' };
+const LCODE = { bits: 'VEVNT0s=', rest: 'TEVYSVA=', tresor: 'VElCUk8=', uebung: 'UkVTQUw=' };
 const levelCode = (m) => atob(LCODE[m]).split('').reverse().join('');
 let q1n = 0; try { q1n = +localStorage.getItem('bin-q1n') || 0; } catch (e) {}
 const numOf = (v) => v.replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
@@ -642,6 +661,15 @@ const isBin = (id, n) => binOf(val(id)) === n;
 const sel = (id, want) => val(id) === want;
 const filled = (id, min = 1) => val(id).replace(/\s+/g, ' ').length >= min;
 const ITEMS = {
+  start: [
+    { ids: ['q0-1'], ok: (id) => sel(id, '2'), hint: 'Das Dualsystem heißt auch Zweiersystem.' },
+    { ids: ['q0-2'], ok: (id) => sel(id, '0 und 1'), hint: 'Denk an einen Schalter: aus oder an.' },
+    { ids: ['q0-3'], ok: (id) => sel(id, '8'), hint: 'Ein Byte ist die Zahl, die im Binär-Labor ganz oben in der 8-Bit-Anzeige steht.' },
+    { ids: ['q0-4'], ok: (id) => sel(id, '300'), hint: 'Die 3 steht an der Hunderterstelle.' },
+    { ids: ['q0-5'], ok: (id) => sel(id, 'zehnmal'), hint: 'Einer, Zehner, Hunderter, Tausender …' },
+    { ids: ['q0-6'], ok: (id) => sel(id, 'Strom an oder aus lässt sich sicher unterscheiden'), hint: 'Was kann ein elektrischer Schalter gut unterscheiden?' },
+    { ids: ['q0-7'], ok: (id) => sel(id, '4'), hint: 'Schreib alle Möglichkeiten auf: aus-aus, aus-an, …' },
+  ],
   bits: [
     { ids: ['b1-v1', 'b1-v2', 'b1-v3', 'b1-v4'], ok: (id, k) => eq(id, [1, 2, 4, 8][k]), hint: 'Schalte nur diesen einen Klotz an und lies die Zahl am Chip ab.' },
     { ids: ['b1-g1', 'b1-g2', 'b1-g3'], ok: (id, k) => sel(id, ['doppelt', '128', '0 und 1'][k]), hint: 'Schau dir die Stellenwerte 1, 2, 4, 8 … an.' },
@@ -700,17 +728,17 @@ function renderChecks() {
   $$('.lvl-check').forEach((box) => {
     const m = box.dataset.mode, done = !!BG[m], nx = MODES[levelOf(m)], hasNext = nx && (nx !== 'nordpol' || X.on);
     box.querySelector('.lvl-done').hidden = !done;
-    box.querySelector('.lvl-code b').textContent = done ? levelCode(m) : '';
+    const cb = box.querySelector('.lvl-code b'); if (cb) cb.textContent = done ? levelCode(m) : '';
     box.querySelector('.lvl-next').hidden = !(done && hasNext);
-    if (hasNext) box.querySelector('.lvl-next').textContent = `Weiter zu Level ${levelOf(m) + 1} →`;
+    if (hasNext) box.querySelector('.lvl-next').textContent = `Weiter: ${LNAME[nx]} →`;
   });
 }
-function setupChecks() { $$('section.tasks.mode-panel').forEach((sec) => {
+function setupChecks() { $$('section.mode-panel').forEach((sec) => {
   const m = sec.dataset.mode; if (!ITEMS[m]) return;
   const box = document.createElement('div'); box.className = 'lvl-check'; box.dataset.mode = m;
   box.innerHTML = `<div class="lvl-row"><button type="button" class="btn primary lvl-btn">✓ Antworten prüfen</button><p class="lvl-msg"></p></div>
-    <div class="lvl-done" hidden><p class="lvl-code">Level ${levelOf(m)} geschafft! Dein Level-Code: <b></b></p>
-    <p class="lvl-note">Trag den Code auf deinem Arbeitsblatt bei Level ${levelOf(m)} ein.</p>
+    <div class="lvl-done" hidden>${LCODE[m] ? `<p class="lvl-code">${LNAME[m]} geschafft! Dein Level-Code: <b></b></p>
+    <p class="lvl-note">Tragt den Code im Missionsbogen bei ${LNAME[m]} ein.</p>` : `<p class="lvl-code">${B_TEXT[m]}</p>`}
     <button type="button" class="btn lvl-next" hidden></button></div>`;
   sec.appendChild(box);
   box.querySelector('.lvl-btn').addEventListener('click', () => { audio(); checkLevel(m, box); });
@@ -718,6 +746,50 @@ function setupChecks() { $$('section.tasks.mode-panel').forEach((sec) => {
   sec.addEventListener('input', (e) => { e.target.classList.remove('ck-ok', 'ck-bad'); });
   sec.addEventListener('change', (e) => { e.target.classList.remove('ck-ok', 'ck-bad'); });
 }); }
+
+// ---------- Countdown: Startcode aus dem Missionsbogen, Start des Schlittens ----------
+let T0 = 0; try { T0 = +localStorage.getItem('bin-t0') || 0; if (!T0) { T0 = Date.now(); localStorage.setItem('bin-t0', String(T0)); } } catch (e) { T0 = Date.now(); }
+const hcode = (t) => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const clockOf = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function finishTime() { try { return +localStorage.getItem('bin-finish') || 0; } catch (e) { return 0; } }
+function renderFinale() {
+  const st = $('#fin-status'); if (!st) return;
+  st.innerHTML = [...BALLS, 'finale'].map((k) => `<li class="${BG[k] ? 'ok' : ''}"><span>${BG[k] ? '✓' : '○'}</span>${LNAME[k]}${LCODE[k] && BG[k] ? ` <code>${levelCode(k)}</code>` : ''}</li>`).join('');
+  const done = $('#fin-done'), t = finishTime();
+  done.hidden = !BG.finale;
+  if (BG.finale) {
+    const min = t && T0 ? Math.max(1, Math.round((t - T0) / 60000)) : 0;
+    done.innerHTML = `<p class="fin-big">🚀 Mission erfüllt!</p>
+      <p>Der Weihnachtsschlitten ist gestartet${t ? ` um <b>${clockOf(t)} Uhr</b>` : ''}${min ? ` · Trainingszeit <b>${min} min</b>` : ''}.</p>
+      <p class="fin-note">Zeigt dieses Bild eurer Lehrkraft. Die schnellste Crew bekommt die Urkunde.</p>`;
+  }
+  $('#fin-code').disabled = $('#fin-go').disabled = !!BG.finale;
+}
+function launchFx() {
+  const el = document.createElement('div'); el.className = 'launch-fx'; el.innerHTML = '<span class="sled">🛷</span><span class="rocket">🚀</span>';
+  document.body.appendChild(el); setTimeout(() => el.parentNode && el.parentNode.removeChild(el), 4200);
+  showCubes([1, 1, 1, 1, 1, 1, 1, 1]); S.setScreen('255', true); setSign([['🚀 START!  ', '#2ed59a'], ['Mission erfüllt']], true);
+  for (let k = 0; k < 8; k++) setTimeout(() => X.burst(xOf(k), 1.2, 0.1, 30), k * 120);
+  if (snd) { tone([392, 523, 659, 784, 1047], 'triangle', 0.3, 0.12); setTimeout(fanfare, 900); }
+}
+function setupFinale() {
+  const inp = $('#fin-code'), fb = $('#fin-fb');
+  const go = () => {
+    audio();
+    const t = inp.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+    if (!t) { fb.textContent = 'Gebt zuerst den Startcode ein.'; return; }
+    if (hcode(t) !== 3749478112) {
+      fb.textContent = 'Der Startcode stimmt nicht. Prüft den Missionsbogen: Jedes Feld ist ein Buchstabe (A = 1, B = 2 … Z = 26).'; fb.className = 'feedback bad';
+      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); if (snd) tone([330, 262], 'triangle', 0.2, 0.08); return;
+    }
+    fb.textContent = ''; fb.className = 'feedback';
+    try { localStorage.setItem('bin-finish', String(Date.now())); } catch (e) {}
+    launchFx(); award('finale'); renderFinale();
+  };
+  $('#fin-go').addEventListener('click', go);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  renderFinale();
+}
 // Live-Zähler im Kopf: zählt binär von 0 bis 255
 {
   let n = 0; const box = $('#hc-bits'); box.innerHTML = VALUES.map((_, k) => `<span style="--c:${COLORS[k]}">0</span>`).join('');
@@ -750,11 +822,13 @@ function onTap(i) {
 }
 
 // ---------- Stationen ----------
-const MODES = ['bits', 'rest', 'tresor', 'uebung', 'nordpol'];
-let mode = 'bits';
+const MODES = ['start', 'bits', 'rest', 'tresor', 'uebung', 'finale', 'nordpol'];
+let mode = 'start';
 function enter(m) {
   locked = false;
-  if (m === 'bits') { nb = +$('input[name="nb"]:checked').value; showCubes(B.bits); bitsShow(); }
+  if (m === 'start') { nb = 4; showCubes(B.bits); setSign([['🚀 Mission Nordpol-Orbit', '#2ed59a']], true); }
+  else if (m === 'finale') { nb = 8; if (BG.finale) { showCubes([1, 1, 1, 1, 1, 1, 1, 1]); S.setScreen('255', true); setSign([['🚀 START!  ', '#2ed59a'], ['Mission erfüllt']], true); } else { showCubes([0, 0, 0, 0, 0, 0, 0, 0]); setSign([['Countdown: Startcode?', '#e0b84f']], true); } }
+  else if (m === 'bits') { nb = +$('input[name="nb"]:checked').value; showCubes(B.bits); bitsShow(); }
   else if (m === 'rest') { nb = 8; pStart('rest', P.method === 'rest' && P.N ? P.N : randN()); }
   else if (m === 'tresor') { nb = 8; if (!T.goal) tresorNew(); else { showCubes(T.open ? bitsOf(T.goal) : S.bits); if (!T.open) tresorShow(); else { setSign([[X.on ? '🎁 Geschenk offen!  ' : '🔓 Offen!  ', '#2ed59a'], ...eqSum(bitsOf(T.goal), T.goal)], true); tresorShow(); } } }
   else if (m === 'nordpol') { nb = 5; if (!NP.word) npNew(); showCubes(NP.bits); npShow(); }
@@ -765,11 +839,11 @@ function setMode(m) {
   if (m === 'nordpol' && !X.on) m = 'bits';
   if (!isUnlocked(m)) {
     const prev = MODES[MODES.indexOf(m) - 1];
-    toast(`🔒 <b>Level ${levelOf(m)} ist noch gesperrt.</b><br>Schaffe erst Level ${levelOf(prev)}: ${GOAL[prev]}`);
+    toast(`🔒 <b>${LNAME[m]} ist noch gesperrt.</b><br>Erst ${LNAME[prev]}: ${GOAL[prev]}`);
     flash(m, 'shake');
     return;
   }
-  if (mode === 'bits' && !P.on) B.bits = S.bits.slice();
+  if ((mode === 'bits' || mode === 'start') && !P.on) B.bits = S.bits.slice();
   if (mode === 'nordpol') NP.bits = S.bits.slice();
   pStop(); mode = m;
   $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
@@ -784,6 +858,8 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 
 // ---------- Statusleiste ----------
 const BAR = {
+  start: () => `Eignungstest · Dualzahl <b>${spaced(curBin())}</b> = <b>${value()}</b>`,
+  finale: () => BG.finale ? 'Countdown · <b>Schlitten gestartet ✓</b>' : 'Countdown · Startcode aus dem Missionsbogen fehlt',
   bits: () => `Dualzahl <b>${spaced(curBin())}</b> · Dezimalzahl <b>${$('#b-hide').checked ? '?' : value()}</b> · <b>${nb}</b> Bit`,
   rest: () => `Zahl <b>${P.N}</b> · Schritt <b>${P.idx + 1}</b> von ${P.steps.length} · Tempo <b>${P.speed.toFixed(1).replace('.', ',')}×</b>`,
   tresor: () => `Zielzahl <b>${T.goal}</b> · Dualzahl <b>${spaced(curBin())}</b> · Geknackt <b>${T.count}</b>`,
@@ -812,8 +888,9 @@ function loop() {
   requestAnimationFrame(loop);
 }
 setupChecks();
+setupFinale();
 { let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
 renderBadges();
 window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
-{ const h = location.hash.slice(1); setMode(MODES.includes(h) && isUnlocked(h) ? h : MODES.filter((x) => isUnlocked(x) && (x !== 'nordpol' || X.on)).pop()); }
+{ const h = location.hash.slice(1); setMode(MODES.includes(h) && isUnlocked(h) ? h : MODES.filter((x) => isUnlocked(x) && x !== 'nordpol').pop()); }
 loop();
