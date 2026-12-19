@@ -615,6 +615,17 @@ $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(step, 700); else step();
 }
 
+// Lichteffekt beim Antippen von Knöpfen (nur Weihnachten)
+document.addEventListener('pointerdown', (e) => {
+  if (!X.on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!e.target.closest('.btn, .tab, .np-code, .seg label, .big-btn, #ask button, .check')) return;
+  const add = (cls, css) => { const el = document.createElement('span'); el.className = cls; el.style.cssText = css; document.body.appendChild(el); setTimeout(() => el.remove(), 800); };
+  add('tap-ring', `left:${e.clientX}px;top:${e.clientY}px`);
+  const cols = ['#f2c14e', '#ff5a5a', '#4fd18b', '#fff1d0'];
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.283 + Math.random() * 0.4, r = 28 + Math.random() * 26;
+    add('tap-spark', `left:${e.clientX}px;top:${e.clientY}px;--c:${cols[k % 4]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px`); }
+}, { passive: true });
+
 // ---------- Antippen ----------
 function onTap(i) {
   if (locked || !active(i)) return;
@@ -622,6 +633,7 @@ function onTap(i) {
   const v = S.bits[i] ? 0 : 1;
   S.setBit(i, v, true);
   if (X.on && snd) sleigh();
+  if (X.on && v) X.burst(xOf(i), 1.2, 0.1, 22);
   if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); if (S.bits.filter((b, p) => b && active(p)).length >= 3) setTimeout(() => award('bits'), 900); }
   else if (mode === 'tresor') { if (!T.open) tresorShow(); }
   else if (mode === 'nordpol') { if (v) S.spawnToChip(i); npShow(); }
