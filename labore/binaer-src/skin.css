@@ -1,7 +1,7 @@
 /* ===== Binär-Labor: Gestaltung rund um die Simulation =====
    Normal: Nachtblau und Gold. Weihnachten: Tannengrün, Beerenrot, Gold und Creme. */
 :root { --pop1: #13213b; --pop2: #1e3a63; --pop3: #2c5d86; --gold: #d9ad4a; --gold-2: #f3d58a; --pop-glow: rgba(19, 33, 59, .35);
-  --font-fun: "Fraunces", Georgia, "Times New Roman", serif; }
+  --font-fun: var(--font-display); }
 body.xmas { --pop1: #0c2a1e; --pop2: #164a33; --pop3: #7d1a29; --pop-glow: rgba(12, 42, 30, .4); }
 body.xmas:not([data-theme="dark"]) { --bg: #f2efe7; --stage: #fbf9f4; --line: #e1dbcd; }
 @media (prefers-color-scheme: dark) { body.xmas { --bg: #0e1411; --line: #27322c; } }
@@ -27,8 +27,7 @@ body.xmas .hero::before { opacity: .75; background-size: 260px 260px;
   animation: snowfall 18s linear infinite; }
 @keyframes snowfall { to { background-position: 40px 260px; } }
 .hero .kicker { margin: 0 0 8px; font: 600 11.5px/1 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-2); }
-.hero h1 { font-family: var(--font-fun); font-weight: 650; font-size: clamp(1.9rem, 3.7vw, 2.75rem); letter-spacing: -.005em; line-height: 1.08;
-  font-variation-settings: "opsz" 96; }
+.hero h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 3.2vw, 2.35rem); letter-spacing: -.01em; line-height: 1.12; }
 .hero h1 .f { color: var(--gold); }
 .hero .sub { color: rgba(247, 242, 230, .82); margin-top: 8px; }
 .hero .legend-chips { margin-top: 14px; }
@@ -48,7 +47,7 @@ body.xmas .hero::before { opacity: .75; background-size: 260px 260px;
   background: rgba(255,255,255,.06); color: rgba(247,242,230,.4); border: 1px solid rgba(247,242,230,.16); transition: all .3s; }
 .hc-bits span.on { color: #3a2600; border-color: #f7d98a;
   background: radial-gradient(circle at 38% 32%, #fff6d6, #f2c14e 58%, #c98a12); box-shadow: 0 0 12px rgba(242,193,78,.75), 0 0 2px #fff6d6 inset; }
-.hc-dec { font: 600 21px var(--font-fun); font-variant-numeric: tabular-nums; color: var(--gold-2); letter-spacing: .02em; }
+.hc-dec { font: 600 20px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--gold-2); letter-spacing: .02em; }
 
 /* Belohnungen: Sterne, an Weihnachten Kugeln am Baum */
 .badges { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; }
@@ -110,7 +109,7 @@ body.xmas .tab.done::after { clip-path: circle(42%); background: radial-gradient
 .seg input:checked + label { background: var(--pop2); color: #fff; }
 .btn.toggle.on { border-color: var(--pop2); background: color-mix(in srgb, var(--pop2) 12%, var(--surface)); }
 .stage-bar { background: var(--surface); }
-.explain-head h2 { font-family: var(--font-fun); font-weight: 650; }
+
 body.xmas .xmas-btn:not(.hero .xmas-btn) { background: var(--gold); }
 
 /* weicher Wechsel zwischen den Stationen */
