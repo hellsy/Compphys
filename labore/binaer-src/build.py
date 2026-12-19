@@ -18,6 +18,7 @@ bundle = (HERE / "bundle.js").read_text(encoding="utf8").replace("</script", "<\
 tpl = (LAB / "induktion_labor.html").read_text(encoding="utf8")
 head = tpl[: tpl.index("</style>")]
 head = head.replace("<title>Induktions-Labor</title>", "<title>Binär-Labor</title>")
+head = head.replace("family=Familjen+Grotesk:wght@500;700&", "family=Familjen+Grotesk:wght@500;700&family=Fredoka:wght@500;600;700&")
 head = head.replace("/* Layout wie Elektromotor- und Lorentzkraft-Labor: Simulationsfläche links, Steuerpult + Messgerät rechts; auf dem Handy untereinander. */",
                     "/* Binär-Labor. Layout wie Induktions-, Elektromotor- und Lorentzkraft-Labor (labore/SCHEMA.md): 3D-Simulation links, Steuerpult rechts. */")
 # Die 3D-Fläche sitzt in .simwrap (fester Rahmen), die Leinwand füllt ihn aus
@@ -124,7 +125,7 @@ body = (HERE / "body.html").read_text(encoding="utf8")
 store_js = tpl[tpl.index("const store = {"): tpl.index("/* ================= Diagramm")]
 store_js = store_js.replace('"ind-"', '"bin-"')
 big_js = tpl[tpl.index("/* ---------- Bild groß ---------- */"): tpl.rindex("</script>")]
-page = (head + extra_css + "</style>\n\n" + body +
+page = (head + extra_css + (HERE / "skin.css").read_text(encoding="utf8") + "</style>\n\n" + body +
         "\n<script>\n" + bundle + "\n</script>\n<script>\n(() => {\n\"use strict\";\n"
         "const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];\n"
         "/* ================= Arbeitsaufträge ================= */\n"

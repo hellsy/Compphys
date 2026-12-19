@@ -1,25 +1,40 @@
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wrap">
-  <header>
-    <div>
+  <header class="hero">
+    <div class="hero-text">
+      <p class="kicker">Mathe · Informatik · Klasse 9</p>
       <h1>Binär-Labor <span class="f">·</span> Zahlen aus Nullen und Einsen</h1>
       <p class="sub">Acht Klötze auf einer Platine, ein Chip und Strom. Bits schalten, umrechnen und herausfinden, wie ein Computer Zahlen speichert.</p>
+      <p class="xmas-banner" id="xmas-banner" hidden>🎄 <b>Weihnachts-Edition:</b> Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
+      <div class="legend-chips" aria-label="Farbcode">
+        <span class="chip"><i style="background:linear-gradient(90deg,#ff6b6b,#fecb3e,#38c6f4,#9b6bff)"></i>Bit = 1</span>
+        <span class="chip"><i style="background:#fffaf0;border:1px solid #c9bfae"></i>Bit = 0</span>
+        <span class="chip"><i style="background:#e0b84f"></i>Leitung zum Chip</span>
+        <button class="btn xmas-btn" id="xmas-btn" type="button" title="Weihnachts-Modus an oder aus">🎄 Weihnachten</button>
+      </div>
     </div>
-    <div class="legend-chips" aria-label="Farbcode">
-      <span class="chip"><i style="background:linear-gradient(90deg,#ff6b6b,#fecb3e,#38c6f4,#9b6bff)"></i>Bit = 1</span>
-      <span class="chip"><i style="background:#fffaf0;border:1px solid #c9bfae"></i>Bit = 0</span>
-      <span class="chip"><i style="background:#e0b84f"></i>Leitung zum Chip</span>
-      <button class="btn xmas-btn" id="xmas-btn" type="button" title="Weihnachts-Modus an oder aus">🎄 Weihnachten</button>
+    <div class="hero-side">
+      <div class="counter" aria-hidden="true"><div class="hc-bits" id="hc-bits"></div><div class="hc-dec" id="hc-dec">0</div></div>
+      <div class="badges" id="badges" title="Für jede geschaffte Station gibt es einen Stern (an Weihnachten eine Kugel am Baum)">
+        <svg class="b-tree" viewBox="0 0 120 130" aria-hidden="true">
+          <polygon points="60,74 114,122 6,122" class="lv"/><polygon points="60,52 104,100 16,100" class="lv"/><polygon points="60,30 92,72 28,72" class="lv"/>
+          <polygon points="60,8 66,22 81,22 69,31 74,45 60,36 46,45 51,31 39,22 54,22" class="star"/>
+          <circle cx="60" cy="58" r="6" class="ball" data-b="bits"/><circle cx="42" cy="88" r="6" class="ball" data-b="rest"/>
+          <circle cx="78" cy="86" r="6" class="ball" data-b="tresor"/><circle cx="32" cy="112" r="6" class="ball" data-b="uebung"/>
+          <circle cx="88" cy="112" r="6" class="ball" data-b="nordpol"/>
+        </svg>
+        <div class="b-stars"><span data-b="bits">★</span><span data-b="rest">★</span><span data-b="tresor">★</span><span data-b="uebung">★</span></div>
+        <p class="b-label" id="b-label"></p>
+      </div>
     </div>
   </header>
 
-  <p class="xmas-banner" id="xmas-banner" hidden>🎄 <b>Weihnachts-Edition:</b> Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
-
   <nav class="tabs" role="tablist" aria-label="Stationen">
-    <button class="tab" role="tab" data-mode="bits" type="button"><span class="num">1</span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
-    <button class="tab" role="tab" data-mode="rest" type="button"><span class="num">2</span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
-    <button class="tab" role="tab" data-mode="tresor" type="button"><span class="num">3</span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
-    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="num">4</span>Übung<small>Umrechnen in beide Richtungen</small></button>
-    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="num">🎄</span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
+    <button class="tab" role="tab" data-mode="bits" type="button"><span class="ico">💡<i>1</i></span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
+    <button class="tab" role="tab" data-mode="rest" type="button"><span class="ico">➗<i>2</i></span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
+    <button class="tab" role="tab" data-mode="tresor" type="button"><span class="ico">🔐<i>3</i></span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
+    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="ico">🎯<i>4</i></span>Übung<small>Umrechnen in beide Richtungen</small></button>
+    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="ico">🎄<i>5</i></span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
   </nav>
 
   <div class="layout">

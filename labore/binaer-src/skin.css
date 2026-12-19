@@ -1,0 +1,120 @@
+/* ===== Binär-Labor: lebendigeres Drumherum (Farbverläufe, Bewegung, Belohnungen) ===== */
+:root { --pop1: #5b3df5; --pop2: #a43df5; --pop3: #ff5fa2; --pop-glow: rgba(120, 80, 255, .35);
+  --font-fun: "Fredoka", "Familjen Grotesk", "Avenir Next Rounded", system-ui, sans-serif; }
+body.xmas { --pop1: #0f2a52; --pop2: #1d4a7a; --pop3: #c4233a; --pop-glow: rgba(196, 35, 58, .35); }
+body { background:
+    radial-gradient(900px 500px at 8% -8%, color-mix(in srgb, var(--pop2) 16%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 100% 10%, color-mix(in srgb, var(--pop3) 12%, transparent), transparent 70%),
+    var(--bg); background-attachment: fixed; }
+.wrap { gap: 18px; }
+
+/* Kopf als Banner */
+.hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center;
+  padding: 22px 26px; border-radius: 22px; color: #fff; isolation: isolate;
+  background: linear-gradient(120deg, var(--pop1), var(--pop2) 55%, var(--pop3)); box-shadow: 0 18px 40px -18px var(--pop-glow); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .06; background-size: 180px 120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120'%3E%3Ctext x='4' y='22' font-family='monospace' font-size='18' fill='white'%3E01101 1001%3C/text%3E%3Ctext x='40' y='62' font-family='monospace' font-size='18' fill='white'%3E1 0011 01%3C/text%3E%3Ctext x='10' y='104' font-family='monospace' font-size='18' fill='white'%3E110 01011%3C/text%3E%3C/svg%3E");
+  animation: drift 40s linear infinite; }
+body.xmas .hero::before { opacity: .9; background-size: 220px 220px;
+  background-image: radial-gradient(2px 2px at 20px 30px, #fff 60%, transparent), radial-gradient(1.6px 1.6px at 120px 80px, #fff 60%, transparent),
+    radial-gradient(2.4px 2.4px at 70px 150px, #fff 60%, transparent), radial-gradient(1.4px 1.4px at 180px 190px, #fff 60%, transparent),
+    radial-gradient(1.8px 1.8px at 200px 40px, #fff 60%, transparent);
+  animation: snowfall 14s linear infinite; }
+@keyframes drift { to { background-position: 180px 120px; } }
+@keyframes snowfall { to { background-position: 30px 220px; } }
+.hero .kicker { margin: 0 0 4px; font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.hero h1 { font-family: var(--font-fun); font-weight: 700; font-size: clamp(1.8rem, 3.8vw, 2.7rem); letter-spacing: 0; }
+.hero h1 .f { color: #ffd23f; }
+.hero .sub { color: rgba(255,255,255,.88); }
+.hero .legend-chips { margin-top: 12px; }
+.hero .chip { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); color: #fff; backdrop-filter: blur(6px); }
+.hero .xmas-btn { background: rgba(255,255,255,.95); color: #0f2a52; border-color: transparent; }
+.hero .xmas-btn.on { background: #ffd23f; color: #6b1020; border-color: #ffd23f; }
+.hero .xmas-banner { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); margin-top: 10px; }
+.hero-side { display: flex; align-items: center; gap: 18px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .hero-side { justify-content: space-between; } }
+
+/* kleiner Live-Zähler: zählt binär mit */
+.counter { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 16px;
+  background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.2); }
+.hc-bits { display: flex; gap: 4px; }
+.hc-bits span { width: 20px; height: 26px; border-radius: 6px; display: grid; place-items: center; font: 700 13px var(--font-mono);
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.55); transition: background .25s, color .25s, transform .25s; }
+.hc-bits span.on { background: var(--c); color: #fff; transform: translateY(-2px); box-shadow: 0 4px 10px -2px var(--c); }
+.hc-dec { font: 700 22px var(--font-fun); font-variant-numeric: tabular-nums; }
+.hc-dec small { font: 500 11px var(--font-body); opacity: .75; margin-left: 4px; }
+
+/* Belohnungen: Sterne (an Weihnachten Kugeln am Baum) */
+.badges { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 112px; }
+.b-tree { width: 92px; height: 100px; display: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+body.xmas .b-tree { display: block; } body.xmas .b-stars { display: none; }
+.b-tree .lv { fill: #2f9e5c; stroke: #1d6b3d; stroke-width: 2; stroke-linejoin: round; }
+.b-tree .star { fill: rgba(255,255,255,.25); transition: fill .4s; } .b-tree.all .star { fill: #ffd23f; animation: twinkle 1.4s ease-in-out infinite; }
+.b-tree .ball { fill: rgba(255,255,255,.22); stroke: rgba(255,255,255,.5); stroke-width: 1.5; stroke-dasharray: 3 2; transition: fill .4s; }
+.b-tree .ball.got { stroke: #fff; stroke-dasharray: none; animation: pop .6s cubic-bezier(.3,1.6,.5,1) both; transform-box: fill-box; transform-origin: center; }
+.b-tree .ball.got[data-b="bits"] { fill: #ff4d4d; } .b-tree .ball.got[data-b="rest"] { fill: #ffd23f; } .b-tree .ball.got[data-b="tresor"] { fill: #4da3ff; }
+.b-tree .ball.got[data-b="uebung"] { fill: #ff73c3; } .b-tree .ball.got[data-b="nordpol"] { fill: #b98cff; }
+.b-stars { display: flex; gap: 3px; font-size: 26px; line-height: 1; }
+.b-stars span { color: rgba(255,255,255,.28); transition: color .4s; }
+.b-stars span.got { color: #ffd23f; text-shadow: 0 0 12px rgba(255,210,63,.7); animation: pop .6s cubic-bezier(.3,1.6,.5,1) both; display: inline-block; }
+.b-label { margin: 0; font-size: 12px; font-weight: 600; opacity: .9; text-align: center; }
+@keyframes pop { 0% { transform: scale(.2); } 100% { transform: scale(1); } }
+@keyframes twinkle { 50% { opacity: .55; } }
+
+/* Stationen als Karten mit Symbol */
+.tabs { gap: 10px; }
+.tab { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; position: relative;
+  padding: 10px 12px; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line);
+  transition: transform .18s, box-shadow .18s, border-color .18s; font-family: var(--font-fun); font-weight: 600; font-size: 15.5px; }
+.tab small { grid-column: 2; font-family: var(--font-body); margin-top: 1px; }
+.tab .ico { grid-row: span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; position: relative;
+  background: color-mix(in srgb, var(--pop2) 12%, var(--stage)); transition: transform .25s; }
+.tab .ico i { position: absolute; right: -5px; bottom: -5px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 10px var(--font-mono); font-style: normal; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.tab:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px var(--pop-glow); border-color: color-mix(in srgb, var(--pop2) 50%, var(--line)); }
+.tab:hover .ico { transform: rotate(-8deg) scale(1.08); }
+.tab[aria-selected="true"] { background: linear-gradient(120deg, var(--pop1), var(--pop2) 70%, var(--pop3)); border-color: transparent;
+  box-shadow: 0 10px 22px -10px var(--pop-glow); color: #fff; }
+.tab[aria-selected="true"] .ico { background: rgba(255,255,255,.2); }
+.tab.done::after { content: "★"; position: absolute; top: 6px; right: 9px; color: #f2b400; font-size: 15px; text-shadow: 0 0 6px rgba(255,200,0,.5); }
+body.xmas .tab.done::after { content: "●"; color: #e23a4e; }
+.tab[aria-selected="true"].done::after { color: #ffd23f; }
+@media (max-width: 1100px) { .tab small { display: none; } }
+
+/* Karten, Bühne und Knöpfe */
+.card, .stage { border-radius: 18px; box-shadow: 0 1px 2px rgba(20,30,60,.04), 0 10px 28px -18px rgba(40,40,90,.35); }
+.card h2 { font-family: var(--font-fun); font-size: 14px; letter-spacing: .08em; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.panel .card > h2::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: linear-gradient(135deg, var(--pop2), var(--pop3)); flex: none; }
+.tasks h2 { color: var(--muted); }
+.btn { border-radius: 11px; transition: transform .12s, box-shadow .15s, background .15s; }
+.btn:active { transform: scale(.96); }
+.btn.primary { background: linear-gradient(120deg, var(--pop1), var(--pop2)); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -8px var(--pop-glow); }
+.btn.primary:hover { box-shadow: 0 8px 18px -8px var(--pop-glow); filter: brightness(1.08); }
+.seg label { border-radius: 10px; }
+.seg input:checked + label { background: linear-gradient(120deg, var(--pop1), var(--pop2)); color: #fff; }
+.btn.toggle.on { border-color: var(--pop2); background: color-mix(in srgb, var(--pop2) 14%, var(--surface)); }
+.stage-bar { background: color-mix(in srgb, var(--pop2) 4%, var(--surface)); }
+.explain .card, .explain > * { border-radius: 18px; }
+.explain-head h2 { font-family: var(--font-fun); }
+
+/* weicher Wechsel zwischen den Stationen */
+.mode-panel:not([hidden]), #player:not([hidden]), #quiz-panel:not([hidden]) { animation: rise .38s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Lichterkette über der Seite (nur Weihnachten) */
+body.xmas::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 16px; z-index: 50; pointer-events: none;
+  background: radial-gradient(circle at 12px 9px, #ff4d4d 4px, transparent 5px) 0 0 / 96px 16px,
+              radial-gradient(circle at 36px 11px, #ffd23f 4px, transparent 5px) 0 0 / 96px 16px,
+              radial-gradient(circle at 60px 9px, #3ddc84 4px, transparent 5px) 0 0 / 96px 16px,
+              radial-gradient(circle at 84px 11px, #4da3ff 4px, transparent 5px) 0 0 / 96px 16px,
+              linear-gradient(#1d4d2b, #1d4d2b) 0 4px / 100% 1.5px no-repeat;
+  animation: blink 1.6s steps(2) infinite; filter: drop-shadow(0 0 4px rgba(255,220,120,.7)); }
+@keyframes blink { 50% { filter: drop-shadow(0 0 1px rgba(255,220,120,.3)) saturate(.6) brightness(.85); } }
+body.big::before { display: none; }
+
+/* Meldung, wenn eine Belohnung dazukommt */
+.toast { position: fixed; left: 50%; top: 22px; z-index: 300; transform: translate(-50%, -140%); padding: 12px 18px; border-radius: 16px;
+  background: linear-gradient(120deg, var(--pop1), var(--pop2) 60%, var(--pop3)); color: #fff; font: 600 15px var(--font-body);
+  box-shadow: 0 14px 30px -10px rgba(0,0,0,.45); transition: transform .45s cubic-bezier(.3,1.4,.5,1); pointer-events: none; max-width: 90vw; }
+.toast.show { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

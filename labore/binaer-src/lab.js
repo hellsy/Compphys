@@ -45,7 +45,7 @@ function setXmas(on, save = true) {
   X.set(on);
   if (save) try { localStorage.setItem(XKEY, on ? '1' : '0'); } catch (e) {}
   $('#xmas-btn').classList.toggle('on', on); $('#xmas-btn').textContent = on ? '🎄 Weihnachten: an' : '🎄 Weihnachten: aus';
-  $('#xmas-banner').hidden = !on;
+  $('#xmas-banner').hidden = !on; document.body.classList.toggle('xmas', on); if (typeof renderBadges === 'function') renderBadges();
   $$('.xmas-only').forEach((el) => (el.hidden = !on));
   if (!on && typeof mode !== 'undefined' && mode === 'nordpol') setMode('bits');
   else if (save && mode === 'tresor') enter('tresor');
@@ -293,6 +293,7 @@ function pPlay(i) {
         say.innerHTML = `Probe: <b>${sumEq(sum)}</b> ✓ Das ist wieder unsere Zahl. Die Umwandlung stimmt.` +
           (P.mitmach && P.score.all ? `<br><span class="score">Du hattest <b>${P.score.ok} von ${P.score.all}</b> Antworten beim ersten Versuch richtig.</span>` : '');
         if (P.method === 'pot' && mode === 'tresor') tresorShown();
+        if (P.method === 'rest' && P.mitmach && P.score.all) setTimeout(() => award('rest'), 1200);
       }
     })));
     st.dur = 0.6 + ones.length * 0.75 + 3.2;
@@ -467,7 +468,7 @@ function tresorShow() {
   setSign([[X.on ? '🎁 Ziel: ' : '🔒 Ziel: ', 'm'], [String(T.goal)], [d > 0 ? '   zu klein ↑' : d < 0 ? '   zu groß ↓' : '', d > 0 ? '#ff9f43' : '#ff6b6b']]);
   S.setScreen(showNow ? 'Σ ' + v : d > 0 ? 'zu klein' : d < 0 ? 'zu groß' : '', true);
   if (d === 0 && value() > 0) {
-    T.open = true; T.count++; chime(); setTimeout(fanfare, 250);
+    T.open = true; T.count++; chime(); setTimeout(fanfare, 250); setTimeout(() => award('tresor'), 1600);
     if (X.on) X.burst(0, 1.6, 0.4, 120);
     setSign([[X.on ? '🎁 Geschenk offen!  ' : '🔓 Offen!  ', '#2ed59a'], ...eqSum(S.bits, T.goal)], true);
     S.setScreen('Σ ' + v, true); S.cubes.forEach((c) => (c.pop = 1)); S.chipPop = 1;
@@ -515,7 +516,7 @@ function qCheck() {
   Q.done = true; locked = true; Q.all++; $('#q-check').disabled = true;
   const how = `${spaced(binStr(Q.n, nb))} = ${sumEq(Q.n)}`;
   if (right) {
-    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
+    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (Q.streak >= 3) setTimeout(() => award('uebung'), 900); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
     $('#q-feedback').className = 'feedback ok'; $('#q-feedback').innerHTML = `<strong>Richtig!</strong> ${how}`;
     setSign([...eqSum(bitsOf(Q.n), Q.n), [' ✓', '#2ed59a']], true);
     bitsOf(Q.n).forEach((b, p) => { if (b) setTimeout(() => S.spawnToChip(p), p * 120); });
@@ -574,7 +575,7 @@ $('#np-check').addEventListener('click', () => {
   let ok = 0;
   ins.forEach((inp, k) => { const r = inp.value === NP.word[k]; inp.classList.toggle('ok', r); inp.classList.toggle('no', !!inp.value && !r); if (r) ok++; });
   if (ok === NP.word.length) {
-    NP.count++; $('#ro-np-count').textContent = NP.count;
+    NP.count++; $('#ro-np-count').textContent = NP.count; setTimeout(() => award('nordpol'), 2600);
     $('#np-fb').className = 'feedback ok'; $('#np-fb').innerHTML = `<strong>Entschlüsselt: ${NP.word}!</strong> 🎉 Frohe Weihnachten von den Wichteln. Weiter mit „Neue Botschaft“.`;
     setSign([['🎄 ', 'm'], [NP.word, '#2ed59a'], [' ✓', '#2ed59a']], true); fanfare(); X.burst(0, 1.6, 0.4, 140);
   } else {
@@ -583,6 +584,37 @@ $('#np-check').addEventListener('click', () => {
   }
 });
 
+// ---------- Belohnungen: ein Stern pro geschaffter Station (an Weihnachten eine Kugel am Baum) ----------
+const BKEY = 'bin-badges';
+let BG = {}; try { BG = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { BG = {}; }
+const B_TEXT = { bits: 'Station 1: Du hast eine Dualzahl gebaut!', rest: 'Station 2: Restverfahren geschafft!', tresor: 'Station 3: Tresor geknackt!',
+  uebung: 'Station 4: Drei richtige Antworten in Folge!', nordpol: 'Nordpol: Geheimbotschaft entschlüsselt!' };
+function renderBadges() {
+  $$('#badges [data-b]').forEach((el) => el.classList.toggle('got', !!BG[el.dataset.b]));
+  $$('.tab').forEach((t) => t.classList.toggle('done', !!BG[t.dataset.mode]));
+  const keys = X.on ? Object.keys(B_TEXT) : Object.keys(B_TEXT).filter((k) => k !== 'nordpol'), n = keys.filter((k) => BG[k]).length;
+  $('#b-label').textContent = X.on ? `${n} von ${keys.length} Kugeln am Baum` : `${n} von ${keys.length} Sternen`;
+  $('.b-tree').classList.toggle('all', n === keys.length);
+}
+let toastT = 0;
+function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+function award(k) {
+  if (BG[k]) return;
+  BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
+  renderBadges();
+  toast((X.on ? '🎄 Neue Kugel am Baum! ' : '⭐ Neuer Stern! ') + B_TEXT[k]);
+  if (snd) { if (X.on) { bell(1046.5, 0.05, 1, 0.08); bell(1568, 0.2, 1.2, 0.07); } else tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1); }
+}
+function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
+$('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent === 'Wirklich löschen?') resetBadges(); });
+// Live-Zähler im Kopf: zählt binär von 0 bis 255
+{
+  let n = 0; const box = $('#hc-bits'); box.innerHTML = VALUES.map((_, k) => `<span style="--c:${COLORS[k]}">0</span>`).join('');
+  const cells = [...box.children];
+  const step = () => { n = (n + 1) % 256; cells.forEach((c, k) => { const b = (n >> (7 - k)) & 1; c.textContent = b; c.classList.toggle('on', !!b); }); $('#hc-dec').innerHTML = `= ${n}`; };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(step, 700); else step();
+}
+
 // ---------- Antippen ----------
 function onTap(i) {
   if (locked || !active(i)) return;
@@ -590,7 +622,7 @@ function onTap(i) {
   const v = S.bits[i] ? 0 : 1;
   S.setBit(i, v, true);
   if (X.on && snd) sleigh();
-  if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); }
+  if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); if (S.bits.filter((b, p) => b && active(p)).length >= 3) setTimeout(() => award('bits'), 900); }
   else if (mode === 'tresor') { if (!T.open) tresorShow(); }
   else if (mode === 'nordpol') { if (v) S.spawnToChip(i); npShow(); }
 }
@@ -650,6 +682,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 { let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
+renderBadges();
 window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
 setMode(MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'bits');
 loop();
