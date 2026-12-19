@@ -59,7 +59,7 @@ function updateTokens(dt) {
 }
 
 // ---------- Schritte ----------
-let N = 42, steps = [], idx = 0, playing = false, stepT = 0, speed = 1, events = [], stopAfter = -1;
+let N = 0, steps = [], idx = 0, playing = false, stepT = 0, speed = 1, events = [], stopAfter = -1;
 function buildSteps(n) {
   const st = [{ k: 'intro' }];
   let x = n, pos = 7;
@@ -162,19 +162,21 @@ function update(dt) {
   }
 }
 function updateButtons() {
-  $('play').textContent = playing ? '⏸ Pause' : (idx === steps.length - 1 && stepT >= (steps[idx].dur || 0) ? '↺ Nochmal' : '▶ Abspielen');
+  $('play').textContent = playing ? '⏸ Pause' : (idx === steps.length - 1 && stepT >= (steps[idx].dur || 0) ? '🎲 Nächste Zahl' : '▶ Abspielen');
   $('prev').disabled = idx === 0; $('next').disabled = idx === steps.length - 1;
   $('dots').innerHTML = steps.map((_, k) => `<i class="${k === idx ? 'cur' : k < idx ? 'done' : ''}"></i>`).join('');
 }
 function start(n) {
   N = clampN(n); $('num').value = N; steps = buildSteps(N); playing = false; play(0); updateButtons();
 }
+// Zufallszahl 9..255, nie dieselbe wie gerade
+const randN = () => { let n; do { n = 9 + Math.floor(Math.random() * 247); } while (n === N); return n; };
 const clampN = n => Math.max(1, Math.min(255, Math.round(+n || 1)));
 
 $('play').onclick = () => {
   audio(); stopAfter = -1;
   if (playing) { playing = false; }
-  else if (idx === steps.length - 1 && stepT >= steps[idx].dur) { play(0); playing = true; }
+  else if (idx === steps.length - 1 && stepT >= steps[idx].dur) { start(randN()); playing = true; updateButtons(); }
   else { if (stepT >= steps[idx].dur) play(Math.min(idx + 1, steps.length - 1)); playing = true; }
   updateButtons();
 };
@@ -183,7 +185,7 @@ function stepTo(i) { audio(); play(i); playing = true; stopAfter = i; updateButt
 $('next').onclick = () => stepTo(Math.min(idx + 1, steps.length - 1));
 $('prev').onclick = () => stepTo(Math.max(idx - 1, 0));
 $('num').onchange = () => start($('num').value);
-$('rand').onclick = () => start(1 + Math.floor(Math.random() * 255));
+$('rand').onclick = () => start(randN());
 $('speed').oninput = () => { speed = +$('speed').value; $('speedv').textContent = speed.toFixed(1).replace('.', ',') + '×'; };
 let snd = true;
 $('sound').onclick = () => { snd = !snd; setSound(snd); if (snd) audio(); $('sound').textContent = snd ? '🔊 Ton an' : '🔈 Ton aus'; };
@@ -198,5 +200,5 @@ function loop() {
   requestAnimationFrame(loop);
 }
 window.__rest = { s, get idx() { return idx; }, get steps() { return steps; }, play, start };
-start(42);
+start(randN());
 loop();

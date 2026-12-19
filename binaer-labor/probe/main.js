@@ -245,7 +245,8 @@ function loop() {
   }
   requestAnimationFrame(loop);
 }
-// Startzahl 42 zum Vergleichen
-setTimeout(() => setAll(VALUES.map(v => (42 & v) ? 1 : 0), null, true), 400);
+// zufällige Startzahl
+const n0 = 9 + Math.floor(Math.random() * 247);
+setTimeout(() => setAll(VALUES.map(v => (n0 & v) ? 1 : 0), null, true), 400);
 window.__probe = scenes;
 loop();
