@@ -47,6 +47,19 @@
   #dots i { width:10px; height:10px; border-radius:50%; background:#e6e0d4; }
   #dots i.done { background:#a9d9bf; } #dots i.cur { background:#2b2a28; }
   .hint { color:var(--muted); font-size:15px; }
+  #mode { white-space:nowrap; } #mode.on { background:#e8f0ff; border-color:#5b8cff; color:#2f5fd6; }
+  #score { line-height:1.3; }
+  #ask { position:absolute; left:50%; bottom:22px; transform:translate(-50%, 30px); display:flex; align-items:center; gap:14px;
+    background:rgba(255,255,255,.94); border-radius:24px; padding:12px 16px 12px 22px; box-shadow:0 10px 30px rgba(60,50,30,.18);
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
+  #ask.show { opacity:1; pointer-events:auto; transform:translate(-50%, 0); }
+  #ask span { font-size:22px; font-weight:800; color:#5b8cff; }
+  #ask button { width:84px; height:84px; font-size:46px; font-weight:800; border-radius:20px; border:3px solid #d8d2c6; }
+  #ask button[data-v="1"] { background:#f1f5ff; }
+  #ask button.wrong { animation:shake .45s; border-color:#ff6b6b; }
+  @keyframes shake { 20%,60% { transform:translateX(-9px); } 40%,80% { transform:translateX(9px); } }
+  .ok { color:#1fa874; font-weight:800; } .no { color:#e5484d; font-weight:800; } .score { color:#2f5fd6; }
+  td.r.q { color:#5b8cff; }
   input[type=range] { flex:1; }
   @media (max-width: 920px), (orientation: portrait) {
     main { grid-template-columns:1fr; grid-template-rows:minmax(300px, 52vh) auto; }
@@ -61,7 +74,8 @@
   <p>Dezimalzahl → Dualzahl, mit Probe durch den Strom</p>
 </header>
 <main>
-  <section class="panel" id="mix"><div class="stage" style="position:absolute;inset:0"><canvas></canvas></div><div class="tag">Wie geht das nochmal?</div></section>
+  <section class="panel" id="mix"><div class="stage" style="position:absolute;inset:0"><canvas></canvas></div><div class="tag">Wie geht das nochmal?</div>
+    <div id="ask"><span>Rest?</span><button data-v="0">0</button><button data-v="1">1</button></div></section>
   <aside>
     <div class="card row">
       <label for="num">Zahl</label>
@@ -69,6 +83,7 @@
       <button id="rand">🎲</button>
       <button id="sound">🔊 Ton an</button>
     </div>
+    <div class="card row"><button id="mode" class="on">👆 Mitmachen: an</button><span id="score" class="hint"></span></div>
     <div class="card">
       <div id="stepno"></div>
       <p id="say"></p>

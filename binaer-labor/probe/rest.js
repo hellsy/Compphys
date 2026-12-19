@@ -60,6 +60,8 @@ function updateTokens(dt) {
 
 // ---------- Schritte ----------
 let N = 0, steps = [], idx = 0, playing = false, stepT = 0, speed = 1, events = [], stopAfter = -1;
+// Mitmach-Modus: Bei jeder Division tippen die Schüler den Rest selbst
+let mitmach = true, waiting = false, qTok = null, score = { ok: 0, all: 0 };
 function buildSteps(n) {
   const st = [{ k: 'intro' }];
   let x = n, pos = 7;
@@ -74,6 +76,7 @@ const binStr = () => divs().map(d => d.r).reverse().join('');
 // Zustand vor Schritt i sofort herstellen (für Zurück/Vor-Springen)
 function applyUpTo(i) {
   tokens.forEach(t => scene.remove(t.m)); tokens = []; s.clearPulses(); events = [];
+  hideQuestion();
   const done = new Set();
   steps.slice(0, i).forEach(st => { if (st.k === 'div') done.add(st.pos); });
   const readDone = steps.slice(0, i).some(st => st.k === 'read');
@@ -96,6 +99,8 @@ function play(i) {
     setSign([[`${N}`, '#2b2a28'], [' in eine Dualzahl umwandeln', '#8a7f6c']]);
     say.innerHTML = `Wir wandeln <b>${N}</b> in eine Dualzahl um. Dazu teilen wir immer wieder <b>durch 2</b> und merken uns jedes Mal den <b>Rest</b>. Der Rest ist immer 0 oder 1, also genau ein Bit.`;
     st.dur = 3.2;
+  } else if (st.k === 'div' && mitmach && !st.answered) {
+    ask(st, i);
   } else if (st.k === 'div') {
     const first = st.pos === 7;
     const rc = st.r ? COLORS[st.pos] : '#b5ab9a';
@@ -127,12 +132,13 @@ function play(i) {
     s.setScreen('Σ 0', true);
     let sum = 0; const parts = [];
     ones.forEach((p, k) => at(0.6 + k * 0.75, () => s.spawnToChip(p, () => {
-      sum += VALUES[p]; parts.push(p);
+      sum += VALUES[p]; parts.push(p); parts.sort((x, y) => x - y);   // Anzeige immer von groß nach klein
       s.setScreen('Σ ' + sum, true); playBlock(p, true);
       const seq = []; parts.forEach((q, j) => { if (j) seq.push([' + ', '#8a7f6c']); seq.push([String(VALUES[q]), COLORS[q]]); });
       const done = parts.length === ones.length;
       setSign([...seq, [' = ', '#8a7f6c'], [String(sum), '#2b2a28'], ...(done ? [[' ✓', '#2ed59a']] : [])], done);
-      if (done) say.innerHTML = `Probe: ${parts.map(q => VALUES[q]).join(' + ')} = <b>${sum}</b> ✓ Das ist wieder unsere Zahl. Die Umwandlung stimmt.`;
+      if (done) say.innerHTML = `Probe: ${parts.map(q => VALUES[q]).join(' + ')} = <b>${sum}</b> ✓ Das ist wieder unsere Zahl. Die Umwandlung stimmt.` +
+        (mitmach && score.all ? `<br><span class="score">Du hattest <b>${score.ok} von ${score.all}</b> Resten beim ersten Versuch richtig.</span>` : '');
     })));
     st.dur = 0.6 + ones.length * 0.75 + 3.2;
   }
@@ -143,8 +149,8 @@ function play(i) {
 function renderTable(i) {
   const rows = steps.map((st, k) => ({ st, k })).filter(({ st, k }) => st.k === 'div' && k <= i);
   $('tbody').innerHTML = rows.map(({ st, k }) => `<tr id="row${k}" class="${k === i ? 'cur' : ''}">
-      <td>${st.n}</td><td class="op">: 2 =</td><td>${st.q}</td>
-      <td class="r ${k < i ? 'set' : ''}" style="--c:${st.r ? COLORS[st.pos] : '#b5ab9a'}">${st.r}</td>
+      <td>${st.n}</td><td class="op">: 2 =</td><td>${k === i && waitQ(st) ? '?' : st.q}</td>
+      <td class="r ${k < i ? 'set' : ''} ${k === i && waitQ(st) ? 'q' : ''}" style="--c:${st.r ? COLORS[st.pos] : '#b5ab9a'}">${k === i && waitQ(st) ? '?' : st.r}</td>
       <td class="pl">→ ${VALUES[st.pos]}er</td></tr>`).join('');
   $('arrow').classList.toggle('show', false); $('readline').innerHTML = '';
   $('tablehint').style.display = rows.length ? 'none' : '';
@@ -153,7 +159,7 @@ function markRest(k) { $('row' + k)?.querySelector('.r')?.classList.add('set'); 
 
 // ---------- Ablauf ----------
 function update(dt) {
-  if (playing) {
+  if (playing && !waiting) {
     stepT += dt;
     for (let k = events.length - 1; k >= 0; k--) if (stepT >= events[k].t) { const e = events[k]; events.splice(k, 1); e.fn(); }
     if (stepT >= steps[idx].dur && events.length === 0) {
@@ -167,7 +173,7 @@ function updateButtons() {
   $('dots').innerHTML = steps.map((_, k) => `<i class="${k === idx ? 'cur' : k < idx ? 'done' : ''}"></i>`).join('');
 }
 function start(n) {
-  N = clampN(n); $('num').value = N; steps = buildSteps(N); playing = false; play(0); updateButtons();
+  N = clampN(n); $('num').value = N; steps = buildSteps(N); playing = false; score = { ok: 0, all: 0 }; showScore(); play(0); updateButtons();
 }
 // Zufallszahl 9..255, nie dieselbe wie gerade
 const randN = () => { let n; do { n = 9 + Math.floor(Math.random() * 247); } while (n === N); return n; };
@@ -190,15 +196,91 @@ $('speed').oninput = () => { speed = +$('speed').value; $('speedv').textContent 
 let snd = true;
 $('sound').onclick = () => { snd = !snd; setSound(snd); if (snd) audio(); $('sound').textContent = snd ? '🔊 Ton an' : '🔈 Ton aus'; };
 
+
+// ---------- Mitmach-Modus ----------
+const waitQ = st => mitmach && !st.answered && st.k === 'div';
+function tone(freqs, type = 'sine', len = 0.18, vol = 0.18) {
+  if (!snd) return;
+  const a = audio(), t0 = a.currentTime;
+  freqs.forEach((f, k) => {
+    const o = a.createOscillator(), g = a.createGain(), t = t0 + k * 0.09;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
+  });
+}
+function showQ(pos) {
+  const tex = canvasTex(128, 128, (g) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#5b8cff'; g.font = `800 96px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 72);
+  });
+  qTok = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.62, 0.62, 3, 0.12), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+  qTok.castShadow = true; qTok.userData = { shake: 0, base: new THREE.Vector3(xOf(pos), 1.65, 0) };
+  scene.add(qTok);
+}
+function updateQ(dt, t) {
+  if (!qTok) return;
+  const u = qTok.userData; u.shake = Math.max(0, u.shake - dt * 1.8);
+  qTok.position.copy(u.base);
+  qTok.position.y += Math.sin(t * 2.4) * 0.12;
+  qTok.position.x += Math.sin(u.shake * 40) * 0.18 * u.shake;
+  qTok.rotation.set(Math.sin(t * 1.3) * 0.25, t * 0.8, Math.sin(u.shake * 40) * 0.3 * u.shake);
+}
+function hideQuestion() {
+  waiting = false; $('ask').classList.remove('show');
+  if (qTok) { scene.remove(qTok); qTok = null; }
+}
+function ask(st, i) {
+  waiting = true; st.tries = 0;
+  setSign([[`${st.n} : 2 = `, '#2b2a28'], ['?', '#5b8cff'], ['   Rest ', '#8a7f6c'], ['?', '#5b8cff']]);
+  $('say').innerHTML = `Du bist dran: Teile <b>${st.n}</b> durch 2. Bleibt ein Rest übrig? Tippe <b>0</b> oder <b>1</b>.`;
+  $('ask').classList.add('show'); $('ask').querySelectorAll('button').forEach(b => b.classList.remove('wrong'));
+  showQ(st.pos);
+  st.dur = Infinity;
+}
+function answer(v) {
+  const st = steps[idx];
+  if (!waiting || !st || st.k !== 'div') return;
+  audio(); st.tries++;
+  if (v === st.r) {
+    if (st.tries === 1) score.ok++;
+    score.all++; showScore();
+    tone([660, 880, 1320], 'triangle', 0.22, 0.14);
+    st.answered = true; hideQuestion();
+    play(idx);                         // jetzt mit Lösung abspielen
+    $('say').innerHTML = `<span class="ok">Richtig!</span> ` + $('say').innerHTML;
+    playing = true; updateButtons();
+  } else {
+    tone([180, 140], 'square', 0.22, 0.07);
+    qTok && (qTok.userData.shake = 1);
+    const btn = $('ask').querySelector(`[data-v="${v}"]`); btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    $('say').innerHTML = st.r
+      ? `<span class="no">Nicht ganz.</span> <b>${st.n}</b> ist <b>ungerade</b> (letzte Ziffer 1, 3, 5, 7 oder 9). Halbieren geht nicht ganz auf: ${st.q} + ${st.q} = ${st.n - 1}, es bleibt <b>1</b> übrig. Versuch es nochmal.`
+      : `<span class="no">Nicht ganz.</span> <b>${st.n}</b> ist <b>gerade</b> (letzte Ziffer 0, 2, 4, 6 oder 8). Gerade Zahlen lassen sich ohne Rest halbieren: ${st.q} + ${st.q} = ${st.n}. Versuch es nochmal.`;
+  }
+}
+function showScore() {
+  $('score').textContent = mitmach ? (score.all ? `Beim ersten Versuch richtig: ${score.ok} von ${score.all}` : 'Bei jedem Rest bist du dran.') : 'Die Animation zeigt alles vor.';
+}
+$('ask').querySelectorAll('button').forEach(b => b.onclick = () => answer(+b.dataset.v));
+document.addEventListener('keydown', e => { if (e.key === '0' || e.key === '1') { if (document.activeElement?.id !== 'num') answer(+e.key); } });
+$('mode').onclick = () => {
+  mitmach = !mitmach;
+  $('mode').textContent = mitmach ? '👆 Mitmachen: an' : '👀 Nur zuschauen';
+  $('mode').classList.toggle('on', mitmach);
+  start(N);
+};
+
 const clock = new THREE.Clock();
 function loop() {
   const raw = Math.min(clock.getDelta(), 1 / 20), dt = raw * speed, t = clock.elapsedTime;
   update(dt);
   updateTokens(playing ? dt : 0);
+  updateQ(raw, t);
   s._dt = raw;
   s.update(playing ? dt : 0, t); s.updateCamera(t); s.render();
   requestAnimationFrame(loop);
 }
-window.__rest = { s, get idx() { return idx; }, get steps() { return steps; }, play, start };
+window.__rest = { s, get idx() { return idx; }, get steps() { return steps; }, get waiting() { return waiting; }, play, start, answer };
 start(randN());
 loop();
