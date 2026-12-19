@@ -15,7 +15,8 @@ const LIGHTS = 0b10110010, LIGHTS2 = 99;
 function sheet(sol) {
   const S = (x) => (sol ? `<span class="sol">${x}</span>` : '');
   const word = (w) => `<div class="word">${[...w].map((c) => `<div class="cell"><div class="code">${code5(c)}</div><div class="box">${S(c)}</div></div>`).join('')}</div>`;
-  const lamps = (n, show) => `<div class="lamps">${[...bin8(n)].map((b) => `<span class="lamp ${show && b === '1' ? 'on' : ''}"></span>`).join('')}</div>`;
+  const VAL = [128, 64, 32, 16, 8, 4, 2, 1];
+  const lamps = (n, show) => `<div class="lamps">${[...bin8(n)].map((b, k) => `<span class="lw"><span class="lamp ${show && b === '1' ? 'on' : ''}"></span><small>${VAL[k]}</small></span>`).join('')}</div>`;
   const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c, k) => `<span><b>${c}</b> ${k + 1}</span>`).join('');
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
   @page { size: A4; margin: 11mm 14mm; }
@@ -36,7 +37,8 @@ function sheet(sol) {
   table { border-collapse: collapse; margin: 4px 0; } td, th { border: 1.2px solid #555; padding: 5px 8px; text-align: center; min-width: 26mm; height: 8mm; padding: 3px 8px; }
   th { background: #f1ede6; font-weight: 700; } td.l { text-align: left; font-weight: 700; background: #f1ede6; }
   .mono { font-family: monospace; font-size: 11pt; }
-  .lamps { display: inline-flex; gap: 6px; vertical-align: middle; margin: 2px 8px; }
+  .lamps { display: inline-flex; gap: 8px; vertical-align: middle; margin: 2px 8px; }
+  .lw { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; } .lw small { font: 700 8pt monospace; color: #555; }
   .lamp { width: 6mm; height: 8mm; border-radius: 50% 50% 45% 45%; border: 1.5px solid #555; background: #fff; display: inline-block; }
   .lamp.on { background: radial-gradient(circle at 40% 35%, #fff6b0, #ffc93c 55%, #e08a00); border-color: #b06a00; }
   .line { display: inline-block; min-width: 30mm; border-bottom: 1px solid #555; }
@@ -65,8 +67,10 @@ function sheet(sol) {
   <p class="note">Tipp: 24. Dezember = Heiligabend, 25. Dezember = 1. Feiertag. Probe: Stellenwerte der Einsen zusammenzählen.</p>
 
   <h2>4 · Die Lichterkette <small>Bits als Lampen</small></h2>
-  <p>a) Eine Lampe an bedeutet 1, aus bedeutet 0. Welche Zahl zeigt diese Kette? ${lamps(LIGHTS, true)} = <span class="line">${S(LIGHTS + ' (' + bin8(LIGHTS) + ')')}</span></p>
-  <p>b) Male die Lampen für die Zahl ${LIGHTS2} an. ${lamps(LIGHTS2, sol)} ${sol ? S(bin8(LIGHTS2)) : ''}</p>
+  <p>Die Lichterkette ist eine 8-Bit-Dualzahl: Lampe an = 1, Lampe aus = 0. Jede Lampe hat ihren Stellenwert (steht darunter).
+  <b>Achtung:</b> Gesucht ist nicht die Anzahl der leuchtenden Lampen, sondern die Zahl. Zähle die Stellenwerte der leuchtenden Lampen zusammen.</p>
+  <p>a) ${lamps(LIGHTS, true)} Dualzahl: <span class="line">${S(bin8(LIGHTS))}</span> Zahl: <span class="line">${S('128 + 32 + 16 + 2 = ' + LIGHTS)}</span></p>
+  <p>b) Male die Lampen für die Zahl ${LIGHTS2} an. ${lamps(LIGHTS2, sol)} ${sol ? S(bin8(LIGHTS2) + ' = 64 + 32 + 2 + 1') : ''}</p>
   <p>c) Wie viele verschiedene Muster kann eine Kette mit 8 Lampen zeigen? <span class="line">${S('256 (0 bis 255), denn 2⁸ = 256')}</span></p>
 
   <h2>5 · Binärer Wunschzettel <small>Partnerarbeit</small></h2>
