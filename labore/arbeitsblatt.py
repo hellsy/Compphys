@@ -33,6 +33,11 @@ LABS = {
                      "Auf bewegte Ladungen und stromdurchflossene Leiter im Magnetfeld wirkt die Lorentzkraft. Ihre Richtung liefert "
                      "die Drei-Finger-Regel: rechte Hand für positive Ladungen und die technische Stromrichtung, linke Hand für Elektronen. "
                      "Die Kraft steht senkrecht zur Bewegung und zum Feld. Ohne Bewegung oder entlang der Feldlinien gibt es keine Kraft."),
+    "binaer": ("binaer_labor.html", "Binär-Labor", "https://hellsy.github.io/binaer-labor/",
+               "binaer-labor", "binaer",
+               "Im Dualsystem gibt es nur die Ziffern 0 und 1, jede Stelle ist doppelt so viel wert wie ihre rechte Nachbarin (1, 2, 4, 8 …). "
+               "Dual → dezimal: die Stellenwerte der Einsen addieren. Dezimal → dual: immer durch 2 teilen und die Reste von unten nach oben lesen "
+               "oder von links die größten passenden Zweierpotenzen abziehen."),
 }
 
 

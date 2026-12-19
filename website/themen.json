@@ -35,6 +35,11 @@
       "titel": "Induktion – Demonstrationsversuche",
       "kurz": "3D-Demoversuche für die Tafel: Magnet in die Spule, Thomsonscher Ringversuch und Leiter im Magnetfeld, mit Messgerät, Netzgerät und Kabeln. Live-Messkurven, Messtabelle und Auswertung.",
       "link": "labore/induktion_demo.html"
+    },
+    {
+      "titel": "Binär-Labor",
+      "kurz": "Zahlen aus Nullen und Einsen in 3D: Bits schalten, Binär-Tresor knacken, Restverfahren und Zweierpotenzen als Mitmach-Animation. Mit Arbeitsaufträgen, Übung und Arbeitsblatt.",
+      "link": "https://hellsy.github.io/binaer-labor/"
     }
   ]
 }

@@ -1,0 +1,106 @@
+"""Baut das Binär-Labor aus den Quellen in diesem Ordner.
+
+Aufruf:  cd labore/binaer-src && npm i && python3 build.py
+Ergebnis: labore/binaer_labor.html (Arbeitsfassung, nur Seiteninhalt wie die anderen Labore)
+          labore/binaer-labor/index.html (eigenständige Seite für GitHub Pages)
+CSS, Lehrer-Code-Block und „Bild groß“ kommen aus der Vorlage induktion_labor.html (labore/SCHEMA.md).
+"""
+import re
+import subprocess
+from pathlib import Path
+
+HERE = Path(__file__).parent
+LAB = HERE.parent
+subprocess.run(["npx", "esbuild", "lab.js", "--bundle", "--minify", "--format=iife", "--outfile=bundle.js", "--log-level=warning"],
+               cwd=HERE, check=True)
+bundle = (HERE / "bundle.js").read_text(encoding="utf8").replace("</script", "<\\/script")
+
+tpl = (LAB / "induktion_labor.html").read_text(encoding="utf8")
+head = tpl[: tpl.index("</style>")]
+head = head.replace("<title>Induktions-Labor</title>", "<title>Binär-Labor</title>")
+head = head.replace("/* Layout wie Elektromotor- und Lorentzkraft-Labor: Simulationsfläche links, Steuerpult + Messgerät rechts; auf dem Handy untereinander. */",
+                    "/* Binär-Labor. Layout wie Induktions-, Elektromotor- und Lorentzkraft-Labor (labore/SCHEMA.md): 3D-Simulation links, Steuerpult rechts. */")
+# Die 3D-Fläche sitzt in .simwrap (fester Rahmen), die Leinwand füllt ihn aus
+head = head.replace("#sim { display: block; width: 100%; height: clamp(340px, 64vh, 640px); touch-action: pan-y; }",
+                    ".simwrap { position: relative; height: clamp(340px, 64vh, 640px); }\n"
+                    "#sim { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: manipulation; }")
+head = head.replace("@media (max-width: 600px) { #sim { height: 420px; } }", "@media (max-width: 600px) { .simwrap { height: 400px; } }")
+head = head.replace("  #sim { height: clamp(380px, 52vh, 560px); }", "  .simwrap { height: clamp(360px, 50vh, 560px); }")
+head = head.replace("body.big #sim { flex: 1; height: auto !important; min-height: 0; }", "body.big .simwrap { flex: 1; height: auto !important; min-height: 0; }")
+for gone in ("#sim {", "#sim{"):
+    assert gone not in head.split("<style>")[1].replace("#sim { position", ""), "CSS-Ersetzung fehlgeschlagen"
+
+extra_css = """
+/* ---- Binär-Labor ---- */
+.snd-btn { position: absolute; left: 10px; top: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); font-size: 18px; cursor: pointer; }
+#ask { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 30px); display: flex; align-items: center; gap: 12px; z-index: 4;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 10px 14px 10px 20px; box-shadow: 0 10px 30px rgba(20,30,50,.18);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+#ask.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+#ask span { font: 700 18px/1.2 var(--font-display); color: #5b8cff; max-width: 11em; }
+#ask button { min-width: 78px; height: 78px; font: 800 40px/1 var(--font-display); border-radius: 18px; border: 3px solid var(--line);
+  background: var(--stage); color: var(--ink); cursor: pointer; padding: 0 10px; }
+#ask button.long { font-size: 24px; min-width: 110px; }
+#ask button[data-v="1"] { background: color-mix(in srgb, #5b8cff 12%, var(--surface)); }
+#ask button.wrong { animation: shake .45s; border-color: var(--bad); }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.p-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.btn.small { padding: 6px 9px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.p-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.p-row label { font-weight: 600; }
+.p-row input[type="number"], #q-in { font: 600 20px var(--font-mono); width: 7em; min-height: 44px; padding: 4px 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--stage); color: var(--ink); }
+#q-in { flex: 1; min-width: 6em; }
+.btn.grow { flex: 1; }
+.p-row .btn { min-height: 44px; }
+.btn.toggle.on { background: color-mix(in srgb, #5b8cff 14%, var(--surface)); border-color: #5b8cff; color: var(--ink); }
+.p-stepno { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.p-say { margin: 0; font-size: 15.5px; min-height: 6.2em; }
+.p-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.p-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.p-dots i.done { background: color-mix(in srgb, var(--good) 55%, var(--surface)); } .p-dots i.cur { background: var(--ink); }
+.p-tbl { position: relative; display: inline-block; padding-right: 24px; align-self: flex-start; }
+.p-tbl table { border-collapse: collapse; font: 600 17px var(--font-mono); font-variant-numeric: tabular-nums; }
+.p-tbl td { padding: 3px 6px; text-align: right; }
+.p-tbl tr.th td { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: center; }
+.p-tbl td.op, .p-tbl td.pl { color: var(--muted); font: 500 13px var(--font-body); }
+.p-tbl td.pl { text-align: left; }
+.p-tbl td.r { text-align: center; color: var(--line); transition: color .3s, transform .3s; }
+.p-tbl td.r.set { color: var(--c); transform: scale(1.2); }
+.p-tbl td.r.q { color: #5b8cff; }
+.p-tbl tr.cur { background: color-mix(in srgb, #fecb3e 18%, var(--surface)); }
+#p-arrow { position: absolute; right: 4px; top: 10px; bottom: 4px; width: 4px; border-radius: 2px; background: #5b8cff; opacity: 0; transition: opacity .4s; }
+#p-arrow::before { content: ""; position: absolute; top: -8px; left: -6px; border: 8px solid transparent; border-bottom: 10px solid #5b8cff; border-top: 0; }
+#p-arrow.show { opacity: 1; }
+.p-readline { color: #5b8cff; font-size: 14px; }
+.p-readline:empty { display: none; }
+.ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; } .score { color: #5b8cff; }
+.mtable input.wide { width: 13em; }
+details.pro summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
+details.pro .formula { margin-top: 6px; }
+"""
+
+body = (HERE / "body.html").read_text(encoding="utf8")
+# Speicher, Lehrer-Code und „Bild groß“ wie in der Vorlage (Lehrer-Code: nur der Prüfwert steht im Skript)
+store_js = tpl[tpl.index("const store = {"): tpl.index("/* ================= Diagramm")]
+store_js = store_js.replace('"ind-"', '"bin-"')
+big_js = tpl[tpl.index("/* ---------- Bild groß ---------- */"): tpl.rindex("</script>")]
+page = (head + extra_css + "</style>\n\n" + body +
+        "\n<script>\n" + bundle + "\n</script>\n<script>\n(() => {\n\"use strict\";\n"
+        "const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];\n"
+        "/* ================= Arbeitsaufträge ================= */\n"
+        "const fields = $$(\".tasks textarea, .tasks input[type=text], .tasks select\");\n" + store_js + "})();\n\n" + big_js + "</script>\n")
+(LAB / "binaer_labor.html").write_text(page, encoding="utf8")
+
+# Eigenständige Seite: vollständiges HTML-Gerüst wie induktion-labor/index.html
+std = page.replace("<title>Binär-Labor</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n", "")
+std = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
+       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+       '<meta name="description" content="Interaktives 3D-Labor zum Dualsystem mit Arbeitsaufträgen: Bits und Stellenwerte, Restverfahren, Zweierpotenzen, Übung.">\n'
+       '<title>Binär-Labor</title>\n' + std.replace("</style>\n\n<div class=\"wrap\">", "</style>\n</head>\n<body>\n<div class=\"wrap\">", 1) +
+       "</body>\n</html>\n")
+out = LAB / "binaer-labor"
+out.mkdir(exist_ok=True)
+(out / "index.html").write_text(std, encoding="utf8")
+print("geschrieben:", LAB / "binaer_labor.html", out / "index.html", f"({len(page) // 1024} KB)")
