@@ -27,7 +27,8 @@ docs.mkdir(exist_ok=True)
 links = []
 # Labore mit eigenem Repo, die nicht hier gebaut werden; sie stehen trotzdem auf der Übersichtsseite.
 EXTERN = [("Lorentzkraft-Labor", "https://hellsy.github.io/lorentzkraft-labor/"),
-          ("Induktions-Labor", "https://hellsy.github.io/induktion-labor/")]
+          ("Induktions-Labor", "https://hellsy.github.io/induktion-labor/"),
+          ("Binär-Labor", "https://hellsy.github.io/binaer-labor/")]
 for slug, (src, title, url) in PAGES.items():
     out = docs / slug
     out.mkdir(exist_ok=True)

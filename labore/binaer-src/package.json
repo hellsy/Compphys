@@ -1,0 +1,7 @@
+{
+  "name": "binaer-labor-src",
+  "private": true,
+  "description": "Quelle für labore/binaer_labor.html (python3 build.py nach npm install)",
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

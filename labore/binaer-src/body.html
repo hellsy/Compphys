@@ -1,0 +1,310 @@
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-lights" aria-hidden="true"><i></i><i></i></div>
+    <div class="hero-text">
+      <h1>Binär-Labor <span class="f">·</span> Zahlen aus Nullen und Einsen</h1>
+      <p class="sub">Acht Klötze auf einer Platine, ein Chip und Strom. Bits schalten, umrechnen und herausfinden, wie ein Computer Zahlen speichert.</p>
+      <p class="xmas-banner" id="xmas-banner" hidden><b>Weihnachts-Edition</b> · Die Klötze sind Geschenke, die Lichterkette zeigt die Bits, der Tresor wird zum Geschenke-Tresor. In der Station <b>Nordpol</b> wartet eine Geheimbotschaft der Wichtel.</p>
+      <div class="legend-chips" aria-label="Farbcode">
+        <span class="chip"><i style="background:linear-gradient(90deg,#ff6b6b,#fecb3e,#38c6f4,#9b6bff)"></i>Bit = 1</span>
+        <span class="chip"><i style="background:#fffaf0;border:1px solid #c9bfae"></i>Bit = 0</span>
+        <span class="chip"><i style="background:#e0b84f"></i>Leitung zum Chip</span>
+        <button class="btn xmas-btn" id="xmas-btn" type="button" title="Weihnachts-Modus an oder aus">🎄 Weihnachten</button>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="counter" aria-hidden="true"><div class="hc-bits" id="hc-bits"></div><div class="hc-dec" id="hc-dec">0</div></div>
+      <div class="badges" id="badges" title="Für jede geschaffte Station gibt es einen Stern (an Weihnachten eine Kugel am Baum)">
+        <svg class="b-tree" viewBox="0 0 120 142" aria-hidden="true">
+          <defs>
+            <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9b68"/><stop offset="1" stop-color="#155b39"/></linearGradient>
+            <radialGradient id="bs" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <filter id="sg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect x="54" y="124" width="12" height="13" rx="2" fill="#6b4226"/>
+          <path class="lv" d="M60 70 108 122 Q84 131 60 126 Q36 131 12 122Z"/>
+          <path class="lv" d="M60 46 96 94 Q78 101 60 97 Q42 101 24 94Z"/>
+          <path class="lv" d="M60 24 84 64 Q72 69 60 66 Q48 69 36 64Z"/>
+          <path class="gar" d="M37 60 Q60 72 83 58M25 90 Q60 106 95 88M14 119 Q60 136 106 117"/>
+          <path class="star" d="M60 6l3.6 7.6 8.3 1-6.1 5.8 1.6 8.2L60 24.6l-7.4 4 1.6-8.2-6.1-5.8 8.3-1z"/>
+          <g class="ball" data-b="bits" transform="translate(60 54)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="rest" transform="translate(45 82)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="tresor" transform="translate(76 86)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="uebung" transform="translate(35 114)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+          <g class="ball" data-b="nordpol" transform="translate(87 112)"><circle r="6.2" class="bf"/><circle r="6.2" fill="url(#bs)" class="bh"/><rect x="-1.8" y="-8.6" width="3.6" height="2.6" rx=".6" class="cap"/></g>
+        </svg>
+        <div class="b-stars"><span data-b="bits">★</span><span data-b="rest">★</span><span data-b="tresor">★</span><span data-b="uebung">★</span></div>
+        <p class="b-label" id="b-label"></p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Stationen">
+    <button class="tab" role="tab" data-mode="bits" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.6"/></svg><i>1</i></span>Bits und Stellenwerte<small>Dualzahl → Dezimalzahl</small></button>
+    <button class="tab" role="tab" data-mode="rest" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.3"/><circle cx="12" cy="17.5" r="1.3"/></svg><i>2</i></span>Restverfahren<small>Dezimalzahl → Dualzahl</small></button>
+    <button class="tab" role="tab" data-mode="tresor" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg><i>3</i></span>Tresor knacken<small>Zusatz: mit Zweierpotenzen</small></button>
+    <button class="tab" role="tab" data-mode="uebung" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/></svg><i>4</i></span>Übung<small>Umrechnen in beide Richtungen</small></button>
+    <button class="tab xmas-only" role="tab" data-mode="nordpol" type="button" hidden><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4M4.6 11.3l3.3.9-.9 3.3M19.4 12.7l-3.3-.9.9-3.3"/></svg><i>5</i></span>Nordpol<small>Geheimbotschaft entschlüsseln</small></button>
+  </nav>
+
+  <div class="layout">
+    <div class="main-col">
+      <section class="stage" aria-label="Simulation">
+        <div class="simwrap" id="simwrap">
+          <canvas id="sim" aria-label="Simulationsfläche: acht Klötze (Bits) auf einer Platine mit Chip"></canvas>
+          <button class="snd-btn" id="snd" type="button" title="Ton an oder aus">🔊</button>
+          <div id="ask" aria-live="polite"><span id="ask-label">Rest?</span><button data-v="0" type="button">0</button><button data-v="1" type="button">1</button></div>
+        </div>
+        <div class="stage-bar" id="stage-bar"></div>
+      </section>
+
+      <!-- Arbeitsaufträge -->
+      <section class="card tasks mode-panel" data-mode="bits">
+        <h2><span>Arbeitsauftrag · Station 1</span><span>Bits und Stellenwerte</span></h2>
+        <p class="lead">Jeder Klotz ist ein Bit. Er zeigt 0 (aus) oder 1 (an). Tippe auf einen Klotz, um ihn umzuschalten. Der Strom bringt den Wert jedes eingeschalteten Klotzes zum Chip, und der Chip zählt zusammen.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Stelle „4 Bit“ ein. Schalte jeden Klotz einmal allein an, die anderen bleiben aus. Welche Zahl zeigt der Chip?</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Klotz (von rechts)</th><td>1.</td><td>2.</td><td>3.</td><td>4.</td></tr>
+              <tr><th>Wert</th><td><input type="text" id="b1-v1" aria-label="Wert 1. Klotz"></td><td><input type="text" id="b1-v2" aria-label="Wert 2. Klotz"></td><td><input type="text" id="b1-v3" aria-label="Wert 3. Klotz"></td><td><input type="text" id="b1-v4" aria-label="Wert 4. Klotz"></td></tr>
+            </table></div>
+            <p class="sol">1, 2, 4, 8. Diese Werte heißen Stellenwerte.</p></li>
+          <li><p><span class="tag do">Regel</span>Vergleiche die Stellenwerte. Fülle die Lücken aus.</p>
+            <p class="gap-text">Jede Stelle ist
+              <select id="b1-g1" aria-label="Lücke 1"><option value="">…</option><option>doppelt</option><option>halb</option><option>zehnmal</option></select> so viel wert wie ihre rechte Nachbarin.
+              Bei 8 Bit hat der Klotz ganz links den Stellenwert
+              <select id="b1-g2" aria-label="Lücke 2"><option value="">…</option><option>80</option><option>128</option><option>256</option></select>.
+              Ein Bit kann nur die Ziffern
+              <select id="b1-g3" aria-label="Lücke 3"><option value="">…</option><option>0 und 1</option><option>0 bis 9</option><option>1 und 2</option></select> zeigen.</p>
+            <p class="sol">doppelt; 128; 0 und 1. Die Stellenwerte sind 1, 2, 4, 8, 16, 32, 64, 128. Deshalb heißt das Dualsystem auch Zweiersystem.</p></li>
+          <li><p><span class="tag do">Umrechnen</span>Rechne die Dualzahlen in Dezimalzahlen um. Rechne zuerst selbst („Dezimalzahl verdecken“), dann prüfe mit der Simulation.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Dualzahl</th><th>Rechnung</th><th>Dezimalzahl</th></tr>
+              <tr><td>0101</td><td><input type="text" id="b1-r1" aria-label="Rechnung 0101" class="wide"></td><td><input type="text" id="b1-d1" aria-label="Dezimalzahl 0101"></td></tr>
+              <tr><td>1001</td><td><input type="text" id="b1-r2" aria-label="Rechnung 1001" class="wide"></td><td><input type="text" id="b1-d2" aria-label="Dezimalzahl 1001"></td></tr>
+              <tr><td>1111</td><td><input type="text" id="b1-r3" aria-label="Rechnung 1111" class="wide"></td><td><input type="text" id="b1-d3" aria-label="Dezimalzahl 1111"></td></tr>
+              <tr><td>1000 0000</td><td><input type="text" id="b1-r4" aria-label="Rechnung 10000000" class="wide"></td><td><input type="text" id="b1-d4" aria-label="Dezimalzahl 10000000"></td></tr>
+              <tr><td>0110 0100</td><td><input type="text" id="b1-r5" aria-label="Rechnung 01100100" class="wide"></td><td><input type="text" id="b1-d5" aria-label="Dezimalzahl 01100100"></td></tr>
+            </table></div>
+            <p class="sol">0101 = 4 + 1 = 5. 1001 = 8 + 1 = 9. 1111 = 8 + 4 + 2 + 1 = 15. 1000 0000 = 128. 0110 0100 = 64 + 32 + 4 = 100.</p></li>
+          <li><p><span class="tag do">Knobeln</span>Welches ist die größte Zahl, die du mit 4 Bit darstellen kannst? Und mit 8 Bit? Wie viele verschiedene Zahlen sind es jeweils, wenn man die 0 mitzählt?</p>
+            <textarea id="b1-k" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Mit 4 Bit ist 1111 = 15 die größte Zahl, es gibt 16 Zahlen (0 bis 15). Mit 8 Bit ist 1111 1111 = 255 die größte Zahl, es gibt 256 Zahlen (0 bis 255). 8 Bit nennt man ein Byte.</p></li>
+          <li><p><span class="tag do">Erklären</span>Stelle eine Dualzahl ein und drücke „Wie geht das nochmal?“. Erkläre in eigenen Worten, wie man eine Dualzahl in eine Dezimalzahl umrechnet.</p>
+            <textarea id="b1-e" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Man schreibt über jede Ziffer ihren Stellenwert (von rechts 1, 2, 4, 8 …). Dann zählt man die Stellenwerte aller Einsen zusammen. Die Nullen zählen nicht mit.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Stelle 0011 ein (das ist 3). Schiebe beide Einsen um eine Stelle nach links: 0110. Was passiert mit der Zahl? Was passiert, wenn du 0110 nach rechts schiebst?</p>
+            <textarea id="b1-z" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Nach links geschoben verdoppelt sich die Zahl (3 wird zu 6), weil jede Eins auf eine doppelt so viel werte Stelle rückt. Nach rechts geschoben halbiert sie sich (6 wird zu 3). Im Zehnersystem ist es ähnlich: Eine Null anhängen macht die Zahl zehnmal so groß.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="rest" hidden>
+        <h2><span>Arbeitsauftrag · Station 2</span><span>Restverfahren</span></h2>
+        <p class="lead">Jetzt umgekehrt: Aus einer Dezimalzahl wird eine Dualzahl. Beim Restverfahren teilt man immer wieder durch 2. Drücke „Abspielen“. Ist „Mitmachen“ an, tippst du jeden Rest selbst.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Beobachten</span>Spiele das Restverfahren für drei verschiedene Zahlen ab. Wann ist der Rest 0, wann ist er 1?</p>
+            <textarea id="b2-1" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Ist die Zahl gerade, geht das Teilen durch 2 auf: Rest 0. Ist sie ungerade, bleibt 1 übrig: Rest 1.</p></li>
+          <li><p><span class="tag do">Umrechnen</span>Rechne mit dem Restverfahren im Heft um. Prüfe dann mit der Simulation (Zahl eingeben, Abspielen).</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Dezimalzahl</th><td>13</td><td>50</td><td>100</td><td>255</td></tr>
+              <tr><th>Dualzahl</th><td><input type="text" id="b2-u1" aria-label="13 als Dualzahl"></td><td><input type="text" id="b2-u2" aria-label="50 als Dualzahl"></td><td><input type="text" id="b2-u3" aria-label="100 als Dualzahl"></td><td><input type="text" id="b2-u4" aria-label="255 als Dualzahl"></td></tr>
+            </table></div>
+            <p class="sol">13 = 1101. 50 = 110010. 100 = 1100100. 255 = 11111111.</p></li>
+          <li><p><span class="tag do">Regel</span>Fülle die Lücken aus.</p>
+            <p class="gap-text">Den ersten Rest schreibt man ganz
+              <select id="b2-g1" aria-label="Lücke 1"><option value="">…</option><option>rechts</option><option>links</option></select>, in die 1er-Stelle.
+              Am Ende liest man die Reste von
+              <select id="b2-g2" aria-label="Lücke 2"><option value="">…</option><option>unten nach oben</option><option>oben nach unten</option></select>.
+              Man ist fertig, wenn beim Teilen
+              <select id="b2-g3" aria-label="Lücke 3"><option value="">…</option><option>0</option><option>1</option><option>2</option></select> herauskommt.
+              Eine ungerade Zahl endet als Dualzahl immer auf
+              <select id="b2-g4" aria-label="Lücke 4"><option value="">…</option><option>1</option><option>0</option></select>.</p>
+            <p class="sol">rechts; unten nach oben; 0; 1.</p></li>
+          <li><p><span class="tag do">Erklären</span>Warum gehört der erste Rest in die 1er-Stelle? Tipp: Alle anderen Stellenwerte (2, 4, 8 …) sind gerade Zahlen.</p>
+            <textarea id="b2-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Alle Stellenwerte außer der 1 sind gerade. Ob eine Zahl gerade oder ungerade ist, entscheidet also nur die 1er-Stelle. Genau das sagt der erste Rest. Nach dem Teilen geht es mit der Hälfte weiter, und dort ist die 2er-Stelle die neue „1er-Stelle“.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Rechne 37 ohne Simulation um und mache die Probe durch Zusammenzählen. Wie viele Divisionen braucht man für eine Zahl zwischen 128 und 255?</p>
+            <textarea id="b2-5" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">37 = 100101, Probe: 32 + 4 + 1 = 37. Für Zahlen von 128 bis 255 braucht man 8 Divisionen, also 8 Bit.</p></li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="tresor" hidden>
+        <h2><span>Zusatzauftrag · Station 3</span><span>Tresor knacken</span></h2>
+        <p class="lead">Der Tresor öffnet sich nur, wenn die Klötze genau die Zielzahl ergeben. Der Chip verrät dir nur, ob deine Zahl zu groß oder zu klein ist. Ein schneller Weg: links anfangen und immer den größten Stellenwert nehmen, der noch hineinpasst.</p>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Ausprobieren</span>Knacke drei Tresore. Notiere jeweils die Zielzahl und deine Dualzahl.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Zielzahl</th><th>Dualzahl</th></tr>
+              <tr><td><input type="text" id="b3-z1" aria-label="Zielzahl 1"></td><td><input type="text" id="b3-d1" aria-label="Dualzahl 1" class="wide"></td></tr>
+              <tr><td><input type="text" id="b3-z2" aria-label="Zielzahl 2"></td><td><input type="text" id="b3-d2" aria-label="Dualzahl 2" class="wide"></td></tr>
+              <tr><td><input type="text" id="b3-z3" aria-label="Zielzahl 3"></td><td><input type="text" id="b3-d3" aria-label="Dualzahl 3" class="wide"></td></tr>
+            </table></div>
+            <p class="sol">Zur Kontrolle: Die Stellenwerte aller Einsen müssen zusammen die Zielzahl ergeben.</p></li>
+          <li><p><span class="tag do">Beobachten</span>Drücke „Wie geht das nochmal?“ und schau dir das Verfahren mit den Zweierpotenzen an. Beschreibe es in Schritten.</p>
+            <textarea id="b3-2" rows="3" placeholder="1. … 2. … 3. …"></textarea>
+            <p class="sol">1. Beim größten Stellenwert (128) anfangen. 2. Passt er in die Zahl? Ja: Bit 1 und den Stellenwert abziehen. Nein: Bit 0. 3. Mit dem nächstkleineren Stellenwert und dem Rest weitermachen, bis zur 1er-Stelle.</p></li>
+          <li><p><span class="tag do">Umrechnen</span>Rechne mit den Zweierpotenzen um.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th>Dezimalzahl</th><td>77</td><td>200</td><td>31</td></tr>
+              <tr><th>Dualzahl</th><td><input type="text" id="b3-u1" aria-label="77 als Dualzahl"></td><td><input type="text" id="b3-u2" aria-label="200 als Dualzahl"></td><td><input type="text" id="b3-u3" aria-label="31 als Dualzahl"></td></tr>
+            </table></div>
+            <p class="sol">77 = 64 + 8 + 4 + 1 = 1001101. 200 = 128 + 64 + 8 = 11001000. 31 = 16 + 8 + 4 + 2 + 1 = 11111.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Vergleiche mit dem Restverfahren aus Station 2. Kommt dasselbe heraus? Welches Verfahren findest du einfacher und warum?</p>
+            <textarea id="b3-4" rows="2" placeholder="Deine Antwort"></textarea>
+            <p class="sol">Beide Verfahren liefern immer dieselbe Dualzahl. Mit Zweierpotenzen muss man die Stellenwerte kennen und abziehen, man schreibt die Bits gleich von links nach rechts. Beim Restverfahren teilt man nur durch 2, muss aber am Ende von unten nach oben lesen.</p></li>
+        </ol>
+      </section>
+
+      <section class="card np-info mode-panel" data-mode="nordpol" hidden>
+        <h2><span>Weihnachts-Station</span><span>Nordpol-Botschaft</span></h2>
+        <p class="lead">Die Wichtel vom Nordpol funken ihre Nachrichten in Binärcode. Jeder Code hat 5 Bit und steht für einen Buchstaben: A = 1, B = 2, C = 3 … Z = 26.</p>
+        <ol class="np-steps">
+          <li>Tippe rechts einen Code an. Er wird blau markiert.</li>
+          <li>Stelle den Code mit den fünf Klötzen ein. Der Chip zeigt dir die Zahl, die Lichterkette leuchtet mit.</li>
+          <li>Suche den Buchstaben in der Tabelle und trage ihn unter dem Code ein.</li>
+          <li>Wenn alle Buchstaben stehen, drücke „Prüfen“. Profis lösen ohne Klötze, nur im Kopf.</li>
+        </ol>
+      </section>
+
+      <section class="card tasks mode-panel" data-mode="uebung" hidden>
+        <h2><span>Arbeitsauftrag · Station 4</span><span>Übung</span></h2>
+        <ol class="tasklist">
+          <li><p><span class="tag do">Üben</span>Löse mindestens 10 Aufgaben auf Stufe 1. Überlege zuerst, dann tippe. Trage dein Ergebnis ein.</p>
+            <input type="text" id="b4-1" placeholder="z. B. 8 von 10 richtig"></li>
+          <li><p><span class="tag do">Erklären</span>Wähle eine Aufgabe aus Stufe 2 und schreibe deinen Rechenweg auf.</p>
+            <textarea id="b4-2" rows="3" placeholder="Aufgabe: … Rechenweg: …"></textarea>
+            <p class="sol">Dual → Dezimal: Stellenwerte der Einsen zusammenzählen, z. B. 1010 0101 = 128 + 32 + 4 + 1 = 165. Dezimal → Dual: Restverfahren (immer durch 2, Reste von unten nach oben) oder Zweierpotenzen (größten passenden Stellenwert abziehen), z. B. 165 = 128 + 32 + 4 + 1 = 1010 0101.</p></li>
+          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2?</p>
+            <input type="text" id="b4-3" placeholder="Beste Serie"></li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <!-- Station 1 -->
+      <div class="card mode-panel" data-mode="bits">
+        <h2>Einstellungen</h2>
+        <div class="ctl">
+          <span class="ctl-head">Anzahl der Bits</span>
+          <div class="seg" role="radiogroup" aria-label="Anzahl der Bits">
+            <input type="radio" name="nb" id="nb-4" value="4" checked><label for="nb-4">4 Bit</label>
+            <input type="radio" name="nb" id="nb-8" value="8"><label for="nb-8">8 Bit (1 Byte)</label>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn" id="b-clear" type="button">Alle aus</button><button class="btn" id="b-rand" type="button">Zufällige Dualzahl</button></div>
+        <label class="check"><input type="checkbox" id="b-hide">Dezimalzahl verdecken (selbst rechnen)</label>
+        <div class="btn-row"><button class="btn primary" id="b-explain" type="button">Wie geht das nochmal?</button></div>
+        <dl class="readouts">
+          <dt>Dualzahl</dt><dd id="ro-b-bin"></dd>
+          <dt>Dezimalzahl</dt><dd id="ro-b-dec"></dd>
+        </dl>
+        <p class="hint">Tippe auf einen Klotz, um ihn umzuschalten. Blasse Klötze gehören nicht dazu (4 Bit).</p>
+        <details class="pro"><summary>Für Profis (Oberstufe)</summary><div class="formula">z = b₇·2⁷ + b₆·2⁶ + … + b₁·2¹ + b₀·2⁰<br>Kurz: z = Σ bᵢ · 2ⁱ<br>Ohne Potenzen (Horner): z = ((b₇·2 + b₆)·2 + b₅)·2 + …<br>Je 4 Bit ergeben eine Hexadezimalziffer: 1111 = F</div></details>
+      </div>
+
+      <!-- Station 3 -->
+      <div class="card mode-panel" data-mode="tresor" hidden>
+        <h2>Tresor</h2>
+        <dl class="readouts">
+          <dt>Zielzahl</dt><dd id="ro-t-goal"></dd>
+          <dt>Deine Zahl</dt><dd id="ro-t-now"></dd>
+          <dt>Hinweis</dt><dd id="ro-t-hint"></dd>
+          <dt>Geknackt</dt><dd id="ro-t-count">0</dd>
+        </dl>
+        <label class="check"><input type="checkbox" id="t-show">Deine Zahl anzeigen (leichter)</label>
+        <div class="btn-row"><button class="btn" id="t-new" type="button">Neuer Tresor</button><button class="btn primary" id="t-explain" type="button">Wie geht das nochmal?</button></div>
+        <p class="hint">Ohne „Deine Zahl anzeigen“ verrät der Chip nur „zu groß“ oder „zu klein“.</p>
+      </div>
+
+      <!-- Weihnachts-Station: Nordpol-Botschaft -->
+      <div class="card mode-panel" data-mode="nordpol" hidden>
+        <h2>Geheimbotschaft vom Nordpol</h2>
+        <p class="hint">Jeder Code ist ein Buchstabe: A = 1, B = 2 … Z = 26. Tippe einen Code an und stelle ihn mit den Klötzen ein.</p>
+        <div id="np-codes" class="np-codes"></div>
+        <div class="btn-row"><button class="btn primary" id="np-check" type="button">Prüfen</button><button class="btn" id="np-new" type="button">Neue Botschaft</button></div>
+        <p class="feedback" id="np-fb" aria-live="polite"></p>
+        <details class="pro" open><summary>Buchstaben-Tabelle</summary><div class="np-abc" id="np-abc"></div></details>
+        <dl class="readouts"><dt>Entschlüsselt</dt><dd id="ro-np-count">0</dd></dl>
+      </div>
+
+      <!-- Erklärung (Station 2 immer, Station 1 und 3 nach „Wie geht das nochmal?“) -->
+      <div class="card" id="player" hidden>
+        <h2 class="p-head"><span id="p-title">Erklärung</span><button class="btn small" id="p-close" type="button">✕ Beenden</button></h2>
+        <div class="p-row" id="p-numrow">
+          <label for="p-num">Zahl</label>
+          <input id="p-num" type="number" min="1" max="255" inputmode="numeric">
+          <button class="btn" id="p-rand" type="button" title="Zufallszahl">🎲 Zufall</button>
+        </div>
+        <div class="p-row" id="p-moderow"><button class="btn toggle on" id="p-mode" type="button">👆 Mitmachen: an</button><span class="hint" id="p-score"></span></div>
+        <div id="p-stepno" class="p-stepno"></div>
+        <p id="p-say" class="p-say" aria-live="polite"></p>
+        <div class="p-row"><button class="btn" id="p-prev" type="button" title="Schritt zurück">◀</button><button class="btn primary grow" id="p-play" type="button">▶ Abspielen</button><button class="btn" id="p-next" type="button" title="Schritt vor">▶|</button></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="p-speed">Tempo</label><output id="o-p-speed">1,0×</output></div>
+          <input type="range" id="p-speed" min="0.5" max="2" step="0.25" value="1">
+        </div>
+        <div id="p-dots" class="p-dots"></div>
+        <div class="p-tbl"><table><tbody id="p-tbody"></tbody></table></div>
+        <div id="p-readline" class="p-readline"></div>
+      </div>
+
+      <!-- Übung -->
+      <div class="card" id="quiz-panel" hidden>
+        <div class="ctl">
+          <span class="ctl-head">Schwierigkeit</span>
+          <div class="seg" role="radiogroup" aria-label="Schwierigkeit">
+            <input type="radio" name="q-level" id="q-level-1" value="1" checked><label for="q-level-1">Stufe 1</label>
+            <input type="radio" name="q-level" id="q-level-2" value="2"><label for="q-level-2">Stufe 2</label>
+          </div>
+          <span class="hint" id="q-level-hint"></span>
+        </div>
+        <h2>Aufgabe <span id="q-num"></span></h2>
+        <p class="quiz-task" id="q-task"></p>
+        <div class="p-row" id="q-inrow"><input id="q-in" type="number" min="0" max="255" inputmode="numeric" aria-label="Deine Antwort" placeholder="Zahl"><button class="btn primary grow" id="q-check" type="button">Prüfen</button></div>
+        <p class="feedback" id="q-feedback" aria-live="polite"></p>
+        <div class="btn-row"><button class="btn" id="q-next" type="button">Nächste Aufgabe</button></div>
+        <dl class="readouts"><dt>Richtig</dt><dd id="ro-q-score">0 / 0</dd><dt>Serie</dt><dd id="ro-q-streak">0</dd><dt>Beste Serie</dt><dd id="ro-q-best">0</dd></dl>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card task-foot">
+    <div class="sol-gate">
+      <button class="btn" id="sol-toggle" type="button">Lösungen einblenden (für Lehrkräfte)</button>
+      <span class="sol-code" id="sol-code" hidden>
+        <label for="sol-input">Code</label>
+        <input type="password" id="sol-input" autocomplete="off" autocapitalize="characters" spellcheck="false" size="12">
+        <button class="btn primary" id="sol-ok" type="button">Öffnen</button>
+      </span>
+      <span class="hint" id="sol-msg" aria-live="polite"></span>
+    </div>
+    <span class="hint">Antworten werden nur in diesem Browser gespeichert.</span>
+    <button class="btn" id="clear-answers" type="button">Alle Antworten löschen</button>
+  </div>
+  <div class="explain-head">
+    <h2>Das Wichtigste in Kürze</h2>
+    <p>Zum Nachlesen und Wiederholen, wenn du mit den Aufgaben fertig bist.</p>
+  </div>
+  <div class="explain">
+    <div class="card">
+      <h3>Bits und Stellenwerte</h3>
+      <p>Ein Bit zeigt 0 oder 1. Im Dualsystem ist jede Stelle doppelt so viel wert wie ihre rechte Nachbarin: 1, 2, 4, 8, 16, 32, 64, 128. Acht Bit sind ein Byte. Damit gibt es 256 Zahlen, von 0 bis 255.</p>
+    </div>
+    <div class="card">
+      <h3>Dualzahl → Dezimalzahl</h3>
+      <p>Die Stellenwerte aller Einsen zusammenzählen, die Nullen zählen nicht mit: 1011₂ = 8 + 2 + 1 = 11.</p>
+    </div>
+    <div class="card">
+      <h3>Dezimalzahl → Dualzahl: Restverfahren</h3>
+      <p>Immer wieder durch 2 teilen und den Rest notieren, bis 0 herauskommt. Die Reste von unten nach oben gelesen ergeben die Dualzahl: 13 → Reste 1, 0, 1, 1 → 1101₂.</p>
+    </div>
+    <div class="card">
+      <h3>Dezimalzahl → Dualzahl: Zweierpotenzen</h3>
+      <p>Beim größten Stellenwert anfangen. Passt er hinein, wird er abgezogen und das Bit ist 1, sonst ist es 0: 13 = 8 + 4 + 1 → 1101₂. Probe: Stellenwerte der Einsen zusammenzählen.</p>
+    </div>
+  </div>
+</div>
