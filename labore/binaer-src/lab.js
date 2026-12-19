@@ -293,7 +293,6 @@ function pPlay(i) {
         say.innerHTML = `Probe: <b>${sumEq(sum)}</b> ✓ Das ist wieder unsere Zahl. Die Umwandlung stimmt.` +
           (P.mitmach && P.score.all ? `<br><span class="score">Du hattest <b>${P.score.ok} von ${P.score.all}</b> Antworten beim ersten Versuch richtig.</span>` : '');
         if (P.method === 'pot' && mode === 'tresor') tresorShown();
-        if (P.method === 'rest' && P.mitmach && P.score.all) setTimeout(() => award('rest'), 1200);
       }
     })));
     st.dur = 0.6 + ones.length * 0.75 + 3.2;
@@ -468,7 +467,7 @@ function tresorShow() {
   setSign([[X.on ? '🎁 Ziel: ' : '🔒 Ziel: ', 'm'], [String(T.goal)], [d > 0 ? '   zu klein ↑' : d < 0 ? '   zu groß ↓' : '', d > 0 ? '#ff9f43' : '#ff6b6b']]);
   S.setScreen(showNow ? 'Σ ' + v : d > 0 ? 'zu klein' : d < 0 ? 'zu groß' : '', true);
   if (d === 0 && value() > 0) {
-    T.open = true; T.count++; chime(); setTimeout(fanfare, 250); setTimeout(() => award('tresor'), 1600);
+    T.open = true; T.count++; chime(); setTimeout(fanfare, 250);
     if (X.on) X.burst(0, 1.6, 0.4, 120);
     setSign([[X.on ? '🎁 Geschenk offen!  ' : '🔓 Offen!  ', '#2ed59a'], ...eqSum(S.bits, T.goal)], true);
     S.setScreen('Σ ' + v, true); S.cubes.forEach((c) => (c.pop = 1)); S.chipPop = 1;
@@ -513,10 +512,10 @@ function qCheck() {
     if (raw === '') { $('#q-feedback').textContent = 'Gib zuerst eine Zahl ein.'; return; }
     mine = +raw; right = mine === Q.n;
   } else { mine = value(); right = mine === Q.n; }
-  Q.done = true; locked = true; Q.all++; $('#q-check').disabled = true;
+  Q.done = true; locked = true; Q.all++; if (Q.level === 1) { q1n++; try { localStorage.setItem('bin-q1n', String(q1n)); } catch (e) {} } $('#q-check').disabled = true;
   const how = `${spaced(binStr(Q.n, nb))} = ${sumEq(Q.n)}`;
   if (right) {
-    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (Q.streak >= 3) setTimeout(() => award('uebung'), 900); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
+    Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
     $('#q-feedback').className = 'feedback ok'; $('#q-feedback').innerHTML = `<strong>Richtig!</strong> ${how}`;
     setSign([...eqSum(bitsOf(Q.n), Q.n), [' ✓', '#2ed59a']], true);
     bitsOf(Q.n).forEach((b, p) => { if (b) setTimeout(() => S.spawnToChip(p), p * 120); });
@@ -587,12 +586,14 @@ $('#np-check').addEventListener('click', () => {
 // ---------- Belohnungen: ein Stern pro geschaffter Station (an Weihnachten eine Kugel am Baum) ----------
 const BKEY = 'bin-badges';
 let BG = {}; try { BG = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { BG = {}; }
-const B_TEXT = { bits: 'Level 1: Du hast eine Dualzahl gebaut!', rest: 'Level 2: Restverfahren geschafft!', tresor: 'Level 3: Tresor geknackt!',
-  uebung: 'Level 4: Drei richtige Antworten in Folge!', nordpol: 'Level 5: Geheimbotschaft entschlüsselt!' };
+const B_TEXT = { bits: 'Level 1 geschafft!', rest: 'Level 2 geschafft!', tresor: 'Level 3 geschafft!',
+  uebung: 'Level 4 geschafft!', nordpol: 'Level 5: Geheimbotschaft entschlüsselt!' };
 // Level: jede Station wird erst frei, wenn die vorige geschafft ist (Lehrkräfte mit Code: alles frei)
-const GOAL = { bits: 'Schalte Klötze so, dass mindestens drei Einsen leuchten.',
-  rest: 'Drücke „Abspielen“ und tippe bei einer Zahl jeden Rest selbst (Mitmachen: an), bis zum Ende.',
-  tresor: 'Knacke einen Tresor.', uebung: 'Löse drei Aufgaben hintereinander richtig.', nordpol: 'Entschlüssle eine Geheimbotschaft.' };
+const GOAL = { bits: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
+  rest: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
+  tresor: 'Knacke drei Tresore, löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
+  uebung: 'Löse 10 Aufgaben auf Stufe 1, fülle die Aufgaben darunter aus und drücke „Antworten prüfen“.',
+  nordpol: 'Entschlüssle eine Geheimbotschaft.' };
 const levelOf = (m) => MODES.indexOf(m) + 1;
 const isUnlocked = (m) => { const i = MODES.indexOf(m); return i <= 0 || !!BG[MODES[i - 1]] || document.body.classList.contains('sol-on'); };
 function renderLevels() {
@@ -600,7 +601,7 @@ function renderLevels() {
   const g = $('#level-goal'); if (!g || !mode) return;
   const nx = MODES[levelOf(mode)], hasNext = nx && (nx !== 'nordpol' || X.on);
   g.innerHTML = BG[mode]
-    ? `<b>Level ${levelOf(mode)} geschafft ✓</b>` + (hasNext ? ` <button type="button" class="lg-next">Weiter zu Level ${levelOf(mode) + 1} →</button>` : ' · Alle Level geschafft!')
+    ? `<b>Level ${levelOf(mode)} geschafft ✓</b> · Level-Code: <span class="lg-code">${levelCode(mode)}</span>` + (hasNext ? ` <button type="button" class="lg-next">Weiter zu Level ${levelOf(mode) + 1} →</button>` : ' · Alle Level geschafft!')
     : `<b>Ziel Level ${levelOf(mode)}:</b> ${GOAL[mode]}`;
   const b = g.querySelector('.lg-next'); if (b) b.addEventListener('click', () => setMode(nx));
 }
@@ -612,6 +613,7 @@ function renderBadges() {
   $('#b-label').textContent = X.on ? `${n} von ${keys.length} Kugeln am Baum` : `${n} von ${keys.length} Sternen`;
   $('.b-tree').classList.toggle('all', n === keys.length);
   renderLevels();
+  if (typeof renderChecks === 'function' && document.querySelector('.lvl-check')) renderChecks();
 }
 let toastT = 0;
 function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
@@ -620,12 +622,102 @@ function award(k) {
   BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
   renderBadges();
   const nx = MODES[MODES.indexOf(k) + 1], open = nx && (nx !== 'nordpol' || X.on);
-  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k] + (open ? `<br>🔓 <b>Level ${levelOf(nx)} ist frei!</b>` : ''));
+  toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k] + `<br>Level-Code: <b>${levelCode(k)}</b>` + (open ? ` · 🔓 <b>Level ${levelOf(nx)} ist frei!</b>` : ''));
   if (open) flash(nx, 'unlock');
   if (snd) tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1);
 }
 function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
 $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent === 'Wirklich löschen?') resetBadges(); });
+
+// ---------- Aufgaben prüfen: ein Level ist geschafft, wenn alle Pflichtaufgaben stimmen ----------
+// Level-Codes für das Arbeitsblatt (leicht verschlüsselt, damit sie nicht direkt im Quelltext stehen)
+const LCODE = { bits: 'VEVNT0s=', rest: 'TEVYSVA=', tresor: 'VElCUk8=', uebung: 'UkVTQUw=', nordpol: 'VEhDSUxEUk9O' };
+const levelCode = (m) => atob(LCODE[m]).split('').reverse().join('');
+let q1n = 0; try { q1n = +localStorage.getItem('bin-q1n') || 0; } catch (e) {}
+const numOf = (v) => v.replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
+const binOf = (v) => { const t = v.replace(/[\s.,_]/g, ''); return /^[01]+$/.test(t) ? parseInt(t, 2) : NaN; };
+const val = (id) => ($('#' + id)?.value || '').trim();
+const eq = (id, want) => numOf(val(id)) === String(want);
+const isBin = (id, n) => binOf(val(id)) === n;
+const sel = (id, want) => val(id) === want;
+const filled = (id, min = 1) => val(id).replace(/\s+/g, ' ').length >= min;
+const ITEMS = {
+  bits: [
+    { ids: ['b1-v1', 'b1-v2', 'b1-v3', 'b1-v4'], ok: (id, k) => eq(id, [1, 2, 4, 8][k]), hint: 'Schalte nur diesen einen Klotz an und lies die Zahl am Chip ab.' },
+    { ids: ['b1-g1', 'b1-g2', 'b1-g3'], ok: (id, k) => sel(id, ['doppelt', '128', '0 und 1'][k]), hint: 'Schau dir die Stellenwerte 1, 2, 4, 8 … an.' },
+    { ids: ['b1-d1', 'b1-d2', 'b1-d3', 'b1-d4', 'b1-d5'], ok: (id, k) => eq(id, [5, 9, 15, 128, 100][k]), hint: 'Zähle die Stellenwerte aller Einsen zusammen.' },
+    { ids: ['b1-r1', 'b1-r2', 'b1-r3', 'b1-r4', 'b1-r5'], ok: (id) => filled(id), hint: 'Schreib auch die Rechnung auf, z. B. 4 + 1.' },
+    { ids: ['b1-k'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
+    { ids: ['b1-e'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
+  ],
+  rest: [
+    { ids: ['b2-1'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
+    { ids: ['b2-u1', 'b2-u2', 'b2-u3', 'b2-u4'], ok: (id, k) => isBin(id, [13, 50, 100, 255][k]), hint: 'Teile immer durch 2 und lies die Reste von unten nach oben. Probe: Stellenwerte der Einsen zusammenzählen.' },
+    { ids: ['b2-g1', 'b2-g2', 'b2-g3', 'b2-g4'], ok: (id, k) => sel(id, ['rechts', 'unten nach oben', '0', '1'][k]), hint: 'Spiel das Restverfahren ab und schau genau auf die Tabelle.' },
+    { ids: ['b2-4'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
+  ],
+  tresor: [
+    { ids: ['b3-z1', 'b3-z2', 'b3-z3'], ok: (id) => { const z = +numOf(val(id)); const d = binOf(val(id.replace('z', 'd'))); return z >= 1 && z <= 255 && d === z; },
+      also: (id) => id.replace('z', 'd'), hint: 'Zielzahl und Dualzahl müssen zusammenpassen: Die Stellenwerte der Einsen ergeben die Zielzahl.' },
+    { ids: ['b3-2'], ok: (id) => filled(id, 15), hint: 'Beschreibe das Verfahren in mehreren Schritten.' },
+    { ids: ['b3-u1', 'b3-u2', 'b3-u3'], ok: (id, k) => isBin(id, [77, 200, 31][k]), hint: 'Nimm von links immer den größten Stellenwert, der noch hineinpasst.' },
+  ],
+  uebung: [
+    { ids: ['b4-1'], ok: (id) => filled(id) && q1n >= 10, hint: () => q1n >= 10 ? 'Trag dein Ergebnis ein.' : `Du hast erst ${q1n} von 10 Aufgaben auf Stufe 1 gelöst.` },
+    { ids: ['b4-2'], ok: (id) => filled(id, 15), hint: 'Schreib die Aufgabe und deinen Rechenweg auf.' },
+  ],
+};
+function checkLevel(m, box) {
+  const sec = box.closest('section');
+  sec.querySelectorAll('.lvl-hint').forEach((h) => h.remove());
+  let bad = 0, firstBad = null;
+  for (const it of ITEMS[m]) {
+    let itBad = false;
+    it.ids.forEach((id, k) => {
+      const good = it.ok(id, k), els = [$('#' + id), it.also && $('#' + it.also(id))].filter(Boolean);
+      els.forEach((el) => { el.classList.toggle('ck-ok', good); el.classList.toggle('ck-bad', !good); });
+      if (!good) { itBad = true; firstBad = firstBad || els[0]; }
+    });
+    if (itBad) {
+      bad++;
+      const li = $('#' + it.ids[0]).closest('li'), h = document.createElement('p');
+      h.className = 'lvl-hint'; h.textContent = '✗ ' + (typeof it.hint === 'function' ? it.hint() : it.hint);
+      const sol = li.querySelector('.sol'); sol ? li.insertBefore(h, sol) : li.appendChild(h);
+    }
+  }
+  const msg = box.querySelector('.lvl-msg');
+  if (bad) {
+    msg.innerHTML = `Noch <b>${bad}</b> ${bad === 1 ? 'Aufgabe stimmt' : 'Aufgaben stimmen'} nicht oder ${bad === 1 ? 'fehlt' : 'fehlen'}. Die roten Felder zeigen, wo.`;
+    msg.className = 'lvl-msg bad';
+    if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (snd) tone([330, 262], 'triangle', 0.2, 0.08);
+  } else {
+    msg.textContent = ''; msg.className = 'lvl-msg';
+    award(m); renderChecks();
+  }
+}
+function renderChecks() {
+  $$('.lvl-check').forEach((box) => {
+    const m = box.dataset.mode, done = !!BG[m], nx = MODES[levelOf(m)], hasNext = nx && (nx !== 'nordpol' || X.on);
+    box.querySelector('.lvl-done').hidden = !done;
+    box.querySelector('.lvl-code b').textContent = done ? levelCode(m) : '';
+    box.querySelector('.lvl-next').hidden = !(done && hasNext);
+    if (hasNext) box.querySelector('.lvl-next').textContent = `Weiter zu Level ${levelOf(m) + 1} →`;
+  });
+}
+function setupChecks() { $$('section.tasks.mode-panel').forEach((sec) => {
+  const m = sec.dataset.mode; if (!ITEMS[m]) return;
+  const box = document.createElement('div'); box.className = 'lvl-check'; box.dataset.mode = m;
+  box.innerHTML = `<div class="lvl-row"><button type="button" class="btn primary lvl-btn">✓ Antworten prüfen</button><p class="lvl-msg"></p></div>
+    <div class="lvl-done" hidden><p class="lvl-code">Level ${levelOf(m)} geschafft! Dein Level-Code: <b></b></p>
+    <p class="lvl-note">Trag den Code auf deinem Arbeitsblatt bei Level ${levelOf(m)} ein.</p>
+    <button type="button" class="btn lvl-next" hidden></button></div>`;
+  sec.appendChild(box);
+  box.querySelector('.lvl-btn').addEventListener('click', () => { audio(); checkLevel(m, box); });
+  box.querySelector('.lvl-next').addEventListener('click', () => { setMode(MODES[levelOf(m)]); $('.tabs').scrollIntoView({ behavior: 'smooth' }); });
+  sec.addEventListener('input', (e) => { e.target.classList.remove('ck-ok', 'ck-bad'); });
+  sec.addEventListener('change', (e) => { e.target.classList.remove('ck-ok', 'ck-bad'); });
+}); }
 // Live-Zähler im Kopf: zählt binär von 0 bis 255
 {
   let n = 0; const box = $('#hc-bits'); box.innerHTML = VALUES.map((_, k) => `<span style="--c:${COLORS[k]}">0</span>`).join('');
@@ -652,7 +744,7 @@ function onTap(i) {
   const v = S.bits[i] ? 0 : 1;
   S.setBit(i, v, true);
   if (X.on && v) X.burst(xOf(i), 1.2, 0.1, 22);
-  if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); if (S.bits.filter((b, p) => b && active(p)).length >= 3) setTimeout(() => award('bits'), 900); }
+  if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); }
   else if (mode === 'tresor') { if (!T.open) tresorShow(); }
   else if (mode === 'nordpol') { if (v) S.spawnToChip(i); npShow(); }
 }
@@ -719,6 +811,7 @@ function loop() {
   roT -= raw; if (roT <= 0) { roT = 0.15; readouts(); }
   requestAnimationFrame(loop);
 }
+setupChecks();
 { let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
 renderBadges();
 window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
