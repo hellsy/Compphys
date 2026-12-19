@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { VALUES, xOf, audio, setSound, playBlock, canvasTex, rrect, ROUND, makeMix } from './common.js';
-import { makeXmas, jingleMelody, sleigh, bell } from './xmas.js';
+import { makeXmas } from './xmas.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const COLORS = ['#ff6b6b', '#ff9f43', '#fecb3e', '#2ed59a', '#38c6f4', '#5b8cff', '#9b6bff', '#ff73c3'];
@@ -129,10 +129,10 @@ function tone(freqs, type = 'sine', len = 0.18, vol = 0.16) {
     o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
   });
 }
-const chime = () => { if (X.on) { if (snd) { bell(1318.5, 0, 0.9, 0.09); bell(1760, 0.09, 1.1, 0.08); } } else tone([660, 880, 1320], 'triangle', 0.22, 0.14); };
-const fanfare = () => { if (!snd) return; if (X.on) jingleMelody(); else tone([523, 659, 784, 1047], 'triangle', 0.3, 0.12); };
+const chime = () => tone([660, 880, 1320], 'triangle', 0.22, 0.14);
+const fanfare = () => { if (snd) tone([523, 659, 784, 1047], 'triangle', 0.3, 0.12); };
 const buzz = () => tone([180, 140], 'square', 0.22, 0.06);
-$('#xmas-btn').addEventListener('click', () => { audio(); setXmas(!X.on); if (X.on && snd) jingleMelody(); });
+$('#xmas-btn').addEventListener('click', () => { audio(); setXmas(!X.on); });
 $('#snd').addEventListener('click', () => { snd = !snd; setSound(snd); if (snd) audio(); $('#snd').textContent = snd ? '🔊' : '🔈'; });
 
 // ---------- Klötze ----------
@@ -603,7 +603,7 @@ function award(k) {
   BG[k] = 1; try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {}
   renderBadges();
   toast((X.on ? '<b>Neue Kugel am Baum</b> · ' : '<b>Neuer Stern</b> · ') + B_TEXT[k]);
-  if (snd) { if (X.on) { bell(1046.5, 0.05, 1, 0.08); bell(1568, 0.2, 1.2, 0.07); } else tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1); }
+  if (snd) tone([784, 988, 1175, 1568], 'triangle', 0.25, 0.1);
 }
 function resetBadges() { BG = {}; try { localStorage.setItem(BKEY, '{}'); } catch (er) {} renderBadges(); }
 $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent === 'Wirklich löschen?') resetBadges(); });
@@ -632,7 +632,6 @@ function onTap(i) {
   audio();
   const v = S.bits[i] ? 0 : 1;
   S.setBit(i, v, true);
-  if (X.on && snd) sleigh();
   if (X.on && v) X.burst(xOf(i), 1.2, 0.1, 22);
   if (mode === 'bits') { if (v) S.spawnToChip(i); bitsShow(); if (S.bits.filter((b, p) => b && active(p)).length >= 3) setTimeout(() => award('bits'), 900); }
   else if (mode === 'tresor') { if (!T.open) tresorShow(); }
