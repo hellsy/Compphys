@@ -604,11 +604,11 @@ const STORY = {
   rest: 'Die Bodenstation funkt Dezimalzahlen. Übersetzt sie in Nullen und Einsen für den Bordcomputer.',
   tresor: 'Die Ladeluke mit den Geschenken ist verriegelt. Knackt die Codes, sonst fliegt der Schlitten leer.',
   uebung: 'Letzte Prüfung im Flugsimulator: schnell und sicher umrechnen.',
-  finale: 'Countdown! Den Startcode findet ihr nur im Missionsbogen auf Papier.',
+  finale: 'Countdown! Alle Systeme bereit.',
   nordpol: 'Bonus: Vom Nordpol kommt ein verschlüsselter Funkspruch.' };
 // Level: jede Station wird erst frei, wenn die vorige geschafft ist (Lehrkräfte mit Code: alles frei)
 const GOAL = { start: 'Beantworte alle Fragen richtig und drücke „Antworten prüfen“.',
-  finale: 'Löst den Missionsbogen, gebt den Startcode ein und zündet die Triebwerke.',
+  finale: 'Drückt auf „Zünden“ und schickt den Schlitten los.',
   bits: 'Löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
   rest: 'Löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
   tresor: 'Knacke drei Tresore, löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
@@ -738,8 +738,7 @@ function setupChecks() { $$('section.mode-panel').forEach((sec) => {
   const m = sec.dataset.mode; if (!ITEMS[m]) return;
   const box = document.createElement('div'); box.className = 'lvl-check'; box.dataset.mode = m;
   box.innerHTML = `<div class="lvl-row"><button type="button" class="btn primary lvl-btn">✓ Antworten prüfen</button><p class="lvl-msg"></p></div>
-    <div class="lvl-done" hidden>${LCODE[m] ? `<p class="lvl-code">${LNAME[m]} geschafft! Dein Level-Code: <b></b></p>
-    <p class="lvl-note">Tragt den Code im Missionsbogen bei ${LNAME[m]} ein.</p>` : `<p class="lvl-code">${B_TEXT[m]}</p>`}
+    <div class="lvl-done" hidden>${LCODE[m] ? `<p class="lvl-code">${LNAME[m]} geschafft! Dein Level-Code: <b></b></p>` : `<p class="lvl-code">${B_TEXT[m]}</p>`}
     <button type="button" class="btn lvl-next" hidden></button></div>`;
   sec.appendChild(box);
   box.querySelector('.lvl-btn').addEventListener('click', () => { audio(); checkLevel(m, box); });
@@ -748,7 +747,7 @@ function setupChecks() { $$('section.mode-panel').forEach((sec) => {
   sec.addEventListener('change', (e) => { e.target.classList.remove('ck-ok', 'ck-bad'); });
 }); }
 
-// ---------- Countdown: Startcode aus dem Missionsbogen, Start des Schlittens ----------
+// ---------- Countdown: Start des Schlittens nach Level 4 ----------
 let T0 = 0; try { T0 = +localStorage.getItem('binm-t0') || 0; if (!T0) { T0 = Date.now(); localStorage.setItem('binm-t0', String(T0)); } } catch (e) { T0 = Date.now(); }
 const hcode = (t) => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const clockOf = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -764,7 +763,7 @@ function renderFinale() {
       <p>Der Weihnachtsschlitten ist gestartet${t ? ` um <b>${clockOf(t)} Uhr</b>` : ''}${min ? ` · Trainingszeit <b>${min} min</b>` : ''}.</p>
       <p class="fin-note">Zeigt dieses Bild eurer Lehrkraft. Die schnellste Crew bekommt die Urkunde.</p>`;
   }
-  $('#fin-code').disabled = $('#fin-go').disabled = !!BG.finale;
+  $('#fin-go').disabled = !!BG.finale;
 }
 function launchFx() {
   const el = document.createElement('div'); el.className = 'launch-fx'; el.innerHTML = '<span class="sled">🛷</span><span class="rocket">🚀</span>';
@@ -774,21 +773,19 @@ function launchFx() {
   if (snd) { tone([392, 523, 659, 784, 1047], 'triangle', 0.3, 0.12); setTimeout(fanfare, 900); }
 }
 function setupFinale() {
-  const inp = $('#fin-code'), fb = $('#fin-fb');
+  let busy = false;
   const go = () => {
-    audio();
-    const t = inp.value.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
-    if (!t) { fb.textContent = 'Gebt zuerst den Startcode ein.'; return; }
-    if (hcode(t) !== 3749478112) {
-      fb.textContent = 'Der Startcode stimmt nicht. Prüft den Missionsbogen: Jedes Feld ist ein Buchstabe (A = 1, B = 2 … Z = 26).'; fb.className = 'feedback bad';
-      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); if (snd) tone([330, 262], 'triangle', 0.2, 0.08); return;
-    }
-    fb.textContent = ''; fb.className = 'feedback';
-    try { localStorage.setItem('binm-finish', String(Date.now())); } catch (e) {}
-    launchFx(); award('finale'); renderFinale();
+    if (busy || BG.finale) return;
+    audio(); busy = true; $('#fin-go').disabled = true;
+    try { localStorage.setItem('binm-finish', String(Date.now())); } catch (e) {}  // Zielzeit = Druck auf „Zünden“
+    let n = 5;  // kurzer Countdown, binär auf den Klötzen
+    const tick = () => {
+      if (n > 0) { showCubes(bitsOf(n)); S.setScreen(String(n), true); setSign([['Countdown  ', '#e0b84f'], [String(n)]], true); if (snd) tone([520], 'triangle', 0.12, 0.08); n--; setTimeout(tick, 600); }
+      else { launchFx(); award('finale'); renderFinale(); busy = false; }
+    };
+    tick();
   };
   $('#fin-go').addEventListener('click', go);
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   renderFinale();
 }
 // Live-Zähler im Kopf: zählt binär von 0 bis 255
@@ -860,7 +857,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 // ---------- Statusleiste ----------
 const BAR = {
   start: () => `Eignungstest · Dualzahl <b>${spaced(curBin())}</b> = <b>${value()}</b>`,
-  finale: () => BG.finale ? 'Countdown · <b>Schlitten gestartet ✓</b>' : 'Countdown · Startcode aus dem Missionsbogen fehlt',
+  finale: () => BG.finale ? 'Countdown · <b>Schlitten gestartet ✓</b>' : 'Countdown · bereit zum Start',
   bits: () => `Dualzahl <b>${spaced(curBin())}</b> · Dezimalzahl <b>${$('#b-hide').checked ? '?' : value()}</b> · <b>${nb}</b> Bit`,
   rest: () => `Zahl <b>${P.N}</b> · Schritt <b>${P.idx + 1}</b> von ${P.steps.length} · Tempo <b>${P.speed.toFixed(1).replace('.', ',')}×</b>`,
   tresor: () => `Zielzahl <b>${T.goal}</b> · Dualzahl <b>${spaced(curBin())}</b> · Geknackt <b>${T.count}</b>`,
