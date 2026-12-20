@@ -10,6 +10,13 @@ import { VALUES, xOf, audio, setSound, playBlock, canvasTex, rrect, ROUND, makeM
 import { makeXmas } from './xmas.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+// Adresse mit ?neu: Fortschritt dieses Geräts löschen (vor der Stunde auf jedem iPad einmal öffnen)
+try {
+  if (new URLSearchParams(location.search).has('neu')) {
+    Object.keys(localStorage).filter((k) => k.startsWith('binm-')).forEach((k) => localStorage.removeItem(k));
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* Vorschau ohne eigene Adresse */ }
+  }
+} catch (e) { /* ohne Speicher nichts zu löschen */ }
 const COLORS = ['#ff6b6b', '#ff9f43', '#fecb3e', '#2ed59a', '#38c6f4', '#5b8cff', '#9b6bff', '#ff73c3'];
 const OFF = '#b5ab9a', BLUE = '#5b8cff';
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
