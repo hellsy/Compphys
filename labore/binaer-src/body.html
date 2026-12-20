@@ -107,7 +107,7 @@
             <p class="sol">doppelt; 128; 0 und 1. Die Stellenwerte sind 1, 2, 4, 8, 16, 32, 64, 128. Deshalb heißt das Dualsystem auch Zweiersystem.</p></li>
           <li><p><span class="tag do">Umrechnen</span>Rechne die Dualzahlen in Dezimalzahlen um. Rechne zuerst selbst („Dezimalzahl verdecken“), dann prüfe mit der Simulation.</p>
             <div class="mtable-wrap"><table class="mtable">
-              <tr><th>Dualzahl</th><th>Rechnung</th><th>Dezimalzahl</th></tr>
+              <tr><th>Dualzahl</th><th>Rechnung (freiwillig)</th><th>Dezimalzahl</th></tr>
               <tr><td>0101</td><td><input type="text" id="b1-r1" aria-label="Rechnung 0101" class="wide"></td><td><input type="text" id="b1-d1" aria-label="Dezimalzahl 0101"></td></tr>
               <tr><td>1001</td><td><input type="text" id="b1-r2" aria-label="Rechnung 1001" class="wide"></td><td><input type="text" id="b1-d2" aria-label="Dezimalzahl 1001"></td></tr>
               <tr><td>1111</td><td><input type="text" id="b1-r3" aria-label="Rechnung 1111" class="wide"></td><td><input type="text" id="b1-d3" aria-label="Dezimalzahl 1111"></td></tr>
@@ -115,15 +115,13 @@
               <tr><td>0110 0100</td><td><input type="text" id="b1-r5" aria-label="Rechnung 01100100" class="wide"></td><td><input type="text" id="b1-d5" aria-label="Dezimalzahl 01100100"></td></tr>
             </table></div>
             <p class="sol">0101 = 4 + 1 = 5. 1001 = 8 + 1 = 9. 1111 = 8 + 4 + 2 + 1 = 15. 1000 0000 = 128. 0110 0100 = 64 + 32 + 4 = 100.</p></li>
-          <li><p><span class="tag do">Knobeln</span>Welches ist die größte Zahl, die du mit 4 Bit darstellen kannst? Und mit 8 Bit? Wie viele verschiedene Zahlen sind es jeweils, wenn man die 0 mitzählt?</p>
-            <textarea id="b1-k" rows="2" placeholder="Deine Antwort"></textarea>
+          <li><p><span class="tag do">Knobeln</span>Welches ist die größte Zahl, die du mit 4 Bit darstellen kannst? Und mit 8 Bit? Tipp: Schalte alle Klötze an.</p>
+            <div class="mtable-wrap"><table class="mtable">
+              <tr><th></th><th>größte Zahl</th></tr>
+              <tr><th>4 Bit</th><td><input type="text" id="b1-k4" aria-label="größte Zahl mit 4 Bit"></td></tr>
+              <tr><th>8 Bit</th><td><input type="text" id="b1-k8" aria-label="größte Zahl mit 8 Bit"></td></tr>
+            </table></div>
             <p class="sol">Mit 4 Bit ist 1111 = 15 die größte Zahl, es gibt 16 Zahlen (0 bis 15). Mit 8 Bit ist 1111 1111 = 255 die größte Zahl, es gibt 256 Zahlen (0 bis 255). 8 Bit nennt man ein Byte.</p></li>
-          <li><p><span class="tag do">Erklären</span>Stelle eine Dualzahl ein und drücke „Wie geht das nochmal?“. Erkläre in eigenen Worten, wie man eine Dualzahl in eine Dezimalzahl umrechnet.</p>
-            <textarea id="b1-e" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Man schreibt über jede Ziffer ihren Stellenwert (von rechts 1, 2, 4, 8 …). Dann zählt man die Stellenwerte aller Einsen zusammen. Die Nullen zählen nicht mit.</p></li>
-          <li><p><span class="tag plus">Zusatz</span>Stelle 0011 ein (das ist 3). Schiebe beide Einsen um eine Stelle nach links: 0110. Was passiert mit der Zahl? Was passiert, wenn du 0110 nach rechts schiebst?</p>
-            <textarea id="b1-z" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Nach links geschoben verdoppelt sich die Zahl (3 wird zu 6), weil jede Eins auf eine doppelt so viel werte Stelle rückt. Nach rechts geschoben halbiert sie sich (6 wird zu 3). Im Zehnersystem ist es ähnlich: Eine Null anhängen macht die Zahl zehnmal so groß.</p></li>
         </ol>
       </section>
 
@@ -131,9 +129,6 @@
         <h2><span>Arbeitsauftrag · Station 2</span><span>Restverfahren</span></h2>
         <p class="lead">Jetzt umgekehrt: Aus einer Dezimalzahl wird eine Dualzahl. Beim Restverfahren teilt man immer wieder durch 2. Drücke „Abspielen“. Ist „Mitmachen“ an, tippst du jeden Rest selbst.</p>
         <ol class="tasklist">
-          <li><p><span class="tag do">Beobachten</span>Spiele das Restverfahren für drei verschiedene Zahlen ab. Wann ist der Rest 0, wann ist er 1?</p>
-            <textarea id="b2-1" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Ist die Zahl gerade, geht das Teilen durch 2 auf: Rest 0. Ist sie ungerade, bleibt 1 übrig: Rest 1.</p></li>
           <li><p><span class="tag do">Umrechnen</span>Rechne mit dem Restverfahren im Heft um. Prüfe dann mit der Simulation (Zahl eingeben, Abspielen).</p>
             <div class="mtable-wrap"><table class="mtable">
               <tr><th>Dezimalzahl</th><td>13</td><td>50</td><td>100</td><td>255</td></tr>
@@ -150,12 +145,6 @@
               Eine ungerade Zahl endet als Dualzahl immer auf
               <select id="b2-g4" aria-label="Lücke 4"><option value="">…</option><option>1</option><option>0</option></select>.</p>
             <p class="sol">rechts; unten nach oben; 0; 1.</p></li>
-          <li><p><span class="tag do">Erklären</span>Warum gehört der erste Rest in die 1er-Stelle? Tipp: Alle anderen Stellenwerte (2, 4, 8 …) sind gerade Zahlen.</p>
-            <textarea id="b2-4" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Alle Stellenwerte außer der 1 sind gerade. Ob eine Zahl gerade oder ungerade ist, entscheidet also nur die 1er-Stelle. Genau das sagt der erste Rest. Nach dem Teilen geht es mit der Hälfte weiter, und dort ist die 2er-Stelle die neue „1er-Stelle“.</p></li>
-          <li><p><span class="tag plus">Zusatz</span>Rechne 37 ohne Simulation um und mache die Probe durch Zusammenzählen. Wie viele Divisionen braucht man für eine Zahl zwischen 128 und 255?</p>
-            <textarea id="b2-5" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">37 = 100101, Probe: 32 + 4 + 1 = 37. Für Zahlen von 128 bis 255 braucht man 8 Divisionen, also 8 Bit.</p></li>
         </ol>
       </section>
 
@@ -171,18 +160,12 @@
               <tr><td><input type="text" id="b3-z3" aria-label="Zielzahl 3"></td><td><input type="text" id="b3-d3" aria-label="Dualzahl 3" class="wide"></td></tr>
             </table></div>
             <p class="sol">Zur Kontrolle: Die Stellenwerte aller Einsen müssen zusammen die Zielzahl ergeben.</p></li>
-          <li><p><span class="tag do">Beobachten</span>Drücke „Wie geht das nochmal?“ und schau dir das Verfahren mit den Zweierpotenzen an. Beschreibe es in Schritten.</p>
-            <textarea id="b3-2" rows="3" placeholder="1. … 2. … 3. …"></textarea>
-            <p class="sol">1. Beim größten Stellenwert (128) anfangen. 2. Passt er in die Zahl? Ja: Bit 1 und den Stellenwert abziehen. Nein: Bit 0. 3. Mit dem nächstkleineren Stellenwert und dem Rest weitermachen, bis zur 1er-Stelle.</p></li>
           <li><p><span class="tag do">Umrechnen</span>Rechne mit den Zweierpotenzen um.</p>
             <div class="mtable-wrap"><table class="mtable">
               <tr><th>Dezimalzahl</th><td>77</td><td>200</td><td>31</td></tr>
               <tr><th>Dualzahl</th><td><input type="text" id="b3-u1" aria-label="77 als Dualzahl"></td><td><input type="text" id="b3-u2" aria-label="200 als Dualzahl"></td><td><input type="text" id="b3-u3" aria-label="31 als Dualzahl"></td></tr>
             </table></div>
             <p class="sol">77 = 64 + 8 + 4 + 1 = 1001101. 200 = 128 + 64 + 8 = 11001000. 31 = 16 + 8 + 4 + 2 + 1 = 11111.</p></li>
-          <li><p><span class="tag plus">Zusatz</span>Vergleiche mit dem Restverfahren aus Station 2. Kommt dasselbe heraus? Welches Verfahren findest du einfacher und warum?</p>
-            <textarea id="b3-4" rows="2" placeholder="Deine Antwort"></textarea>
-            <p class="sol">Beide Verfahren liefern immer dieselbe Dualzahl. Mit Zweierpotenzen muss man die Stellenwerte kennen und abziehen, man schreibt die Bits gleich von links nach rechts. Beim Restverfahren teilt man nur durch 2, muss aber am Ende von unten nach oben lesen.</p></li>
         </ol>
       </section>
 
@@ -201,12 +184,7 @@
         <h2><span>Arbeitsauftrag · Station 4</span><span>Übung</span></h2>
         <ol class="tasklist">
           <li><p><span class="tag do">Üben</span>Löse mindestens 10 Aufgaben auf Stufe 1. Überlege zuerst, dann tippe. Trage dein Ergebnis ein.</p>
-            <input type="text" id="b4-1" placeholder="z. B. 8 von 10 richtig"></li>
-          <li><p><span class="tag do">Erklären</span>Wähle eine Aufgabe aus Stufe 2 und schreibe deinen Rechenweg auf.</p>
-            <textarea id="b4-2" rows="3" placeholder="Aufgabe: … Rechenweg: …"></textarea>
-            <p class="sol">Dual → Dezimal: Stellenwerte der Einsen zusammenzählen, z. B. 1010 0101 = 128 + 32 + 4 + 1 = 165. Dezimal → Dual: Restverfahren (immer durch 2, Reste von unten nach oben) oder Zweierpotenzen (größten passenden Stellenwert abziehen), z. B. 165 = 128 + 32 + 4 + 1 = 1010 0101.</p></li>
-          <li><p><span class="tag plus">Zusatz</span>Schaffst du eine Serie von 5 richtigen Antworten auf Stufe 2?</p>
-            <input type="text" id="b4-3" placeholder="Beste Serie"></li>
+            <p class="count-line">Gelöst auf Stufe 1: <b id="b4-count">0</b> von 10</p></li>
         </ol>
       </section>
     </div>

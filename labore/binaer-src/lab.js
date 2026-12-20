@@ -512,7 +512,7 @@ function qCheck() {
     if (raw === '') { $('#q-feedback').textContent = 'Gib zuerst eine Zahl ein.'; return; }
     mine = +raw; right = mine === Q.n;
   } else { mine = value(); right = mine === Q.n; }
-  Q.done = true; locked = true; Q.all++; if (Q.level === 1) { q1n++; try { localStorage.setItem('binm-q1n', String(q1n)); } catch (e) {} } $('#q-check').disabled = true;
+  Q.done = true; locked = true; Q.all++; if (Q.level === 1) { q1n++; try { localStorage.setItem('binm-q1n', String(q1n)); } catch (e) {} const c = $('#b4-count'); if (c) c.textContent = Math.min(q1n, 10); } $('#q-check').disabled = true;
   const how = `${spaced(binStr(Q.n, nb))} = ${sumEq(Q.n)}`;
   if (right) {
     Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
@@ -602,10 +602,10 @@ const STORY = {
 // Level: jede Station wird erst frei, wenn die vorige geschafft ist (Lehrkräfte mit Code: alles frei)
 const GOAL = { start: 'Beantworte alle Fragen richtig und drücke „Antworten prüfen“.',
   finale: 'Löst den Missionsbogen, gebt den Startcode ein und zündet die Triebwerke.',
-  bits: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
-  rest: 'Löse die Aufgaben unter der Simulation (Zusatz nicht nötig) und drücke „Antworten prüfen“.',
+  bits: 'Löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
+  rest: 'Löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
   tresor: 'Knacke drei Tresore, löse die Aufgaben unter der Simulation und drücke „Antworten prüfen“.',
-  uebung: 'Löse 10 Aufgaben auf Stufe 1, fülle die Aufgaben darunter aus und drücke „Antworten prüfen“.',
+  uebung: 'Löse 10 Aufgaben auf Stufe 1 und drücke dann „Antworten prüfen“.',
   nordpol: 'Entschlüssle eine Geheimbotschaft vom Nordpol.' };
 const levelOf = (m) => MODES.indexOf(m) + 1;
 const isUnlocked = (m) => { const i = MODES.indexOf(m); return document.body.classList.contains('sol-on') || MODES.slice(0, Math.max(0, i)).every((x) => BG[x]); };
@@ -674,25 +674,19 @@ const ITEMS = {
     { ids: ['b1-v1', 'b1-v2', 'b1-v3', 'b1-v4'], ok: (id, k) => eq(id, [1, 2, 4, 8][k]), hint: 'Schalte nur diesen einen Klotz an und lies die Zahl am Chip ab.' },
     { ids: ['b1-g1', 'b1-g2', 'b1-g3'], ok: (id, k) => sel(id, ['doppelt', '128', '0 und 1'][k]), hint: 'Schau dir die Stellenwerte 1, 2, 4, 8 … an.' },
     { ids: ['b1-d1', 'b1-d2', 'b1-d3', 'b1-d4', 'b1-d5'], ok: (id, k) => eq(id, [5, 9, 15, 128, 100][k]), hint: 'Zähle die Stellenwerte aller Einsen zusammen.' },
-    { ids: ['b1-r1', 'b1-r2', 'b1-r3', 'b1-r4', 'b1-r5'], ok: (id) => filled(id), hint: 'Schreib auch die Rechnung auf, z. B. 4 + 1.' },
-    { ids: ['b1-k'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
-    { ids: ['b1-e'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
+    { ids: ['b1-k4', 'b1-k8'], ok: (id, k) => eq(id, [15, 255][k]), hint: 'Schalte alle Klötze an und lies die Zahl ab.' },
   ],
   rest: [
-    { ids: ['b2-1'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
     { ids: ['b2-u1', 'b2-u2', 'b2-u3', 'b2-u4'], ok: (id, k) => isBin(id, [13, 50, 100, 255][k]), hint: 'Teile immer durch 2 und lies die Reste von unten nach oben. Probe: Stellenwerte der Einsen zusammenzählen.' },
     { ids: ['b2-g1', 'b2-g2', 'b2-g3', 'b2-g4'], ok: (id, k) => sel(id, ['rechts', 'unten nach oben', '0', '1'][k]), hint: 'Spiel das Restverfahren ab und schau genau auf die Tabelle.' },
-    { ids: ['b2-4'], ok: (id) => filled(id, 10), hint: 'Bitte in einem ganzen Satz beantworten.' },
   ],
   tresor: [
     { ids: ['b3-z1', 'b3-z2', 'b3-z3'], ok: (id) => { const z = +numOf(val(id)); const d = binOf(val(id.replace('z', 'd'))); return z >= 1 && z <= 255 && d === z; },
       also: (id) => id.replace('z', 'd'), hint: 'Zielzahl und Dualzahl müssen zusammenpassen: Die Stellenwerte der Einsen ergeben die Zielzahl.' },
-    { ids: ['b3-2'], ok: (id) => filled(id, 15), hint: 'Beschreibe das Verfahren in mehreren Schritten.' },
     { ids: ['b3-u1', 'b3-u2', 'b3-u3'], ok: (id, k) => isBin(id, [77, 200, 31][k]), hint: 'Nimm von links immer den größten Stellenwert, der noch hineinpasst.' },
   ],
   uebung: [
-    { ids: ['b4-1'], ok: (id) => filled(id) && q1n >= 10, hint: () => q1n >= 10 ? 'Trag dein Ergebnis ein.' : `Du hast erst ${q1n} von 10 Aufgaben auf Stufe 1 gelöst.` },
-    { ids: ['b4-2'], ok: (id) => filled(id, 15), hint: 'Schreib die Aufgabe und deinen Rechenweg auf.' },
+    { ids: ['b4-count'], ok: () => q1n >= 10, hint: () => `Du hast erst ${q1n} von 10 Aufgaben auf Stufe 1 gelöst.` },
   ],
 };
 function checkLevel(m, box) {
@@ -889,6 +883,7 @@ function loop() {
 }
 setupChecks();
 setupFinale();
+{ const c = $('#b4-count'); if (c) c.textContent = Math.min(q1n, 10); }
 { let v = null; try { v = localStorage.getItem(XKEY); } catch (e) {} setXmas(v === null ? xmasDefault() : v === '1', false); }
 renderBadges();
 window.__lab = { S, P, Q, T, NP, X, setXmas, setMode, answer, get mode() { return mode; } };
