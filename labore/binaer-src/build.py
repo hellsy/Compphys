@@ -123,7 +123,7 @@ details.pro .formula { margin-top: 6px; }
 body = (HERE / "body.html").read_text(encoding="utf8")
 # Speicher, Lehrer-Code und „Bild groß“ wie in der Vorlage (Lehrer-Code: nur der Prüfwert steht im Skript)
 store_js = tpl[tpl.index("const store = {"): tpl.index("/* ================= Diagramm")]
-store_js = store_js.replace('"ind-"', '"bin-"')
+store_js = store_js.replace('"ind-"', '"binm-"')
 big_js = tpl[tpl.index("/* ---------- Bild groß ---------- */"): tpl.rindex("</script>")]
 page = (head + extra_css + (HERE / "skin.css").read_text(encoding="utf8") + "</style>\n\n" + body +
         "\n<script>\n" + bundle + "\n</script>\n<script>\n(() => {\n\"use strict\";\n"

@@ -512,7 +512,7 @@ function qCheck() {
     if (raw === '') { $('#q-feedback').textContent = 'Gib zuerst eine Zahl ein.'; return; }
     mine = +raw; right = mine === Q.n;
   } else { mine = value(); right = mine === Q.n; }
-  Q.done = true; locked = true; Q.all++; if (Q.level === 1) { q1n++; try { localStorage.setItem('bin-q1n', String(q1n)); } catch (e) {} } $('#q-check').disabled = true;
+  Q.done = true; locked = true; Q.all++; if (Q.level === 1) { q1n++; try { localStorage.setItem('binm-q1n', String(q1n)); } catch (e) {} } $('#q-check').disabled = true;
   const how = `${spaced(binStr(Q.n, nb))} = ${sumEq(Q.n)}`;
   if (right) {
     Q.ok++; Q.streak++; Q.best = Math.max(Q.best, Q.streak); chime(); if (X.on && Q.streak % 5 === 0) { X.burst(0, 1.6, 0.4, 100); setTimeout(fanfare, 300); }
@@ -584,7 +584,7 @@ $('#np-check').addEventListener('click', () => {
 });
 
 // ---------- Belohnungen: ein Stern pro geschaffter Station (an Weihnachten eine Kugel am Baum) ----------
-const BKEY = 'bin-badges';
+const BKEY = 'binm-badges'; // eigener Speicher für die Mission: alte Stände aus früheren Fassungen zählen nicht
 let BG = {}; try { BG = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { BG = {}; }
 const B_TEXT = { start: 'Eignungstest bestanden!', bits: 'Level 1 geschafft!', rest: 'Level 2 geschafft!', tresor: 'Level 3 geschafft!',
   uebung: 'Level 4 geschafft!', finale: 'Der Schlitten ist gestartet!', nordpol: 'Bonus: Funkspruch vom Nordpol entschlüsselt!' };
@@ -608,7 +608,7 @@ const GOAL = { start: 'Beantworte alle Fragen richtig und drücke „Antworten p
   uebung: 'Löse 10 Aufgaben auf Stufe 1, fülle die Aufgaben darunter aus und drücke „Antworten prüfen“.',
   nordpol: 'Entschlüssle eine Geheimbotschaft vom Nordpol.' };
 const levelOf = (m) => MODES.indexOf(m) + 1;
-const isUnlocked = (m) => { const i = MODES.indexOf(m); return i <= 0 || !!BG[MODES[i - 1]] || document.body.classList.contains('sol-on'); };
+const isUnlocked = (m) => { const i = MODES.indexOf(m); return document.body.classList.contains('sol-on') || MODES.slice(0, Math.max(0, i)).every((x) => BG[x]); };
 function renderLevels() {
   $$('.tab').forEach((t) => { const lk = !isUnlocked(t.dataset.mode); t.classList.toggle('locked', lk); t.setAttribute('aria-disabled', String(lk)); });
   const g = $('#level-goal'); if (!g || !mode) return;
@@ -643,7 +643,7 @@ function award(k) {
 }
 function resetBadges() {
   BG = {}; q1n = 0;
-  try { localStorage.setItem(BKEY, '{}'); localStorage.setItem('bin-q1n', '0'); localStorage.setItem('bin-finish', ''); localStorage.setItem('bin-t0', String(Date.now())); } catch (er) {}
+  try { localStorage.setItem(BKEY, '{}'); localStorage.setItem('binm-q1n', '0'); localStorage.setItem('binm-finish', ''); localStorage.setItem('binm-t0', String(Date.now())); } catch (er) {}
   renderBadges(); setMode('start');
 }
 $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent === 'Wirklich löschen?') resetBadges(); });
@@ -652,7 +652,7 @@ $('#clear-answers').addEventListener('click', (e) => { if (e.target.textContent 
 // Level-Codes für das Arbeitsblatt (leicht verschlüsselt, damit sie nicht direkt im Quelltext stehen)
 const LCODE = { bits: 'VEVNT0s=', rest: 'TEVYSVA=', tresor: 'VElCUk8=', uebung: 'UkVTQUw=' };
 const levelCode = (m) => atob(LCODE[m]).split('').reverse().join('');
-let q1n = 0; try { q1n = +localStorage.getItem('bin-q1n') || 0; } catch (e) {}
+let q1n = 0; try { q1n = +localStorage.getItem('binm-q1n') || 0; } catch (e) {}
 const numOf = (v) => v.replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
 const binOf = (v) => { const t = v.replace(/[\s.,_]/g, ''); return /^[01]+$/.test(t) ? parseInt(t, 2) : NaN; };
 const val = (id) => ($('#' + id)?.value || '').trim();
@@ -748,10 +748,10 @@ function setupChecks() { $$('section.mode-panel').forEach((sec) => {
 }); }
 
 // ---------- Countdown: Startcode aus dem Missionsbogen, Start des Schlittens ----------
-let T0 = 0; try { T0 = +localStorage.getItem('bin-t0') || 0; if (!T0) { T0 = Date.now(); localStorage.setItem('bin-t0', String(T0)); } } catch (e) { T0 = Date.now(); }
+let T0 = 0; try { T0 = +localStorage.getItem('binm-t0') || 0; if (!T0) { T0 = Date.now(); localStorage.setItem('binm-t0', String(T0)); } } catch (e) { T0 = Date.now(); }
 const hcode = (t) => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const clockOf = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-function finishTime() { try { return +localStorage.getItem('bin-finish') || 0; } catch (e) { return 0; } }
+function finishTime() { try { return +localStorage.getItem('binm-finish') || 0; } catch (e) { return 0; } }
 function renderFinale() {
   const st = $('#fin-status'); if (!st) return;
   st.innerHTML = [...BALLS, 'finale'].map((k) => `<li class="${BG[k] ? 'ok' : ''}"><span>${BG[k] ? '✓' : '○'}</span>${LNAME[k]}${LCODE[k] && BG[k] ? ` <code>${levelCode(k)}</code>` : ''}</li>`).join('');
@@ -783,7 +783,7 @@ function setupFinale() {
       inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); if (snd) tone([330, 262], 'triangle', 0.2, 0.08); return;
     }
     fb.textContent = ''; fb.className = 'feedback';
-    try { localStorage.setItem('bin-finish', String(Date.now())); } catch (e) {}
+    try { localStorage.setItem('binm-finish', String(Date.now())); } catch (e) {}
     launchFx(); award('finale'); renderFinale();
   };
   $('#fin-go').addEventListener('click', go);
